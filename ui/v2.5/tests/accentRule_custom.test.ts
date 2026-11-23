@@ -92,12 +92,12 @@ test("progress, averages and insights borrow no accent or semantic hue", () => {
   const score = read(
     "components/TaskProgress/taskProgressScoreboard_custom.scss"
   );
-  // Medal bars are inherently metal: the medal being worked toward.
+  // Medal bars are inherently metal: the highest medal earned.
   assert.match(rule(score, ".progress-medal-fill"), /var\(--checkpoint-metal/);
   assert.doesNotMatch(rule(score, ".progress-medal-fill"), /score-accent/);
   assert.match(
     read("components/TaskProgress/TaskProgressMedalBar.tsx"),
-    /progress-medal-bar milestone-checkpoint-\$\{metal\}/
+    /progress-medal-fills\$\{fillMetal\}/
   );
   assert.doesNotMatch(
     rule(score, ".progress-score-streak"),

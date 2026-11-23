@@ -21,6 +21,8 @@ interface IPointerSortDragCustom {
 interface IPointerSortableOptionsCustom {
   count: number;
   onMove: (from: number, to: number) => void;
+  /** ArrowUp/ArrowDown on a handle and Escape mid-drag; on by default. */
+  keyboard?: boolean;
 }
 
 function findScrollParent(element: HTMLElement | undefined) {
@@ -37,10 +39,12 @@ function findScrollParent(element: HTMLElement | undefined) {
 }
 
 // Drag-to-reorder for vertical lists with mouse, touch, and pen. Drags start
-// from a handle; ArrowUp/ArrowDown on a focused handle move one step.
+// from a handle; unless keyboard is off, ArrowUp/ArrowDown on a focused handle
+// move one step and Escape cancels a drag.
 export function usePointerSortableCustom({
   count,
   onMove,
+  keyboard = true,
 }: IPointerSortableOptionsCustom) {
   const itemsRef = useRef(new Map<number, HTMLElement>());
   const dragRef = useRef<IPointerSortDragCustom>();
@@ -151,7 +155,7 @@ export function usePointerSortableCustom({
   };
 
   const handleProps = (index: number) => ({
-    ref: handleKeyRef(index),
+    ref: keyboard ? handleKeyRef(index) : undefined,
     onPointerDown: (event: React.PointerEvent<HTMLElement>) => {
       if (event.button !== 0 || dragRef.current) return;
       event.preventDefault();
@@ -168,7 +172,7 @@ export function usePointerSortableCustom({
       const onPointerUp = (e: PointerEvent) => ours(e) && finish(true);
       const onPointerCancel = (e: PointerEvent) => ours(e) && finish(false);
       const onKeyDown = (e: KeyboardEvent) =>
-        e.key === "Escape" && finish(false);
+        keyboard && e.key === "Escape" && finish(false);
       window.addEventListener("pointermove", onPointerMove);
       window.addEventListener("pointerup", onPointerUp);
       window.addEventListener("pointercancel", onPointerCancel);

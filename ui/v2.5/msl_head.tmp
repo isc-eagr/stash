@@ -1,0 +1,54 @@
+/* CUSTOM: multi-segment loop player buttons, overlay, and editor */
+
+// Player loop toggle and editor buttons.
+.video-js .vjs-control-bar .vjs-multi-segment-loop-control {
+  cursor: default;
+  flex: none;
+  position: relative;
+  width: auto;
+  z-index: 10;
+
+  .vjs-multi-segment-loop-btn {
+    background: none;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+    font-size: 1.4em;
+    height: 100%;
+    padding: 0 0.6em;
+    position: relative;
+
+    &:hover {
+      text-shadow: 0 0 1em #fff;
+    }
+
+    &.active {
+      color: $success;
+    }
+
+    &.open {
+      color: $link-color;
+    }
+  }
+
+  .vjs-multi-segment-badge {
+    align-items: center;
+    background-color: #137cbd;
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    color: #fff;
+    display: flex;
+    font-family: $font-family-base;
+    font-size: 10px;
+    font-weight: bold;
+    height: 16px;
+    justify-content: center;
+    line-height: 1;
+    min-width: 16px;
+    padding: 0 4px;
+    position: absolute;
+    right: -2px;
+    top: 2px;
+  }
+}
+

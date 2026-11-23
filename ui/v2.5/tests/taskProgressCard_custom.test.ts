@@ -101,7 +101,10 @@ assert.equal(
   "the row shows only the current percentage"
 );
 assert.doesNotMatch(markup, /Previous close|→/);
-assert.match(markup, /progress-medal-fills" style="width:27\.27/);
+assert.match(
+  markup,
+  /progress-medal-fills milestone-checkpoint-25" style="width:27\.27/
+);
 assert.doesNotMatch(
   markup,
   /Forecast basis|progress-forecast/,
@@ -139,7 +142,7 @@ assert.equal(coins[3][2], "Alpha Sapphire · Not yet");
 assert.match(markup, /3 to Silver/, "rows say how far the next medal is");
 assert.match(
   markup,
-  /progress-medal-fills" style="width:27\.27[^"]*"><span class="progress-medal-fill" style="flex-grow:27\.27[^"]*"><\/span><span class="progress-medal-gain" style="flex-grow:0"><\/span><\/span>/,
+  /progress-medal-fills milestone-checkpoint-25" style="width:27\.27[^"]*"><span class="progress-medal-fill" style="flex-grow:27\.27[^"]*"><\/span><span class="progress-medal-gain" style="flex-grow:0"><\/span><\/span>/,
   "earned progress is one rounded bar holding the earlier and gained segments"
 );
 assert.match(
@@ -195,7 +198,10 @@ const completedCard = renderCard({
 assert.match(completedCard, /Completed/);
 assert.match(completedCard, /progress-medal-bar-complete/);
 assert.match(completedCard, /progress-score-percent-complete/);
-assert.match(completedCard, /progress-medal-fills" style="width:100%"/);
+assert.match(
+  completedCard,
+  /progress-medal-fills milestone-checkpoint-100" style="width:100%"/
+);
 assert.match(completedCard, /Every medal earned/);
 assert.equal(
   (completedCard.match(/progress-medal-coin-reached/g) ?? []).length,
@@ -244,3 +250,8 @@ const fixedCard = renderCard({
 });
 assert.match(fixedCard, />20\.00%</);
 assert.match(fixedCard, /progress-medal-fills" style="width:20%"/);
+assert.doesNotMatch(
+  fixedCard,
+  /progress-medal-fills milestone-checkpoint/,
+  "no metal before Bronze"
+);

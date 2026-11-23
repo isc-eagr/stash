@@ -38,14 +38,19 @@ export const TaskProgressMedalBar: React.FC<{
   const recentWidth = total > 0 ? (recent / total) * 100 : 0;
   const earlierWidth = Math.max(0, percent - recentWidth);
   const close = !!next && next.need <= Math.max(5, total * 0.02);
-  // The fill and the next-medal note take the metal being worked toward:
-  // bronze first, then silver, gold, and Alpha Sapphire.
-  const metal = next?.threshold ?? 100;
+  // The fill takes the metal of the highest medal the current progress holds
+  // (plain data color before Bronze); the next-medal note takes the metal
+  // being worked toward.
+  const earned = taskProgressCheckpointTiers.findLast(
+    (tier) => percent >= tier.threshold
+  );
+  const fillMetal = earned ? ` milestone-checkpoint-${earned.threshold}` : "";
+  const nextMetal = next ? ` milestone-checkpoint-${next.threshold}` : "";
   return (
     <div
-      className={`progress-medal-bar milestone-checkpoint-${metal}${
-        large ? " progress-medal-bar-large" : ""
-      }${complete ? " progress-medal-bar-complete" : ""}`}
+      className={`progress-medal-bar${large ? " progress-medal-bar-large" : ""}${
+        complete ? " progress-medal-bar-complete" : ""
+      }`}
     >
       <div
         className="progress-medal-track"
@@ -55,7 +60,7 @@ export const TaskProgressMedalBar: React.FC<{
         )} ${t("completed")}`}
       >
         <span
-          className="progress-medal-fills"
+          className={`progress-medal-fills${fillMetal}`}
           style={{ width: `${Math.max(0, Math.min(100, percent))}%` }}
         >
           <span
@@ -97,7 +102,7 @@ export const TaskProgressMedalBar: React.FC<{
       <div className="progress-medal-caption">
         <span>{caption}</span>
         <span
-          className={`progress-medal-next${
+          className={`progress-medal-next${nextMetal}${
             close ? " progress-medal-next-close" : ""
           }`}
         >

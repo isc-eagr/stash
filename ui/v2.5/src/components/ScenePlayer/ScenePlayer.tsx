@@ -384,6 +384,21 @@ export const ScenePlayer: React.FC<IScenePlayerProps> = PatchComponent(
     const [loopOverlayPosition, setLoopOverlayPosition] =
       useState<ILoopOverlayPosition>();
     const closeLoopEditor = useCallback(() => setLoopEditorOpen(false), []);
+    // Scene markers the loop panel adds in one click each, in time order.
+    const loopMarkerOptions = useMemo(
+      () =>
+        [...scene.scene_markers]
+          .sort((a, b) => a.seconds - b.seconds)
+          .map((marker) => ({
+            id: marker.id,
+            segment: sceneMarkerLoopSegmentCustom(marker, markerTitle(marker)),
+          })),
+      [scene.scene_markers]
+    );
+    const addLoopMarker = useCallback(
+      (segment: ILoopSegmentInput) => addMarkerSegmentsRef.current?.([segment]),
+      []
+    );
     const showLoopControls = showMultiSegmentLoopControlsCustom(uiConfig);
 
     // Negative marker skipping - enabled by default
@@ -1823,6 +1838,10 @@ export const ScenePlayer: React.FC<IScenePlayerProps> = PatchComponent(
             container={_player.el() as HTMLElement}
             loop={multiSegmentLoop}
             presets={multiSegmentLoopPresets}
+            markers={loopMarkerOptions}
+            onAddMarker={
+              addMultiSegmentLoopSegments ? addLoopMarker : undefined
+            }
             position={loopOverlayPosition}
             onPositionChange={setLoopOverlayPosition}
             modalContainer={

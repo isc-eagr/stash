@@ -1,25 +1,28 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Button } from "react-bootstrap";
 import { useIntl } from "react-intl";
 import cx from "classnames";
-import { faTimes } from "@fortawesome/free-solid-svg-icons";
-import { Icon } from "src/components/Shared/Icon";
+import type { ILoopSegmentInput } from "./multi-segment-loop";
 import type { IMultiSegmentLoopController } from "./useMultiSegmentLoop_custom";
 import type { IMultiSegmentLoopPresets } from "./useMultiSegmentLoopPresets_custom";
-import { MultiSegmentLoopEditor } from "./MultiSegmentLoopEditor";
+import {
+  MultiSegmentLoopEditor,
+  type ILoopMarkerOption,
+} from "./MultiSegmentLoopEditor";
 
 export interface ILoopOverlayPosition {
   x: number;
   y: number;
 }
 
-// Loop editor floating over the video. It lives inside the player element, so
-// it stays usable in fullscreen and does not block the video.
+// Loop panel floating over the video. It lives inside the player element, so
+// it stays usable in fullscreen, and drags anywhere by its title bar.
 interface IMultiSegmentLoopOverlayProps {
   container: HTMLElement;
   loop: IMultiSegmentLoopController;
   presets?: IMultiSegmentLoopPresets;
+  markers?: ILoopMarkerOption[];
+  onAddMarker?: (segment: ILoopSegmentInput) => void;
   /** Dragged position, kept by the host so reopening restores it. */
   position?: ILoopOverlayPosition;
   onPositionChange: (position: ILoopOverlayPosition) => void;
@@ -33,6 +36,8 @@ export const MultiSegmentLoopOverlay: React.FC<
   container,
   loop,
   presets,
+  markers,
+  onAddMarker,
   position,
   onPositionChange,
   modalContainer,
@@ -41,28 +46,15 @@ export const MultiSegmentLoopOverlay: React.FC<
   const intl = useIntl();
   const panelRef = useRef<HTMLDivElement>(null);
   const [dragOffset, setDragOffset] = useState<ILoopOverlayPosition>();
-  const title = intl.formatMessage({ id: "multi_segment_loop.title" });
 
-  // Keys typed in the editor must not trigger player hotkeys; Escape closes.
+  // Typing in the panel (preset names) must not reach the player's keys.
   useEffect(() => {
     const panel = panelRef.current;
     if (!panel) return;
-    const onPanelKeyDown = (event: KeyboardEvent) => {
-      event.stopPropagation();
-      if (event.key === "Escape") onClose();
-    };
-    const onDocumentKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !document.querySelector(".modal.show")) {
-        onClose();
-      }
-    };
+    const onPanelKeyDown = (event: KeyboardEvent) => event.stopPropagation();
     panel.addEventListener("keydown", onPanelKeyDown);
-    document.addEventListener("keydown", onDocumentKeyDown);
-    return () => {
-      panel.removeEventListener("keydown", onPanelKeyDown);
-      document.removeEventListener("keydown", onDocumentKeyDown);
-    };
-  }, [onClose]);
+    return () => panel.removeEventListener("keydown", onPanelKeyDown);
+  }, []);
 
   useEffect(() => {
     if (!dragOffset) return;
@@ -94,7 +86,9 @@ export const MultiSegmentLoopOverlay: React.FC<
 
   function startDrag(event: React.MouseEvent) {
     const panel = panelRef.current;
-    if (!panel || (event.target as HTMLElement).closest("button")) return;
+    const target = event.target as HTMLElement;
+    if (!panel || event.button !== 0) return;
+    if (target.closest("button, input, label, a")) return;
     const rect = panel.getBoundingClientRect();
     setDragOffset({
       x: event.clientX - rect.left,
@@ -111,27 +105,18 @@ export const MultiSegmentLoopOverlay: React.FC<
         "is-positioned": !!position,
       })}
       role="dialog"
-      aria-label={title}
+      aria-label={intl.formatMessage({ id: "multi_segment_loop.title" })}
       style={position ? { left: position.x, top: position.y } : undefined}
     >
-      <div className="msl-overlay-header" onMouseDown={startDrag}>
-        <span className="msl-overlay-title">{title}</span>
-        <Button
-          variant="link"
-          className="msl-overlay-close"
-          onClick={onClose}
-          title={intl.formatMessage({ id: "actions.close" })}
-        >
-          <Icon icon={faTimes} />
-        </Button>
-      </div>
-      <div className="msl-overlay-body">
-        <MultiSegmentLoopEditor
-          loop={loop}
-          presets={presets}
-          modalContainer={modalContainer}
-        />
-      </div>
+      <MultiSegmentLoopEditor
+        loop={loop}
+        presets={presets}
+        markers={markers}
+        onAddMarker={onAddMarker}
+        modalContainer={modalContainer}
+        onBarMouseDown={startDrag}
+        onClose={onClose}
+      />
     </div>,
     container
   );

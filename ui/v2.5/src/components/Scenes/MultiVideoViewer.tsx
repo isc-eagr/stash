@@ -628,7 +628,7 @@ const VideoJsPanelComponent: React.FC<IVideoJsPanelProps> = ({
           onClick: () => setShowLoopEditor(false),
         }}
         dialogClassName="multi-segment-loop-modal"
-        modalProps={{ container: portalTarget, size: "lg" }}
+        modalProps={{ container: portalTarget, size: "lg", keyboard: false }}
       >
         <MultiSegmentLoopEditor
           loop={loop}
