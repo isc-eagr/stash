@@ -75,6 +75,31 @@
     max-width: 40rem;
   }
 
+  /* Laptop widths: a smaller photo and tighter gap give the details room.
+     Wider screens are untouched. */
+  @media (min-width: 577px) and (max-width: 1399.98px) {
+    .full-width .detail-header-image img {
+      max-width: 16rem;
+    }
+
+    .performer-head-body {
+      column-gap: 1.75rem;
+    }
+
+    .performer-header-activity {
+      flex: 1 1 24rem;
+    }
+
+    /* Long Stash IDs truncate instead of running into the stats panel. */
+    .full-width .performer-head-details .detail-item {
+      table-layout: fixed;
+    }
+
+    .performer-head-details .stash-ids ul {
+      min-width: 0;
+    }
+  }
+
   /* CUSTOM: end */
 
   .alias {

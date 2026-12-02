@@ -49,11 +49,11 @@ test("versatility runs from exclusive bottom to exclusive top by partners", () =
 
 test("versatility color darkens toward blue for tops and green for bottoms", () => {
   assert.deepEqual(performerVersatilityColor(1), {
-    color: "#0d5965",
+    color: "#2a87a8",
     textColor: "#ffffff",
   });
   assert.deepEqual(performerVersatilityColor(0), {
-    color: "#0e5c2e",
+    color: "#2b9a57",
     textColor: "#ffffff",
   });
   assert.deepEqual(performerVersatilityColor(0.5), {
@@ -97,6 +97,10 @@ test("versatility percentages split bottom vs top and add up to 100", () => {
 
   const third = performerVersatility(1, 2);
   assert.equal((third?.topPercent ?? 0) + (third?.bottomPercent ?? 0), 100);
+
+  assert.equal(partners?.lean, "bottom");
+  assert.equal(performerVersatility(2, 1)?.lean, "top");
+  assert.equal(performerVersatility(4, 4)?.lean, "even");
 });
 
 test("versatility by time copy uses the spicy role wording", () => {

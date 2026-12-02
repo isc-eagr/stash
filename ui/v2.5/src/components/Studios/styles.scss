@@ -253,6 +253,38 @@
     }
   }
 
+  /* Laptop widths: smaller logo and narrower bases keep the insights beside
+     the name instead of wrapping under it. Wider screens are untouched. */
+  @media (min-width: 577px) and (max-width: 1399.98px) {
+    .full-width .detail-header-image img {
+      max-width: 14rem;
+    }
+
+    .studio-head {
+      flex-basis: 20rem;
+      min-width: 0;
+    }
+
+    .studio-header-insights-col {
+      flex: 2 1 30rem;
+    }
+
+    .studio-header-ratings .rating-panel {
+      flex-basis: 16rem;
+    }
+
+    /* Long URLs wrap and Stash IDs truncate instead of running into the
+       insights. */
+    .full-width .studio-head .detail-item {
+      table-layout: fixed;
+    }
+
+    .studio-head .detail-item-value ul {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
   /* CUSTOM: end */
 
   .rating-number .text-input {

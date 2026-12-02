@@ -5,6 +5,10 @@ export type PerformerVersatility = {
   // Whole percentages that always add up to 100.
   topPercent: number;
   bottomPercent: number;
+  // The larger side's percentage, shown at the end of card bars.
+  dominantPercent: number;
+  // Which side is larger; "even" on an exact tie.
+  lean: "top" | "bottom" | "even";
   label: string;
   color: string;
   textColor: string;
@@ -12,11 +16,11 @@ export type PerformerVersatility = {
 
 type RGB = [number, number, number];
 
-// Neutral in the middle, then darker shades of the Top teal and Bottom green
-// (the semantic role colors the percentages use).
+// Neutral in the middle, then deeper shades of the Top blue and Bottom green,
+// ending on mid tones that stay bright on dark cards.
 const NEUTRAL: RGB = [206, 212, 218];
-const DARK_TOP: RGB = [13, 89, 101];
-const DARK_BOTTOM: RGB = [14, 92, 46];
+const DARK_TOP: RGB = [42, 135, 168];
+const DARK_BOTTOM: RGB = [43, 154, 87];
 
 function mix(from: RGB, to: RGB, amount: number): RGB {
   return from.map((value, index) =>
@@ -67,6 +71,8 @@ export function performerVersatility(
     topShare,
     topPercent,
     bottomPercent: 100 - topPercent,
+    dominantPercent: Math.max(topPercent, 100 - topPercent),
+    lean: topShare > 0.5 ? "top" : topShare < 0.5 ? "bottom" : "even",
     label: performerVersatilityLabel(topShare),
     ...performerVersatilityColor(topShare),
   };

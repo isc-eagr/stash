@@ -22,8 +22,10 @@ import {
   type SceneActivityBarEndCustom,
 } from "./sceneActivityBarData_custom";
 
-// CUSTOM: two-ended activity bar on scene cards and scene details, styled
-// after the performer versatility bars but without top/bottom colors.
+// CUSTOM: two-ended activity bar on scene cards and scene details, a split
+// bar like the performer versatility bars but in the Sex/Oral/Solo colors:
+// each end's piece is sized by its time share and prints its percentage; each
+// end keeps its icon and battery.
 interface ISceneActivityBarProps {
   sceneId: string;
   bar?: SceneActivityBarCustom;
@@ -113,11 +115,7 @@ export const SceneActivityBar: React.FC<ISceneActivityBarProps> = ({
           )
         )}
       >
-        <span className="scene-activity-bar__end-main">
-          {side === "left" && icon}
-          <strong>{end.percent}%</strong>
-          {side === "right" && icon}
-        </span>
+        {icon}
         {hasBattery && (
           <span className="scene-activity-bar__battery">
             <span
@@ -153,6 +151,26 @@ export const SceneActivityBar: React.FC<ISceneActivityBarProps> = ({
     );
   };
 
+  // An empty end has no piece.
+  const renderPiece = (
+    end: SceneActivityBarEndCustom | undefined,
+    share: number,
+    side: "left" | "right"
+  ) =>
+    end &&
+    end.duration > 0 && (
+      <span
+        className={cx(
+          "scene-activity-bar__piece",
+          `is-${side}`,
+          `is-${end.key}`
+        )}
+        style={{ flexGrow: share }}
+      >
+        {end.percent}%
+      </span>
+    );
+
   const summary = [bar.left, bar.right]
     .flatMap((end) =>
       end ? [`${SCENE_ACTIVITY_LABELS_CUSTOM[end.key]} ${end.percent}%`] : []
@@ -168,10 +186,8 @@ export const SceneActivityBar: React.FC<ISceneActivityBarProps> = ({
       {renderEnd(bar.left, "left")}
       <OverlayTrigger overlay={activityTooltip} placement="bottom">
         <span className="scene-activity-bar__track">
-          <span
-            className="scene-activity-bar__dial"
-            style={{ left: `${bar.rightShare * 100}%` }}
-          />
+          {renderPiece(bar.left, 1 - bar.rightShare, "left")}
+          {renderPiece(bar.right, bar.rightShare, "right")}
         </span>
       </OverlayTrigger>
       {renderEnd(bar.right, "right")}

@@ -115,9 +115,14 @@ const threeWay = getSceneActivityBarCustom(
   rows({ sex: 50, solo: 30, oral: 20 })
 );
 assert.equal(
+  sceneActivityBarShowsSortCustom("sex_activity_percent", threeWay),
+  true,
+  "a sort value printed on the bar suppresses its badge"
+);
+assert.equal(
   sceneActivityBarShowsSortCustom("solo_activity_percent", threeWay),
   true,
-  "a sort value printed on a bar end suppresses its badge"
+  "the smaller end prints its percentage too"
 );
 assert.equal(
   sceneActivityBarShowsSortCustom("oral_activity_percent", threeWay),
@@ -129,8 +134,8 @@ assert.equal(
     "oral_activity_percent",
     getSceneActivityBarCustom(rows({ sex: 100 }))
   ),
-  true,
-  "an empty end still prints its 0%"
+  false,
+  "an empty end prints no percentage"
 );
 assert.equal(
   sceneActivityBarShowsSortCustom("outstanding_activity_percent", threeWay),
@@ -181,6 +186,16 @@ assert.match(
   activityBarSource,
   /<OverlayTrigger overlay=\{activityTooltip\} placement="bottom">\s*<span className="scene-activity-bar__track">/,
   "hovering the track shows the activity breakdown"
+);
+assert.match(
+  activityBarSource,
+  /end\.duration > 0 && \(\s*<span[\s\S]*?"scene-activity-bar__piece"[\s\S]*?style=\{\{ flexGrow: share \}\}[\s\S]*?\{end\.percent\}%/,
+  "each nonzero end gets a piece sized by its share that prints its percentage"
+);
+assert.match(
+  activityBarSource,
+  /renderPiece\(bar\.left, 1 - bar\.rightShare, "left"\)\s*\}\s*\{renderPiece\(bar\.right, bar\.rightShare, "right"\)/,
+  "the left piece takes the rest of the right end's share"
 );
 
 console.log("Scene card activity bar tests passed.");

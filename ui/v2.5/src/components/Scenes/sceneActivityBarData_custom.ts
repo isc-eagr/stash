@@ -20,7 +20,7 @@ export type SceneActivityBarCustom = {
   // Missing only for solo-only scenes.
   left?: SceneActivityBarEndCustom;
   right: SceneActivityBarEndCustom;
-  // Dial position: 0 = all left, 1 = all right.
+  // The right piece's share of the bar: 0 = all left, 1 = all right.
   rightShare: number;
 };
 
@@ -110,12 +110,14 @@ export function getSceneActivityBarCustom(
   };
 }
 
-// True when an activity sort value is already printed on one of the bar ends.
+// True when an activity sort value is already printed on the bar, whose
+// nonzero ends each show their percentage.
 export function sceneActivityBarShowsSortCustom(
   sortBy: string | undefined,
   bar: SceneActivityBarCustom | undefined
 ) {
   return [bar?.left, bar?.right].some(
-    (end) => !!end && sortBy === `${end.key}_activity_percent`
+    (end) =>
+      !!end && end.duration > 0 && sortBy === `${end.key}_activity_percent`
   );
 }

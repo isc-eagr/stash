@@ -303,10 +303,10 @@
   align-items: center;
   display: grid;
 
-  /* The minimum fits a two-digit end so most tracks line up across cards. */
+  /* Ends hold the icon and battery; the minimum lines tracks up across cards. */
   grid-template-columns:
-    minmax(4.7rem, max-content) minmax(2rem, 1fr)
-    minmax(4.7rem, max-content);
+    minmax(3.6rem, max-content) minmax(3.5rem, 1fr)
+    minmax(3.6rem, max-content);
   margin: 0.7rem 0 0;
   width: 100%;
 }
@@ -327,22 +327,11 @@
     padding: 0.15rem 0.25rem 0.15rem 0.5rem;
   }
 
-  strong {
-    font-size: 0.98rem;
-    font-variant-numeric: tabular-nums;
-    font-weight: 800;
-    line-height: 1;
-  }
-
   &.is-dominant {
     background: rgba(var(--scene-activity-bar-rgb), 0.13);
     border-color: rgba(var(--scene-activity-bar-rgb), 0.42);
     box-shadow: 0 0 0.7rem rgba(var(--scene-activity-bar-rgb), 0.2);
     opacity: 1;
-
-    strong {
-      text-shadow: 0 0 0.45rem rgba(var(--scene-activity-bar-rgb), 0.55);
-    }
   }
 
   &.is-zero {
@@ -369,40 +358,61 @@
   transform: rotate(-45deg);
 }
 
+/* Split bar: each end's piece is sized by its time share, colored like its
+   activity, and prints its percentage. */
 .scene-activity-bar__track {
+  background: rgba(var(--scene-activity-bar-rgb), 0.1);
+  border-radius: 5px;
+  display: flex;
+  gap: 2px;
+  height: 1.35rem;
+  margin: 0 0.35rem;
+  overflow: hidden;
+}
+
+.scene-activity-bar__piece {
+  align-items: center;
   background: linear-gradient(
     90deg,
-    rgba(var(--scene-activity-bar-rgb), 0.5),
-    rgba(var(--scene-activity-bar-rgb), 0.1) 50%,
-    rgba(var(--scene-activity-bar-rgb), 0.5)
+    color-mix(in srgb, var(--piece-color) 70%, #000),
+    var(--piece-color)
   );
-  border-radius: 999px;
-  height: 0.4rem;
+  color: #fff;
+  display: flex;
+  flex: 1 1 0;
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  line-height: 1;
+  min-width: min-content;
+  padding: 0 0.45rem;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
 
-  /* Room for half the dial at either extreme. */
-  margin: 0 0.8rem;
-  position: relative;
+  /* The right piece darkens toward its own end and prints at it. */
+  &.is-right {
+    background: linear-gradient(
+      90deg,
+      var(--piece-color),
+      color-mix(in srgb, var(--piece-color) 70%, #000)
+    );
+    justify-content: flex-end;
+  }
+
+  &.is-sex {
+    --piece-color: var(--semantic-sex);
+  }
+
+  &.is-oral {
+    --piece-color: var(--semantic-oral);
+  }
+
+  &.is-solo {
+    --piece-color: var(--semantic-solo);
+  }
 }
 
-.scene-activity-bar__dial {
-  background: rgb(var(--scene-activity-bar-rgb));
-  border-radius: 50%;
-  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.55),
-    0 0 0.55rem rgba(var(--scene-activity-bar-rgb), 0.55);
-  height: 0.9rem;
-  position: absolute;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: 0.9rem;
-}
-
-.scene-activity-bar__end-main {
-  align-items: center;
-  display: inline-flex;
-  gap: 0.3rem;
-}
-
-/* Scene cards: a gold battery spanning each end (icon and percentage) shows
+/* Scene cards: a gold battery under each end's icon shows
    that activity's Outstanding share from the left and its negative share in
    red from the right. */
 .scene-activity-bar__battery {
@@ -561,16 +571,17 @@
 .scene-card.zoom-0 {
   .scene-activity-bar {
     grid-template-columns:
-      minmax(4.1rem, max-content) minmax(1.5rem, 1fr)
-      minmax(4.1rem, max-content);
+      minmax(1.35rem, max-content) minmax(3rem, 1fr)
+      minmax(1.35rem, max-content);
   }
 
-  .scene-activity-bar__end-main {
-    gap: 0.2rem;
+  .scene-activity-bar__battery {
+    width: 1.35rem;
   }
 
-  .scene-activity-bar__end strong {
-    font-size: 0.88rem;
+  .scene-activity-bar__piece {
+    font-size: 0.7rem;
+    padding: 0 0.35rem;
   }
 
   .scene-activity-bar__icon,
@@ -585,7 +596,8 @@
   }
 
   .scene-activity-bar__track {
-    margin: 0 0.7rem;
+    height: 1.2rem;
+    margin: 0 0.25rem;
   }
 }
 
@@ -602,19 +614,24 @@
 }
 
 /* Scene cards and the scene details header: open layout. Activity bar ends
-   drop their pill and carry the battery inline; the rating strip drops its
-   box. */
+   drop their pill and hang the battery below the icon, outside the row, so
+   the ends stay icon-wide and the track keeps the icon's center line; the
+   rating strip drops its box. */
 :is(.scene-card, .scene-overview) {
   .scene-activity-bar {
+    grid-template-columns:
+      minmax(1.55rem, max-content) minmax(3.5rem, 1fr)
+      minmax(1.55rem, max-content);
     margin: 0.8rem 0 0;
+    padding-bottom: 0.9rem;
   }
 
   .scene-activity-bar__end,
   .scene-activity-bar__end.is-right {
     align-items: center;
     flex-direction: row;
-    gap: 0.35rem;
     padding: 0;
+    position: relative;
   }
 
   .scene-activity-bar__end.is-dominant {
@@ -624,12 +641,12 @@
   }
 
   .scene-activity-bar__battery {
-    flex: 0 0 1.5rem;
-    margin: 0 3px 0 0;
-  }
-
-  .scene-activity-bar__end.is-right .scene-activity-bar__battery {
-    order: -1;
+    left: 50%;
+    margin: 0;
+    position: absolute;
+    top: calc(100% + 0.2rem);
+    transform: translateX(-50%);
+    width: 1.55rem;
   }
 
   .rating-criteria-strip {
@@ -2995,7 +3012,7 @@ input[type="range"].blue-slider {
   }
 
   .performer-card-versatility-row {
-    grid-template-columns: 1.35rem 2.1rem minmax(0, 1fr) 2.1rem;
+    grid-template-columns: 1.35rem minmax(0, 1fr) 2.2rem;
     margin-top: 0.35rem;
     width: 100%;
 
@@ -4016,7 +4033,6 @@ input[type="range"].blue-slider {
   .scene-stats-interaction-toolbar .btn,
   .performer-versatility-heading h3,
   .performer-versatility-chip,
-  .performer-versatility-percent,
   .performer-versatility-ends,
   .outstanding-activity-matrix .outstanding-activity-cell-label,
   .outstanding-activity-matrix small {
@@ -4034,10 +4050,6 @@ input[type="range"].blue-slider {
       auto-fit,
       minmax(max(min(100%, 22rem), calc((100% - 3rem) / 4)), 1fr)
     );
-  }
-
-  .performer-versatility-meter {
-    grid-template-columns: 3rem minmax(0, 1fr) 3rem;
   }
 
   .performer-versatility-chip {

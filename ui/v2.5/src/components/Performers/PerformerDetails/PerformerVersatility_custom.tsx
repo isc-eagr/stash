@@ -15,6 +15,7 @@ import {
   type VersatilityCategory,
   type VersatilityTimeCategory,
 } from "./versatilityScale_custom";
+import { VersatilitySplitBar } from "./VersatilitySplitBar_custom";
 
 import "./versatilityScale_custom.scss";
 
@@ -30,6 +31,9 @@ interface IScale {
   bottomUrl?: string;
   linkTarget?: React.HTMLAttributeAnchorTarget;
 }
+
+// A piece too small to round above 0% still reads as present.
+const sharePercent = (percent: number) => (percent > 0 ? `${percent}%` : "<1%");
 
 const VersatilityScale: React.FC<IScale> = ({
   title,
@@ -64,33 +68,14 @@ const VersatilityScale: React.FC<IScale> = ({
           {versatility.label}
         </span>
       </div>
-      <div className="performer-versatility-meter">
-        <span className="performer-versatility-percent is-bottom">
-          {bottomPercent}%
-        </span>
-        <div
-          aria-label={summary}
-          aria-valuemax={100}
-          aria-valuemin={0}
-          aria-valuenow={topPercent}
-          aria-valuetext={versatility.label}
-          className="performer-versatility-track"
-          role="meter"
-          title={summary}
-        >
-          <span
-            className="performer-versatility-marker"
-            style={{
-              // Bottom on the left, top on the right.
-              left: `${versatility.topShare * 100}%`,
-              backgroundColor: versatility.color,
-            }}
-          />
-        </div>
-        <span className="performer-versatility-percent is-top">
-          {topPercent}%
-        </span>
-      </div>
+      {/* Bottom on the left, top on the right, each piece with its percentage. */}
+      <VersatilitySplitBar
+        bottom={sharePercent(bottomPercent)}
+        className="performer-versatility-track"
+        summary={summary}
+        top={sharePercent(topPercent)}
+        versatility={versatility}
+      />
       <div className="performer-versatility-ends">
         {bottomUrl && bottom > 0 ? (
           <Link to={bottomUrl} target={linkTarget}>

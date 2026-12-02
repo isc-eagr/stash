@@ -2,22 +2,25 @@ import React from "react";
 import { useIntl } from "react-intl";
 import { useProgressText } from "./progressView_custom";
 
-interface IDeltaProps {
-  delta: number;
-  text: string;
+interface ICompareProps {
+  current: number;
+  previous: number;
   /** Untranslated comparison label such as "vs last week". */
   label: string;
   /** Shows the label only as a tooltip, for tight table cells. */
   compact?: boolean;
 }
 
-export const TaskProgressDelta: React.FC<IDeltaProps> = ({
-  delta,
-  text,
+/** Change in item count against the previous period. */
+export const TaskProgressItemsDelta: React.FC<ICompareProps> = ({
+  current,
+  previous,
   label,
   compact,
 }) => {
+  const intl = useIntl();
   const t = useProgressText();
+  const delta = current - previous;
   const direction = delta > 0 ? "up" : delta < 0 ? "down" : "flat";
   return (
     <small
@@ -25,36 +28,8 @@ export const TaskProgressDelta: React.FC<IDeltaProps> = ({
       title={compact ? t(label) : undefined}
     >
       {direction === "up" ? "▲ " : direction === "down" ? "▼ " : "="}
-      {direction === "flat" ? "" : text}
+      {direction === "flat" ? "" : intl.formatNumber(Math.abs(delta))}
       {!compact && <span> {t(label)}</span>}
     </small>
-  );
-};
-
-interface ICompareProps {
-  current: number;
-  previous: number;
-  label: string;
-  compact?: boolean;
-}
-
-/** Item counts change as a percentage, or as a count when there was nothing before. */
-export const TaskProgressItemsDelta: React.FC<ICompareProps> = ({
-  current,
-  previous,
-  ...props
-}) => {
-  const intl = useIntl();
-  const delta = current - previous;
-  return (
-    <TaskProgressDelta
-      delta={delta}
-      text={
-        previous > 0
-          ? `${Math.round((Math.abs(delta) / previous) * 100)}%`
-          : intl.formatNumber(Math.abs(delta))
-      }
-      {...props}
-    />
   );
 };

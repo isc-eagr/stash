@@ -489,12 +489,17 @@
     background: transparent !important;
   }
 
-  /* CUSTOM: card versatility counts keep their role colors over the card link color. */
-  .performer-card-versatility-count.is-top {
+  /* CUSTOM: card versatility counts stay white inside their split-bar piece,
+     and the percentage keeps its role color, over the card text color. */
+  .performer-card-versatility-count {
+    color: #fff !important;
+  }
+
+  .performer-card-versatility-percent.is-top {
     color: var(--semantic-top) !important;
   }
 
-  .performer-card-versatility-count.is-bottom {
+  .performer-card-versatility-percent.is-bottom {
     color: var(--semantic-bottom) !important;
   }
 
@@ -798,12 +803,17 @@
     color: rgb(var(--rating-card-name-rgb));
   }
 
-  /* CUSTOM: card versatility counts keep their role colors over the card link color. */
-  .performer-card-versatility-count.is-top {
+  /* CUSTOM: card versatility counts stay white inside their split-bar piece,
+     and the percentage keeps its role color, over the card text color. */
+  .performer-card-versatility-count {
+    color: #fff !important;
+  }
+
+  .performer-card-versatility-percent.is-top {
     color: var(--semantic-top) !important;
   }
 
-  .performer-card-versatility-count.is-bottom {
+  .performer-card-versatility-percent.is-bottom {
     color: var(--semantic-bottom) !important;
   }
 
@@ -1119,12 +1129,17 @@
     -webkit-filter: none;
   }
 
-  /* CUSTOM: card versatility counts keep their role colors over the card link color. */
-  .performer-card-versatility-count.is-top {
+  /* CUSTOM: card versatility counts stay white inside their split-bar piece,
+     and the percentage keeps its role color, over the card text color. */
+  .performer-card-versatility-count {
+    color: #fff !important;
+  }
+
+  .performer-card-versatility-percent.is-top {
     color: var(--semantic-top) !important;
   }
 
-  .performer-card-versatility-count.is-bottom {
+  .performer-card-versatility-percent.is-bottom {
     color: var(--semantic-bottom) !important;
   }
 

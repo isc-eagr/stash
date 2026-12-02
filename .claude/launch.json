@@ -6,7 +6,7 @@
       "runtimeExecutable": "cmd",
       "runtimeArgs": [
         "/c",
-        "cd .local && set STASH_CONFIG_FILE=config.yml && go run ../cmd/stash --port 9998"
+        "cd .local && set STASH_CONFIG_FILE=config.yml && go run -tags sqlite_stat4,sqlite_math_functions ../cmd/stash --port 9998"
       ],
       "port": 9998
     },

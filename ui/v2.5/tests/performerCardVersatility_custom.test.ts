@@ -47,11 +47,6 @@ assert.match(
   "the header bars use the shared detail sizes"
 );
 assert.match(
-  stripSource,
-  /showPercentages=\{!sceneId\}/,
-  "only performer cards outside scene context show percentages beside the track"
-);
-assert.match(
   detailSource,
   /<PerformerVersatility[\s\S]*?performer=\{performer\}/,
   "detail bars receive the performer for role-filtered scene links"
@@ -107,10 +102,10 @@ const ratingCardStyles = readFileSync(
 );
 assert.equal(
   ratingCardStyles.match(
-    /\.performer-card-versatility-count\.is-bottom \{\s*color: var\(--semantic-bottom\) !important;/g
+    /\.performer-card-versatility-count \{\s*color: #fff !important;[\s\S]*?\.performer-card-versatility-percent\.is-bottom \{\s*color: var\(--semantic-bottom\) !important;/g
   )?.length,
   3,
-  "every metallic card theme keeps the green bottom counts"
+  "every metallic card theme keeps white counts and the green bottom percentage"
 );
 
 const overviewSource = readFileSync(

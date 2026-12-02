@@ -35,6 +35,8 @@ function loadComponent(file: string) {
         if (name === "react") return React;
         if (name === "classnames") return cx;
         if (name === "./versatilityScale_custom") return scale;
+        if (name === "./VersatilitySplitBar_custom")
+          return loadComponent("VersatilitySplitBar_custom.tsx");
         if (name === "src/utils/navigation_custom") return navigation;
         if (name === "src/components/Shared/catalogCardSortHighlight_custom")
           return sortHighlight;
@@ -78,32 +80,45 @@ const cardProps = {
   bottomUrl: "/bottom",
 };
 const card = renderToStaticMarkup(
+  React.createElement(PerformerCardVersatilityRow, cardProps)
+);
+assert.match(
+  card,
+  /versatility-percent is-bottom">67%<\/span>/,
+  "the larger side's percentage follows the bar in its color"
+);
+assert.doesNotMatch(card, />33%</, "only the larger side's percentage shows");
+assert.match(
+  card,
+  /is-bottom" style="flex-grow:0\.666[^"]*"><a[^>]*href="\/bottom"[^>]*>2<\/a>/,
+  "the bottom count sits in the green piece, sized by its share"
+);
+assert.match(
+  card,
+  /is-top" style="flex-grow:0\.333[^"]*"><a[^>]*href="\/top"[^>]*>1<\/a>/,
+  "the top count sits in the blue piece"
+);
+const exclusiveTop = renderToStaticMarkup(
   React.createElement(PerformerCardVersatilityRow, {
     ...cardProps,
-    showPercentages: true,
+    bottomedPartners: 0,
   })
 );
-assert.match(card, /is-bottom">67%/);
-assert.match(card, /is-top">33%/);
-assert.match(card, /href="\/bottom"[^>]*>2<\/a>/);
-assert.match(card, /href="\/top"[^>]*>1<\/a>/);
 assert.doesNotMatch(
-  renderToStaticMarkup(
-    React.createElement(PerformerCardVersatilityRow, cardProps)
-  ),
-  /performer-versatility-percent/
+  exclusiveTop,
+  /piece is-bottom/,
+  "a side with no partners has no piece"
 );
-assert.doesNotMatch(
-  renderToStaticMarkup(
-    React.createElement(PerformerCardVersatilityRow, {
-      ...cardProps,
-      toppedPartners: 0,
-      bottomedPartners: 0,
-      showPercentages: true,
-    })
-  ),
-  /performer-versatility-percent/
+assert.match(exclusiveTop, /versatility-percent is-top">100%</);
+const empty = renderToStaticMarkup(
+  React.createElement(PerformerCardVersatilityRow, {
+    ...cardProps,
+    toppedPartners: 0,
+    bottomedPartners: 0,
+  })
 );
+assert.doesNotMatch(empty, /versatility-split/);
+assert.match(empty, /track is-empty/);
 
 const { PerformerVersatility } = loadComponent(
   "PerformerVersatility_custom.tsx"
@@ -200,5 +215,24 @@ assert.deepEqual(
   "Versatility by Time shows only Sex and Oral bars"
 );
 assert.match(byTime, /Got fucked for 90s/);
+assert.deepEqual(
+  [...byTime.matchAll(/piece is-(\w+)"[^>]*>([^<]+)</g)].map(
+    (match) => `${match[1]} ${match[2]}`
+  ),
+  ["bottom 75%", "top 25%", "bottom 25%", "top 75%"],
+  "each piece prints its own percentage"
+);
+assert.match(
+  renderToStaticMarkup(
+    React.createElement(PerformerVersatilityByTime, {
+      sexTopSeconds: 1000,
+      sexBottomSeconds: 1,
+      oralTopSeconds: 0,
+      oralBottomSeconds: 0,
+    })
+  ),
+  /piece is-bottom"[^>]*>&lt;1%</,
+  "a sliver that rounds to 0% still reads as present"
+);
 assert.match(byTime, /Got his pito sucked for 60s/);
 console.log("Versatility percentage and role link tests passed.");
