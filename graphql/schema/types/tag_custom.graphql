@@ -8,4 +8,16 @@ extend type Tag {
   scene_marker_duration(depth: Int): Float!
   # CUSTOM: Number of scene releases tagged directly with this tag.
   release_count: Int!
+  "CUSTOM: #rrggbb color for this tag's markers in the scene scrubber. Empty uses the computed color."
+  color: String
+}
+
+extend input TagCreateInput {
+  "#rrggbb marker color; empty or null uses the computed color"
+  color: String
+}
+
+extend input TagUpdateInput {
+  "#rrggbb marker color; empty or null clears it"
+  color: String
 }

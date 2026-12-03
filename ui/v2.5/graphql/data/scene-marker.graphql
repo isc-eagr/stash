@@ -17,6 +17,7 @@ fragment SceneMarkerData on SceneMarker {
   primary_tag {
     id
     name
+    color # CUSTOM: scrubber marker color
     # CUSTOM: begin
     parents {
       id
@@ -28,6 +29,7 @@ fragment SceneMarkerData on SceneMarker {
   tags {
     id
     name
+    color # CUSTOM: marker panel section color
     # CUSTOM: begin
     parents {
       id

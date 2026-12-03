@@ -25,6 +25,8 @@ import {
   formatCustomFieldInput,
 } from "src/components/Shared/CustomFields";
 import cloneDeep from "lodash-es/cloneDeep";
+import { TagColorField } from "./TagColorField"; // CUSTOM
+import { autoTagColorCustom } from "src/utils/tagColor_custom"; // CUSTOM
 
 interface ITagEditPanel {
   tag: Partial<GQL.TagDataFragment>;
@@ -69,6 +71,7 @@ export const TagEditPanel: React.FC<ITagEditPanel> = ({
     stash_ids: yup.mixed<GQL.StashIdInput[]>().defined(),
     image: yup.string().nullable().optional(),
     custom_fields: yup.object().required().defined(),
+    color: yup.string().ensure(), // CUSTOM
   });
 
   const initialValues = {
@@ -81,6 +84,7 @@ export const TagEditPanel: React.FC<ITagEditPanel> = ({
     ignore_auto_tag: tag?.ignore_auto_tag ?? false,
     stash_ids: getStashIDs(tag?.stash_ids),
     custom_fields: cloneDeep(tag?.custom_fields ?? {}),
+    color: tag?.color ?? "", // CUSTOM
   };
 
   type InputValues = yup.InferType<typeof schema>;
@@ -273,6 +277,19 @@ export const TagEditPanel: React.FC<ITagEditPanel> = ({
           {renderInputField("sort_name", "text")}
           {renderStringListField("aliases", "aliases", { orderable: false })}
           {renderInputField("description", "textarea")}
+          {/* CUSTOM */}
+          {renderField(
+            "color",
+            intl.formatMessage({ id: "marker_color" }),
+            <TagColorField
+              value={formik.values.color}
+              autoColor={autoTagColorCustom(
+                { id: tag.id, name: formik.values.name },
+                stashConfig?.ui.roleTagIds
+              )}
+              onChange={(v) => formik.setFieldValue("color", v)}
+            />
+          )}
           {renderParentTagsField()}
           {renderSubTagsField()}
           {renderStashIDsField(

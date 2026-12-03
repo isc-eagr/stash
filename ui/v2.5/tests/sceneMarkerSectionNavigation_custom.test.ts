@@ -57,11 +57,11 @@ assert.equal(
 assert.equal(scrolled, true, "non-Feet section anchors can still be used");
 assert.match(
   markerPanelStyles,
-  /\.scene-marker-activity-group-header\s*\{[\s\S]*?box-shadow:\s*inset 0 0\.18rem 0 #48aff0/,
-  "default section headers keep their horizontal top accent"
+  /\.scene-marker-activity-group-header\s*\{[\s\S]*?box-shadow:\s*inset 0 0\.18rem 0 var\(--scene-marker-section-color, #48aff0\)/,
+  "default section headers keep their horizontal top accent, in the section tag color"
 );
 assert.match(
   blackSteelStyles,
-  /\.scene-marker-activity-group-header\s*\{[\s\S]*?box-shadow:\s*inset 0 0\.18rem 0 var\(--black-steel-border-strong\)/,
-  "Black Steel section headers keep their horizontal top edge, in steel since copper is for actions"
+  /\.scene-marker-activity-group-header\s*\{[\s\S]*?box-shadow:\s*inset 0 0\.18rem 0\s+var\(--scene-marker-section-color, var\(--black-steel-border-strong\)\)/,
+  "Black Steel section headers keep their horizontal top edge, in the section tag color or steel since copper is for actions"
 );

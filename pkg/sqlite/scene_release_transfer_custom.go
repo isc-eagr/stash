@@ -134,22 +134,22 @@ func (qb *SceneReleaseStore) CopyRatingFromSceneCustom(ctx context.Context, sour
 }
 
 // CopyMarkersToSceneCustom gives the scene a new copy of each release marker,
-// with its tags and performers; the release keeps its own.
+// with its tags and performers, and of each skip range the scene lacks; the
+// release keeps its own.
 func (qb *SceneReleaseStore) CopyMarkersToSceneCustom(ctx context.Context, releaseID, sceneID int) error {
 	var markerIDs []int
 	if err := dbWrapper.Select(ctx, &markerIDs, `SELECT id FROM scene_markers WHERE release_id = ? ORDER BY id`, releaseID); err != nil {
 		return fmt.Errorf("finding release markers: %w", err)
 	}
-	if len(markerIDs) == 0 {
-		return nil
-	}
 	now := time.Now()
+	target := models.SceneOwnerCustom{SceneID: sceneID}
 	for _, markerID := range markerIDs {
-		if _, err := copyMarkerRowCustom(ctx, markerID, models.SceneOwnerCustom{SceneID: sceneID}, now); err != nil {
+		if _, err := copyMarkerRowCustom(ctx, markerID, target, now); err != nil {
 			return err
 		}
 	}
-	return nil
+	_, err := copyOwnerNegativeMarkersCustom(ctx, "release_id", releaseID, "scene_id", sceneID, target, now)
+	return err
 }
 
 // copyMarkerRowCustom inserts a copy of the marker, with its tags and

@@ -383,6 +383,7 @@ func applyForkSchemaCustom(ctx context.Context, tx sqlx.ExtContext) ([]string, e
 		dropReleaseOrganizedCustom,
 		ensureReleaseActivitySchemaCustom,
 		ensureRatingScoreSchemaCustom,
+		ensureTagColorCustom,
 		// Leftovers of the manual release upgrades, which wrote them as done markers.
 		execForkSchemaCustom(`DROP TABLE IF EXISTS scene_release_activity_upgrade_guard;
 DROP TABLE IF EXISTS scene_release_rating_upgrade_guard;`),
@@ -427,6 +428,21 @@ func ensureSceneODatesCustom(ctx context.Context, tx sqlx.ExtContext) ([]string,
 	}
 	_, err = tx.ExecContext(ctx, "CREATE INDEX IF NOT EXISTS index_scenes_o_dates ON scenes_o_dates (scene_id)")
 	return []string{"scenes_o_dates"}, err
+}
+
+// ensureTagColorCustom adds the optional tag color that overrides the computed
+// marker color in the scene scrubber.
+func ensureTagColorCustom(ctx context.Context, tx sqlx.ExtContext) ([]string, error) {
+	columns, err := tableColumnsCustom(ctx, tx, "tags")
+	if err != nil {
+		return nil, err
+	}
+	if _, ok := columns["color"]; !ok {
+		if _, err := tx.ExecContext(ctx, "ALTER TABLE tags ADD COLUMN color varchar(7)"); err != nil {
+			return nil, err
+		}
+	}
+	return nil, nil
 }
 
 // ensureReleaseODatesCustom makes release o_date nullable so converted

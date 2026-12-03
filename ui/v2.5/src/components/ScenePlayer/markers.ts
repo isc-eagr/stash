@@ -1,7 +1,5 @@
 import { getAppLocaleCustom } from "src/utils/appLocale_custom"; // CUSTOM
 import videojs, { VideoJsPlayer } from "video.js";
-import CryptoJS from "crypto-js";
-import { ACTIVITY_PIE_COLORS } from "src/components/Shared/activityColors_custom"; // CUSTOM
 import {
   getSceneMarkerTimestampPickerHorizontalLayout,
   getSceneMarkerTimestampOptions,
@@ -11,13 +9,17 @@ import {
   type SceneMarkerTimestampBoundary,
 } from "./sceneMarkerTimestampCopy_custom"; // CUSTOM
 import TextUtils from "src/utils/text"; // CUSTOM
+import {
+  tagColorsCustom,
+  type IActivityRoleTagIdsCustom,
+} from "src/utils/tagColor_custom"; // CUSTOM
 
 export interface IMarker {
   id?: string;
   title: string;
   seconds: number;
   end_seconds?: number | null;
-  primaryTag: { id?: string; name: string };
+  primaryTag: { id?: string; name: string; color?: string | null }; // CUSTOM: color
   tags?: Array<{ id?: string; name: string }>; // CUSTOM
   isRoyalSapphire?: boolean; // CUSTOM
   ratingCardClass?: string; // CUSTOM
@@ -858,11 +860,7 @@ class MarkersPlugin extends videojs.getPlugin("plugin") {
     markerSet.dot.toggleAttribute("marker-tooltip-shown", true);
 
     // Set background color based on tag (if available)
-    if (
-      !marker.isRoyalSapphire && // CUSTOM
-      marker.primaryTag?.name &&
-      this.tagColors[marker.primaryTag.name]
-    ) {
+    if (marker.primaryTag?.name && this.tagColors[marker.primaryTag.name]) {
       markerSet.dot.style.backgroundColor =
         this.tagColors[marker.primaryTag.name];
     }
@@ -960,11 +958,7 @@ class MarkersPlugin extends videojs.getPlugin("plugin") {
     rangeDiv.style.display = "none"; // Initially hidden
 
     // Set background color based on tag (if available)
-    if (
-      !marker.isRoyalSapphire && // CUSTOM
-      marker.primaryTag?.name &&
-      this.tagColors[marker.primaryTag.name]
-    ) {
+    if (marker.primaryTag?.name && this.tagColors[marker.primaryTag.name]) {
       rangeDiv.style.backgroundColor = this.tagColors[marker.primaryTag.name];
     }
 
@@ -1308,212 +1302,13 @@ class MarkersPlugin extends videojs.getPlugin("plugin") {
   }
   // CUSTOM: end
 
-  // CUSTOM: use role-aware colors for configured solo tags in the scrubber.
-  findColors(tagNames: string[], soloTagNames: string[] = []) {
-    // Compute base hues for each tag
-    const baseHues: { [tag: string]: number } = {};
-    for (const tag of tagNames) {
-      baseHues[tag] = this.computeBaseHue(tag);
-    }
-
-    // Adjust hues to avoid similar colors
-    const adjustedHues = this.adjustHues(baseHues);
-
-    // Convert adjusted hues to colors and store in tagColors dictionary
-    for (const tag of tagNames) {
-      this.tagColors[tag] =
-        (soloTagNames.includes(tag) && ACTIVITY_PIE_COLORS.solo) ||
-        this.semanticTagColor(tag) ||
-        this.hueToColor(adjustedHues[tag]); // CUSTOM: fixed shared color for solo markers
-    }
-  }
-
-  // Helper methods translated from Python
-
-  // CUSTOM: begin - keep common role marker colors visibly distinct
-  private semanticTagColor(tag: string): string | undefined {
-    const normalized = tag.toLocaleLowerCase();
-
-    if (
-      /\b(bj|blow\s*job|blowjob|blow\w*|oral|suck\w*|fellatio)\b/.test(
-        normalized
-      )
-    ) {
-      return ACTIVITY_PIE_COLORS.oral; // CUSTOM
-    }
-
-    if (/\b(fuck\w*|sex|anal|penetrat\w*|intercourse)\b/.test(normalized)) {
-      return ACTIVITY_PIE_COLORS.sex; // CUSTOM
-    }
-  }
-  // CUSTOM: end
-
-  // Compute base hue from tag name
-  private computeBaseHue(tag: string): number {
-    const hash = CryptoJS.SHA256(tag);
-    const hashHex = hash.toString(CryptoJS.enc.Hex);
-    const hashInt = BigInt(`0x${hashHex}`);
-    const baseHue = Number(hashInt % BigInt(360)); // Map to [0, 360)
-    return baseHue;
-  }
-
-  // Calculate minimum acceptable hue difference based on number of tags
-  private calculateDeltaMin(N: number): number {
-    const maxDeltaNeeded = 35;
-    let scalingFactor: number;
-
-    if (N <= 4) {
-      scalingFactor = 0.8;
-    } else if (N <= 10) {
-      scalingFactor = 0.6;
-    } else {
-      scalingFactor = 0.4;
-    }
-
-    const deltaMin = Math.min((360 / N) * scalingFactor, maxDeltaNeeded);
-    return deltaMin;
-  }
-
-  // Adjust hues to ensure minimum difference
-  private adjustHues(baseHues: { [tag: string]: number }): {
-    [tag: string]: number;
-  } {
-    const adjustedHues: { [tag: string]: number } = {};
-    const tags = Object.keys(baseHues);
-    const N = tags.length;
-    const deltaMin = this.calculateDeltaMin(N);
-
-    // Sort the tags by base hue
-    const sortedTags = tags.sort((a, b) => baseHues[a] - baseHues[b]);
-    // Get sorted base hues
-    const baseHuesSorted = sortedTags.map((tag) => baseHues[tag]);
-
-    // Unwrap hues to handle circular nature
-    const unwrappedHues = [...baseHuesSorted];
-    for (let i = 1; i < N; i++) {
-      if (unwrappedHues[i] <= unwrappedHues[i - 1]) {
-        unwrappedHues[i] += 360; // Unwrap by adding 360 degrees
-      }
-    }
-
-    // Adjust hues to ensure minimum difference
-    for (let i = 1; i < N; i++) {
-      const requiredHue = unwrappedHues[i - 1] + deltaMin;
-      if (unwrappedHues[i] < requiredHue) {
-        unwrappedHues[i] = requiredHue; // Adjust hue minimally
-      }
-    }
-
-    // Handle wrap-around difference
-    const endGap = unwrappedHues[0] + 360 - unwrappedHues[N - 1];
-    if (endGap < deltaMin) {
-      // Adjust first and last hues minimally to increase end gap
-      const adjustmentNeeded = (deltaMin - endGap) / 2;
-      // Adjust the first hue backward, ensure it doesn't go below other hues
-      unwrappedHues[0] = Math.max(
-        unwrappedHues[0] - adjustmentNeeded,
-        unwrappedHues[1] - 360 + deltaMin
-      );
-      // Adjust the last hue forward
-      unwrappedHues[N - 1] += adjustmentNeeded;
-    }
-
-    // Wrap adjusted hues back to [0, 360)
-    const adjustedHuesList = unwrappedHues.map((hue) => hue % 360);
-
-    // Map adjusted hues back to tags
-    for (let i = 0; i < N; i++) {
-      adjustedHues[sortedTags[i]] = adjustedHuesList[i];
-    }
-
-    return adjustedHues;
-  }
-
-  // Convert hue to RGB color in hex format
-  // CUSTOM: begin - avoids red hues (0-30 and 330-360) and gold hues (~45-65°)
-  //   to reserve red for negative markers and gold for O timestamp markers
-  private hueToColor(hue: number): string {
-    // Step 1: Remap [0,360) → [30,330) to avoid reds (used by negative markers)
-    let remappedHue = 30 + (hue % 360) * (300 / 360);
-
-    // Step 2: Also skip the gold band [45,65) to reserve it for O timestamp markers.
-    // If we land inside [45,65), push to 65. Then re-compress the remaining space.
-    const GOLD_START = 45;
-    const GOLD_END = 65;
-    if (remappedHue >= GOLD_START && remappedHue < GOLD_END) {
-      remappedHue = GOLD_END;
-    } else if (remappedHue >= GOLD_END) {
-      // Shift everything above gold band down so colors remain evenly spread.
-      const goldWidth = GOLD_END - GOLD_START;
-      remappedHue = remappedHue - goldWidth;
-    }
-
-    // Convert hue from degrees to [0, 1)
-    const hueNormalized = remappedHue / 360.0;
-    const saturation = 0.65;
-    const value = 0.95;
-    const rgb = this.hsvToRgb(hueNormalized, saturation, value);
-    const alpha = 0.6; // Set the desired alpha value here
-    const rgbColor = `#${this.toHex(rgb[0])}${this.toHex(rgb[1])}${this.toHex(
-      rgb[2]
-    )}${this.toHex(Math.round(alpha * 255))}`;
-    return rgbColor;
-  }
-  // CUSTOM: end
-
-  // Convert HSV to RGB
-  private hsvToRgb(h: number, s: number, v: number): [number, number, number] {
-    const i = Math.floor(h * 6);
-    const f = h * 6 - i;
-    const p = v * (1 - s);
-    const q = v * (1 - f * s);
-    const t = v * (1 - (1 - f) * s);
-
-    let r: number, g: number, b: number;
-    switch (i % 6) {
-      case 0:
-        r = v;
-        g = t;
-        b = p;
-        break;
-      case 1:
-        r = q;
-        g = v;
-        b = p;
-        break;
-      case 2:
-        r = p;
-        g = v;
-        b = t;
-        break;
-      case 3:
-        r = p;
-        g = q;
-        b = v;
-        break;
-      case 4:
-        r = t;
-        g = p;
-        b = v;
-        break;
-      case 5:
-        r = v;
-        g = p;
-        b = q;
-        break;
-      default:
-        r = v;
-        g = t;
-        b = p;
-        break;
-    }
-
-    return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
-  }
-
-  // Convert a number to two-digit hex string
-  private toHex(value: number): string {
-    return value.toString(16).padStart(2, "0");
+  // CUSTOM: colors come from utils/tagColor_custom.ts: tag colors, then the
+  // sex/oral/solo role colors, then upstream's hashed hues.
+  findColors(markers: IMarker[], roleTagIds?: IActivityRoleTagIdsCustom) {
+    this.tagColors = tagColorsCustom(
+      markers.map((marker) => marker.primaryTag),
+      roleTagIds
+    );
   }
 }
 

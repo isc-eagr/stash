@@ -3,10 +3,7 @@ import type {
   ITaskProgressReportHistoryDay,
   ITaskProgressReportPeriod,
 } from "./taskProgressReports_custom";
-import {
-  plannedTaskProgressFinishDate,
-  progressForecast,
-} from "./progressMath_custom";
+import { progressForecast } from "./progressMath_custom";
 
 export interface IProgressLedgerSnapshot {
   completed: number;
@@ -90,17 +87,8 @@ export function progressLedgerForecast(
   status = "ACTIVE",
   startedOn = history[0]?.date ?? today
 ) {
-  const forecast = progressForecast(
+  return progressForecast(
     { history, current_count: remaining, started_on: startedOn, status },
     today
   );
-  const fallback =
-    status === "ACTIVE" && forecast.days >= 3 && forecast.completedRate > 0
-      ? plannedTaskProgressFinishDate(remaining, forecast.completedRate, today)
-      : undefined;
-  return {
-    ...forecast,
-    date: forecast.observed ?? fallback,
-    assumesNoIncoming: !forecast.observed && !!fallback,
-  };
 }

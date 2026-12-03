@@ -126,14 +126,7 @@ export function taskProgressFinishEstimate(
   return {
     date,
     manual,
-    rate: manual
-      ? plan.rate
-      : forecast.assumesNoIncoming
-        ? forecast.completedRate
-        : forecast.netRate,
-    /** True when the estimate ignores new items arriving. */
-    assumesNoIncoming: manual || forecast.assumesNoIncoming,
-    observedDays: forecast.days,
+    rate: manual ? plan.rate : forecast.rate,
   };
 }
 

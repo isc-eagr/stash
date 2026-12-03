@@ -47,9 +47,14 @@ export function plannedTaskProgressFinishDate(
     .slice(0, 10);
 }
 
+/**
+ * Pace is items completed from 7 days ago through today, divided by 7 (fewer
+ * days for a newer tracker). New items never slow it; they only add to what
+ * is left to finish.
+ */
 export function progressForecast(
   tracker: {
-    history: readonly { date: string; completed: number; incoming: number }[];
+    history: readonly { date: string; completed: number }[];
     current_count: number;
     started_on: string;
     status: string;
@@ -62,25 +67,18 @@ export function progressForecast(
     end - 7 * 86400000
   );
   const days = Math.max(0, (end - start) / 86400000);
-  const recent = tracker.history.filter(
-    (d) => Date.parse(`${d.date}T00:00:00Z`) >= start && d.date < today
-  );
-  const completed = recent.reduce((n, d) => n + d.completed, 0);
-  const incoming = recent.reduce((n, d) => n + d.incoming, 0);
-  const netRate = days > 0 ? (completed - incoming) / days : 0;
+  const completed = tracker.history
+    .filter(
+      (d) => Date.parse(`${d.date}T00:00:00Z`) >= start && d.date <= today
+    )
+    .reduce((n, d) => n + d.completed, 0);
+  const rate = days > 0 ? completed / days : 0;
   return {
     days,
-    netRate,
-    completedRate: days > 0 ? completed / days : 0,
-    incomingRate: days > 0 ? incoming / days : 0,
-    observed:
-      days >= 3 &&
-      netRate > 0 &&
-      tracker.current_count > 0 &&
-      tracker.status === "ACTIVE"
-        ? new Date(end + Math.ceil(tracker.current_count / netRate) * 86400000)
-            .toISOString()
-            .slice(0, 10)
+    rate,
+    date:
+      days >= 3 && tracker.current_count > 0 && tracker.status === "ACTIVE"
+        ? plannedTaskProgressFinishDate(tracker.current_count, rate, today)
         : undefined,
   };
 }

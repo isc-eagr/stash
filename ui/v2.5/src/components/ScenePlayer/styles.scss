@@ -395,13 +395,11 @@ $font-family-monospace: sfmono-regular, menlo, monaco, consolas,
     width: 6px;
     z-index: 100;
 
-    /* CUSTOM: restrained, static Royal Sapphire cue for GOAT timeline ticks */
+    /* CUSTOM: GOAT ticks keep their tag color, with a sapphire rim and glow */
     &.vjs-marker-royal-sapphire {
-      background-color: #05080d;
-      background-image: none;
-      border: 1px solid rgba(var(--semantic-goat-rgb), 0.96);
-      box-shadow: 0 0 4px rgba(var(--semantic-goat-rgb), 0.38),
-        0 0 8px rgba(var(--semantic-goat-rgb), 0.5);
+      border: 1px solid rgb(var(--semantic-goat-rgb));
+      box-shadow: 0 0 0 1px rgba(var(--semantic-goat-rgb), 0.55),
+        0 0 6px rgba(var(--semantic-goat-rgb), 0.75);
       box-sizing: border-box;
     }
 
@@ -427,13 +425,11 @@ $font-family-monospace: sfmono-regular, menlo, monaco, consolas,
     transform: translateY(-28px);
     transition: box-shadow 0.16s ease, filter 0.16s ease; /* CUSTOM */
 
-    /* CUSTOM: restrained, static Royal Sapphire cue for GOAT timeline ranges */
+    /* CUSTOM: GOAT ranges keep their tag color, with a sapphire rim and glow */
     &.vjs-marker-royal-sapphire {
-      background-color: #05080d;
-      background-image: none;
-      border: 1px solid rgba(var(--semantic-goat-rgb), 0.96);
-      box-shadow: 0 0 4px rgba(var(--semantic-goat-rgb), 0.38),
-        0 0 8px rgba(var(--semantic-goat-rgb), 0.5);
+      border: 1px solid rgb(var(--semantic-goat-rgb));
+      box-shadow: 0 0 0 1px rgba(var(--semantic-goat-rgb), 0.55),
+        0 0 6px rgba(var(--semantic-goat-rgb), 0.75);
       box-sizing: border-box;
     }
 

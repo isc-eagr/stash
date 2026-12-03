@@ -2,41 +2,24 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 
-const markerPluginSource = readFileSync(
-  new URL("../src/components/ScenePlayer/markers.ts", import.meta.url),
-  "utf8"
-);
-const scenePlayerSource = readFileSync(
-  new URL("../src/components/ScenePlayer/ScenePlayer.tsx", import.meta.url),
-  "utf8"
-);
-const multiVideoViewerSource = readFileSync(
-  new URL("../src/components/Scenes/MultiVideoViewer.tsx", import.meta.url),
-  "utf8"
-);
-const paletteSource = readFileSync(
-  new URL("../src/components/Shared/activityColors_custom.ts", import.meta.url),
-  "utf8"
-);
+const read = (path: string) =>
+  readFileSync(new URL(path, import.meta.url), "utf8");
 
-test("scene scrubber colors configured solo markers with the shared jerk color", () => {
-  assert.match(paletteSource, /solo:\s*SEMANTIC_COLORS_CUSTOM\.solo/);
+// Role and tag colors are covered by tagColor_custom.test.ts; this checks
+// both players hand the configured role tags to the scrubber.
+test("scene scrubbers color markers from the configured role tags", () => {
   assert.match(
-    markerPluginSource,
-    /findColors\(tagNames: string\[\], soloTagNames: string\[\] = \[\]\)/
+    read("../src/components/ScenePlayer/markers.ts"),
+    /this\.tagColors = tagColorsCustom\(/
   );
-  assert.match(
-    markerPluginSource,
-    /soloTagNames\.includes\(tag\)[\s\S]*?ACTIVITY_PIE_COLORS\.solo/
-  );
-  assert.match(scenePlayerSource, /marker\.primaryTag\.id === soloTagId/);
-  assert.match(
-    scenePlayerSource,
-    /markers\.findColors\(uniqueTagNames, soloTagNames\)/
-  );
-  assert.match(multiVideoViewerSource, /marker\.primaryTag\.id === soloTagId/);
-  assert.match(
-    multiVideoViewerSource,
-    /markers\.findColors\(uniqueTagNames, soloTagNames\)/
-  );
+  for (const player of [
+    "../src/components/ScenePlayer/ScenePlayer.tsx",
+    "../src/components/Scenes/MultiVideoViewer.tsx",
+  ]) {
+    assert.match(
+      read(player),
+      /markers\.findColors\(markerData, uiConfig\?\.roleTagIds\)/,
+      player
+    );
+  }
 });

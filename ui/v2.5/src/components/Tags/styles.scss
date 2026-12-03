@@ -189,3 +189,15 @@
   margin-right: 0.5em;
   width: 25px;
 }
+
+// CUSTOM: tag marker color picker
+.tag-color-field {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+
+  input[type="color"] {
+    padding: 0.125rem;
+    width: 3rem;
+  }
+}

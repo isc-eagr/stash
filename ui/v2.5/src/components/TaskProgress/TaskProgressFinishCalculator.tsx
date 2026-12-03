@@ -189,11 +189,6 @@ export const TaskProgressFinishCalculator: React.FC<{
                 t("Pick at least one milestone")
               )}
             </p>
-            {remaining > 0 && (
-              <small className="progress-finish-note">
-                {t("Assumes no new items arrive")}
-              </small>
-            )}
             {remaining <
               selected.reduce((sum, item) => sum + item.current_count, 0) && (
               <small className="progress-finish-note">

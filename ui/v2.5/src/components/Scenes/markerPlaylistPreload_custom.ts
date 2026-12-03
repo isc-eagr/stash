@@ -34,6 +34,30 @@ export function getNextSceneMarkerIndexCustom(
   return undefined;
 }
 
+// The markers that play after the current one, in order (the playlist wraps),
+// skipping `skip`; none while a single marker repeats.
+export function getUpcomingMarkerIndicesCustom(
+  markers: IMarkerPreloadCandidateCustom[],
+  currentIndex: number,
+  count: number,
+  loopSingleMarkerId: string | null,
+  skip: (marker: IMarkerPreloadCandidateCustom) => boolean = () => false
+): number[] {
+  const currentMarker = markers[currentIndex];
+  if (!currentMarker || loopSingleMarkerId === currentMarker.id) return [];
+
+  const indices: number[] = [];
+  for (
+    let offset = 1;
+    offset < markers.length && indices.length < count;
+    offset += 1
+  ) {
+    const index = (currentIndex + offset) % markers.length;
+    if (!skip(markers[index])) indices.push(index);
+  }
+  return indices;
+}
+
 export function markerPreloadMatchesCustom(
   preload:
     | {

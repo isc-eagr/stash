@@ -52,16 +52,36 @@ assert.match(
   "GOAT timeline hover cards define the Royal Sapphire card treatment"
 );
 
-assert.match(
-  scrubberStyles,
-  /\.vjs-marker\s*\{[\s\S]*?&\.vjs-marker-royal-sapphire\s*\{[\s\S]*?background-color:\s*#05080d;[\s\S]*?border:\s*1px solid rgba\(var\(--semantic-goat-rgb\),\s*0\.96\);[\s\S]*?box-shadow:\s*0 0 4px rgba\(var\(--semantic-goat-rgb\),\s*0\.38\),[\s\S]*?0 0 8px rgba\(var\(--semantic-goat-rgb\),\s*0\.5\)/,
-  "timeline dots use the marker panel's Royal Sapphire border and compact glow"
+const sapphireRim =
+  /&\.vjs-marker-royal-sapphire\s*\{\s*border:\s*1px solid rgb\(var\(--semantic-goat-rgb\)\);\s*box-shadow:\s*0 0 0 1px rgba\(var\(--semantic-goat-rgb\),\s*0\.55\),\s*0 0 6px rgba\(var\(--semantic-goat-rgb\),\s*0\.75\);\s*box-sizing:\s*border-box;\s*\}/
+    .source;
+for (const selector of ["\\.vjs-marker", "\\.vjs-marker-range"]) {
+  assert.match(
+    scrubberStyles,
+    new RegExp(`${selector}\\s*\\{[\\s\\S]*?${sapphireRim}`),
+    `${selector} GOAT markers keep their tag color, with only a sapphire rim and glow`
+  );
+}
+assert.doesNotMatch(
+  timelineMarkerSource,
+  /!marker\.isRoyalSapphire &&/,
+  "GOAT timeline markers still get their tag color"
 );
-
-assert.match(
-  scrubberStyles,
-  /\.vjs-marker-range\s*\{[\s\S]*?&\.vjs-marker-royal-sapphire\s*\{[\s\S]*?background-color:\s*#05080d;[\s\S]*?border:\s*1px solid rgba\(var\(--semantic-goat-rgb\),\s*0\.96\);[\s\S]*?box-shadow:\s*0 0 4px rgba\(var\(--semantic-goat-rgb\),\s*0\.38\),[\s\S]*?0 0 8px rgba\(var\(--semantic-goat-rgb\),\s*0\.5\)/,
-  "timeline ranges use the marker panel's Royal Sapphire border and compact glow"
+assert.doesNotMatch(
+  markerPanelStyles,
+  /\.scene-marker-activity-marker-box:where\([\s\S]*?\)\.rating-royal-sapphire\s*\{\s*background-color/,
+  "GOAT marker pills keep their tag tint"
+);
+assert.doesNotMatch(
+  readFileSync(
+    new URL(
+      "../src/components/Shared/ratingCardStyles_custom.scss",
+      import.meta.url
+    ),
+    "utf8"
+  ),
+  /\.scene-marker-activity-marker-box\s*\)\.rating-card-theme-(premium|classic)\.rating-royal-sapphire\s*\{/,
+  "the shared rating card styles leave GOAT marker pills to the tag tint"
 );
 
 assert.match(

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 
 import {
   getNextSceneMarkerIndexCustom,
+  getUpcomingMarkerIndicesCustom,
   markerPreloadMatchesCustom,
 } from "../src/components/Scenes/markerPlaylistPreload_custom.ts";
 
@@ -76,4 +77,21 @@ assert.equal(
   ),
   false,
   "a prepared slot from another release must not be reused"
+);
+
+// Markers buffered further ahead: play order, wrapping, never the current one.
+assert.deepEqual(
+  getUpcomingMarkerIndicesCustom(markers, 2, 4, null),
+  [3, 0, 1]
+);
+assert.deepEqual(getUpcomingMarkerIndicesCustom(markers, 0, 2, null), [1, 2]);
+assert.deepEqual(
+  getUpcomingMarkerIndicesCustom(markers, 0, 2, null, (m) => m.id === "2"),
+  [2, 3],
+  "skipped markers (failed, or already in the preload slot) free their place"
+);
+assert.deepEqual(
+  getUpcomingMarkerIndicesCustom(markers, 0, 4, "1"),
+  [],
+  "a repeating marker buffers nothing else"
 );

@@ -41,6 +41,12 @@ func (r *mutationResolver) TagCreate(ctx context.Context, input TagCreateInput) 
 	newTag.Favorite = translator.bool(input.Favorite)
 	newTag.Description = translator.string(input.Description)
 	newTag.IgnoreAutoTag = translator.bool(input.IgnoreAutoTag)
+	// CUSTOM: marker color override
+	color, err := normalizeTagColorCustom(translator.string(input.Color))
+	if err != nil {
+		return nil, err
+	}
+	newTag.Color = color
 
 	var stashIDInputs models.StashIDInputs
 	for _, sid := range input.StashIds {
@@ -49,8 +55,6 @@ func (r *mutationResolver) TagCreate(ctx context.Context, input TagCreateInput) 
 		}
 	}
 	newTag.StashIDs = models.NewRelatedStashIDs(stashIDInputs.ToStashIDs())
-
-	var err error
 
 	newTag.ParentIDs, err = translator.relatedIds(input.ParentIds)
 	if err != nil {
@@ -110,6 +114,12 @@ func tagPartialFromInput(input TagUpdateInput, translator changesetTranslator) (
 	updatedTag.Favorite = translator.optionalBool(input.Favorite, "favorite")
 	updatedTag.IgnoreAutoTag = translator.optionalBool(input.IgnoreAutoTag, "ignore_auto_tag")
 	updatedTag.Description = translator.optionalString(input.Description, "description")
+	// CUSTOM: marker color override
+	var err error
+	updatedTag.Color, err = tagColorPartialCustom(input.Color, translator)
+	if err != nil {
+		return nil, err
+	}
 
 	updatedTag.Aliases = translator.updateStrings(input.Aliases, "aliases")
 
@@ -121,7 +131,6 @@ func tagPartialFromInput(input TagUpdateInput, translator changesetTranslator) (
 	}
 	updatedTag.StashIDs = translator.updateStashIDs(updateStashIDInputs, "stash_ids")
 
-	var err error
 	updatedTag.ParentIDs, err = translator.updateIds(input.ParentIds, "parent_ids")
 	if err != nil {
 		return nil, fmt.Errorf("converting parent tag ids: %w", err)

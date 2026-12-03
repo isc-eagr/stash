@@ -504,17 +504,8 @@ const VideoJsPanelComponent: React.FC<IVideoJsPanelProps> = ({
     }
 
     const markerData = item.timelineMarkers ?? [];
-    const uniqueTagNames = markerData
-      .map((marker) => marker.primaryTag.name)
-      .filter((value, index, self) => self.indexOf(value) === index);
-    // CUSTOM: use the configured solo role ID for its shared scrubber color.
-    const soloTagId = uiConfig?.roleTagIds?.soloTagId;
-    const soloTagNames = soloTagId
-      ? markerData
-          .filter((marker) => marker.primaryTag.id === soloTagId)
-          .map((marker) => marker.primaryTag.name)
-      : [];
-    markers.findColors(uniqueTagNames, soloTagNames); // CUSTOM
+    // CUSTOM: tag colors, then the configured solo role, then computed colors.
+    markers.findColors(markerData, uiConfig?.roleTagIds);
 
     const showRangeTags =
       !ScreenUtils.isMobile() && (uiConfig?.showRangeMarkers ?? true);
@@ -547,7 +538,7 @@ const VideoJsPanelComponent: React.FC<IVideoJsPanelProps> = ({
     item.oTimestamps,
     item.timelineMarkers,
     uiConfig?.showRangeMarkers,
-    uiConfig?.roleTagIds?.soloTagId,
+    uiConfig?.roleTagIds,
   ]);
 
   useEffect(() => {

@@ -1463,6 +1463,8 @@
     "invalid_credentials": "Invalid username or password",
     "internal_error": "Unexpected internal error. See logs for more details"
   },
+  "marker_color": "Marker color",
+  "marker_color_auto": "Auto",
   "marker_count": "Marker Count",
   "markers": "Markers",
   "measurements": "Measurements",

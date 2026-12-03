@@ -1,9 +1,5 @@
 import type { TaskProgressMilestoneDataFragment as Milestone } from "src/core/generated-graphql";
-import {
-  plannedTaskProgressFinishDate,
-  progressForecast,
-  progressToday,
-} from "./progressMath_custom";
+import { progressForecast, progressToday } from "./progressMath_custom";
 
 export function milestoneFromSearch(search: string): string | undefined {
   return new URLSearchParams(search).get("milestone") ?? undefined;
@@ -31,31 +27,15 @@ export function milestoneForecast(
   milestone: Milestone,
   today = progressToday()
 ) {
-  const start = milestone.history[0]?.date ?? today;
-  const forecast = progressForecast(
+  return progressForecast(
     {
       history: milestone.history,
       current_count: milestone.current_count,
-      started_on: start,
+      started_on: milestone.history[0]?.date ?? today,
       status: "ACTIVE",
     },
     today
   );
-  const completionPaceFinish =
-    forecast.days >= 3 &&
-    forecast.completedRate > 0 &&
-    milestone.current_count > 0
-      ? plannedTaskProgressFinishDate(
-          milestone.current_count,
-          forecast.completedRate,
-          today
-        )
-      : undefined;
-  return {
-    ...forecast,
-    observed: forecast.observed ?? completionPaceFinish,
-    assumesNoIncoming: !forecast.observed && !!completionPaceFinish,
-  };
 }
 
 /** Items left across milestones; a tracker shared by several counts once. */
@@ -97,7 +77,7 @@ export function milestoneItemProgress(
 
 export function milestoneTargetProgress(
   milestone: Pick<Milestone, "target_date" | "current_count">,
-  netRate: number,
+  rate: number,
   today = progressToday()
 ) {
   const target = milestone.target_date;
@@ -110,13 +90,13 @@ export function milestoneTargetProgress(
   );
   if (days < 0) return { state: "overdue" as const, requiredRate: 0 };
   const requiredRate = Math.ceil(milestone.current_count / Math.max(1, days));
-  if (!Number.isFinite(netRate) || netRate <= 0)
+  if (!Number.isFinite(rate) || rate <= 0)
     return { state: "unavailable" as const, requiredRate };
   return {
     state:
-      netRate > requiredRate
+      rate > requiredRate
         ? ("ahead" as const)
-        : netRate >= requiredRate
+        : rate >= requiredRate
           ? ("on_track" as const)
           : ("behind" as const),
     requiredRate,

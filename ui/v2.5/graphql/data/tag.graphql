@@ -27,6 +27,7 @@ fragment TagData on Tag {
   group_count
   group_count_all: group_count(depth: -1)
   release_count # CUSTOM
+  color # CUSTOM: scrubber marker color
   parents {
     ...SlimTagData
   }

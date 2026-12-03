@@ -128,20 +128,8 @@ const regular = [
   { date: "2026-10-11", completed: 14, incoming: 7, remaining: 100 },
 ];
 const forecast = progressLedgerForecast(regular, 100, today);
-assert.equal(forecast.netRate, 1);
-assert.equal(forecast.date, "2027-01-26");
-assert.equal(forecast.assumesNoIncoming, false);
-const growing = progressLedgerForecast(
-  [{ ...regular[0], incoming: 21 }],
-  100,
-  today
-);
-assert.equal(growing.date, "2026-12-07");
-assert.equal(
-  growing.assumesNoIncoming,
-  true,
-  "growing scope falls back to a clearly labeled no-incoming plan"
-);
+assert.equal(forecast.rate, 2, "new items do not slow the pace");
+assert.equal(forecast.date, "2026-12-07");
 assert.equal(
   progressLedgerForecast(regular, 100, today, "PAUSED").date,
   undefined
@@ -151,7 +139,11 @@ assert.equal(
   undefined
 );
 assert.equal(
-  progressLedgerForecast([{ ...regular[0], date: today }], 100, today).date,
-  undefined,
-  "today's partial activity is excluded"
+  progressLedgerForecast(
+    [regular[0], { ...regular[0], date: today }],
+    100,
+    today
+  ).rate,
+  4,
+  "today's completions count"
 );

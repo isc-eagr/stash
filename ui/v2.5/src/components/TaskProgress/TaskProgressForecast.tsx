@@ -52,8 +52,8 @@ export const TaskProgressForecast: React.FC<IFinishProps> = ({
     ? undefined
     : estimate.date
       ? `${intl.formatNumber(estimate.rate, { maximumFractionDigits: 1 })} ${t(
-          estimate.assumesNoIncoming ? "completed" : "net"
-        )} / ${t("day")} · ${t("last 7 complete days")}`
+          "completed"
+        )} / ${t("day")} · ${t("last 7 days")}`
       : t(status === "PAUSED" ? "Paused" : "No recent pace");
 
   return (
@@ -133,11 +133,6 @@ export const TaskProgressForecast: React.FC<IFinishProps> = ({
             </Form.Group>
           ) : (
             <p className="progress-finish-basis">{basis}</p>
-          )}
-          {estimate.date && estimate.assumesNoIncoming && (
-            <small className="progress-finish-note">
-              {t("Assumes no new items arrive")}
-            </small>
           )}
         </div>
       )}

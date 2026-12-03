@@ -85,6 +85,7 @@ import {
 } from "./MultiSegmentLoopOverlay";
 import { showMultiSegmentLoopControlsCustom } from "./multiSegmentLoopSettings_custom";
 import { sceneMarkerLoopSegmentCustom } from "./sceneMarkerLoopSegment_custom"; // CUSTOM
+import { useLoopSegmentWarmerCustom } from "./loopSegmentWarmer_custom"; // CUSTOM
 import { markerTitle } from "src/core/markers"; // CUSTOM
 import { scenePlayerGalleryIDsCustom } from "./scenePlayerGalleryIDs_custom"; // CUSTOM
 import { scenePlayerControlClassesCustom } from "./scenePlayerControlVisibility_custom"; // CUSTOM
@@ -547,6 +548,8 @@ export const ScenePlayer: React.FC<IScenePlayerProps> = PatchComponent(
       onTimeChange?.(time);
     }, [onTimeChange, time]);
     // CUSTOM: end
+
+    useLoopSegmentWarmerCustom(_player); // CUSTOM: buffer loop segment starts
 
     // CUSTOM: begin - share the loop plugin with the scene page while this player lives
     useEffect(() => {
@@ -1460,19 +1463,9 @@ export const ScenePlayer: React.FC<IScenePlayerProps> = PatchComponent(
         markers.setFallbackDuration(file.duration);
       }
 
-      const uniqueTagNames = markerData
-        .map((marker) => marker.primaryTag.name)
-        .filter((value, index, self) => self.indexOf(value) === index);
-      // CUSTOM: match the configured solo role by ID for its shared scrubber color.
-      const soloTagId = uiConfig?.roleTagIds?.soloTagId;
-      const soloTagNames = soloTagId
-        ? markerData
-            .filter((marker) => marker.primaryTag.id === soloTagId)
-            .map((marker) => marker.primaryTag.name)
-        : [];
-
       // Wait for colors
-      markers.findColors(uniqueTagNames, soloTagNames); // CUSTOM
+      // CUSTOM: tag colors, then the configured solo role, then computed colors.
+      markers.findColors(markerData, uiConfig?.roleTagIds);
 
       const showRangeTags =
         markerTimestampCopyActive ||

@@ -71,7 +71,6 @@ const mine = taskProgressFinishEstimate(
   today
 );
 assert.equal(mine.date, "2026-10-29");
-assert.equal(mine.assumesNoIncoming, true);
 assert.equal(
   taskProgressFinishEstimate(
     { history, remaining: 0 },
@@ -97,7 +96,7 @@ assert.match(planner, /Estimated finish/);
 assert.match(planner, /aria-pressed="true">My pace</);
 assert.match(planner, /<label[^>]*>My pace<\/label>/);
 assert.match(planner, /items\/day/);
-assert.match(planner, /Assumes no new items arrive/);
+assert.doesNotMatch(planner, /Assumes no new items arrive/);
 const label = render(
   React.createElement(TaskProgressFinishLabel, {
     storageKey: "plan-a",

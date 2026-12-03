@@ -55,8 +55,10 @@ import { useToast } from "src/hooks/Toast";
 import { useConfigurationContext } from "src/hooks/Config"; // CUSTOM
 import {
   getNextSceneMarkerIndexCustom,
+  getUpcomingMarkerIndicesCustom, // CUSTOM
   markerPreloadMatchesCustom,
 } from "./markerPlaylistPreload_custom";
+import { MediaWarmerPoolCustom } from "src/components/Shared/mediaWarmer_custom"; // CUSTOM
 import { getToggledMarkerPlaylistLoopIdCustom } from "./markerPlaylistLoop_custom"; // CUSTOM
 import {
   getMarkerPlaylistImageUrlCustom,
@@ -132,6 +134,9 @@ interface IMarkerInfo {
   bottomPerformers?: IPerformerHoverPerformer[]; // CUSTOM
 }
 
+// CUSTOM: markers buffered ahead of the one in the preload slot.
+const MARKER_WARM_AHEAD_CUSTOM = 4;
+
 interface IPreparedVideoSlot {
   markerId: string;
   sceneId: string;
@@ -169,6 +174,7 @@ export const MarkerPlaylistPlayer: React.FC = () => {
     undefined,
     undefined,
   ]); // CUSTOM
+  const markerWarmerRef = useRef<MediaWarmerPoolCustom>(); // CUSTOM
   const markerLoadRequestRef = useRef(0);
   const containerRef = useRef<HTMLDivElement>(null);
   const videoWrapperRef = useRef<HTMLDivElement>(null);
@@ -742,6 +748,16 @@ export const MarkerPlaylistPlayer: React.FC = () => {
     }
   }, [currentIndex, markers, showPlaylist]);
 
+  // CUSTOM: hidden elements for markers further ahead than the preload slot.
+  useEffect(() => {
+    const warmer = new MediaWarmerPoolCustom();
+    markerWarmerRef.current = warmer;
+    return () => {
+      warmer.dispose();
+      markerWarmerRef.current = undefined;
+    };
+  }, []);
+
   // Warm the next marker that needs a source change while the current marker plays.
   // biome-ignore lint/correctness/useExhaustiveDependencies: CUSTOM: re-runs when activeVideoSlot change
   useEffect(() => {
@@ -758,6 +774,26 @@ export const MarkerPlaylistPlayer: React.FC = () => {
       true,
       loopSingleMarkerId
     );
+    // CUSTOM: begin - buffer the markers after that too, so slow files are
+    // ready (in the browser's shared media cache) long before their turn.
+    const preloadMarkerId =
+      preloadIndex === undefined ? undefined : markers[preloadIndex].id;
+    const warmIndices = getUpcomingMarkerIndicesCustom(
+      markers,
+      currentIndex,
+      MARKER_WARM_AHEAD_CUSTOM,
+      loopSingleMarkerId,
+      (marker) =>
+        marker.id === preloadMarkerId ||
+        failedMarkerIdsRef.current.has(marker.id)
+    );
+    markerWarmerRef.current?.setTargets(
+      warmIndices.map((index) => ({
+        src: markers[index].streamUrl,
+        seconds: markers[index].seconds,
+      }))
+    );
+    // CUSTOM: end
     if (
       preloadIndex === undefined ||
       failedMarkerIdsRef.current.has(markers[preloadIndex].id) // CUSTOM
@@ -770,6 +806,7 @@ export const MarkerPlaylistPlayer: React.FC = () => {
   }, [
     activeVideoSlot,
     currentIndex,
+    failedMarkerIds, // CUSTOM
     loopSingleMarkerId,
     markers,
     prepareVideoSlot,

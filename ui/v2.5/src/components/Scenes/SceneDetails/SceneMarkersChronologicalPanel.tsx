@@ -46,6 +46,7 @@ import {
   type MarkerRatingCardClassGetter,
 } from "./sceneMarkerHoverPopover_custom";
 import { getSceneMarkerSelectionState } from "./sceneMarkerSelection_custom";
+import { tagColorsCustom } from "src/utils/tagColor_custom";
 import {
   getSceneMarkerSectionAnchorId,
   isSceneMarkerJumpSection,
@@ -91,9 +92,20 @@ type ActivityTypeSectionKey =
   | "facial"
   | "other-highlights";
 
+// Marker colors by primary tag name, matching the scene scrubber.
+const MarkerTagColorsContext = React.createContext<Record<string, string>>({});
+
+function tagColorStyle(
+  variable: string,
+  color: string | undefined
+): React.CSSProperties | undefined {
+  return color ? ({ [variable]: color } as React.CSSProperties) : undefined;
+}
+
 interface IActivityTypeSection {
   key: ActivityTypeSectionKey;
   label: string;
+  color?: string;
   groups: Array<
     IChronologicalSceneMarkerLayoutGroup<GQL.SceneMarkerDataFragment>
   >;
@@ -344,6 +356,7 @@ const TimelineMarkerBox: React.FC<ITimelineMarkerBox> = ({
     marker,
     currentTimestamp
   );
+  const tagColors = React.useContext(MarkerTagColorsContext);
 
   const renderMarkerTime = () => {
     if (marker.end_seconds !== null && marker.end_seconds !== undefined) {
@@ -407,6 +420,10 @@ const TimelineMarkerBox: React.FC<ITimelineMarkerBox> = ({
           "scene-marker-activity-marker-box-focused":
             focusedMarkerId === marker.id,
         }
+      )}
+      style={tagColorStyle(
+        "--scene-marker-tag-color",
+        tagColors[marker.primary_tag.name]
       )}
       onClick={(event) => {
         event.stopPropagation();
@@ -655,6 +672,7 @@ const HighlightSegmentBox: React.FC<{
   const isFocusedSegment = segment.markers.some(
     (marker) => marker.id === focusedMarkerId
   );
+  const tagColors = React.useContext(MarkerTagColorsContext);
 
   const seekToSegment = (seconds: number) => {
     onClickMarker({
@@ -675,6 +693,10 @@ const HighlightSegmentBox: React.FC<{
           "scene-marker-activity-marker-box-current": isCurrentSegment,
           "scene-marker-activity-marker-box-focused": isFocusedSegment,
         }
+      )}
+      style={tagColorStyle(
+        "--scene-marker-tag-color",
+        tagColors[segment.representativeMarker.primary_tag.name]
       )}
       onClick={(event) => {
         event.stopPropagation();
@@ -979,6 +1001,15 @@ export const SceneMarkersChronologicalPanel: React.FC<
     ]
   );
 
+  const markerTagColors = useMemo(
+    () =>
+      tagColorsCustom(
+        allMarkers.map((marker) => marker.primary_tag),
+        configuration?.ui.roleTagIds
+      ),
+    [allMarkers, configuration?.ui.roleTagIds]
+  );
+
   const activityTypeSections = useMemo<IActivityTypeSection[]>(() => {
     const roleTagIds = configuration?.ui.roleTagIds;
     const sectionDefinitions: Array<{
@@ -1027,10 +1058,14 @@ export const SceneMarkersChronologicalPanel: React.FC<
           label: sectionTag?.name ?? fallbackLabel,
           groups: sectionGroups,
           hideActivityPills,
+          color: sectionTag
+            ? (markerTagColors[sectionTag.name] ??
+              tagColorsCustom([sectionTag], roleTagIds)[sectionTag.name])
+            : undefined,
         };
       })
       .filter((section) => section.groups.length > 0);
-  }, [configuration?.ui.roleTagIds, layout.groups]);
+  }, [configuration?.ui.roleTagIds, layout.groups, markerTagColors]);
 
   const jumpSections = useMemo<
     Array<Pick<IActivityTypeSection, "key" | "label">>
@@ -1228,7 +1263,13 @@ export const SceneMarkersChronologicalPanel: React.FC<
                 id={getSceneMarkerSectionAnchorId(section.key)}
                 key={section.key}
               >
-                <div className="scene-marker-activity-group-header">
+                <div
+                  className="scene-marker-activity-group-header"
+                  style={tagColorStyle(
+                    "--scene-marker-section-color",
+                    section.color
+                  )}
+                >
                   <span>{section.label}</span>
                   <div className="scene-marker-activity-group-meta">
                     <span className="scene-marker-activity-group-duration">
@@ -1375,11 +1416,13 @@ export const SceneMarkersChronologicalPanel: React.FC<
   // CUSTOM: end
 
   return (
-    <div className="scene-marker-chronology">
-      {renderSearch()}
-      {renderSectionNavigation()}
-      {renderDerivedWindows()}
-      {renderActivityTypeList()}
-    </div>
+    <MarkerTagColorsContext.Provider value={markerTagColors}>
+      <div className="scene-marker-chronology">
+        {renderSearch()}
+        {renderSectionNavigation()}
+        {renderDerivedWindows()}
+        {renderActivityTypeList()}
+      </div>
+    </MarkerTagColorsContext.Provider>
   );
 };

@@ -108,7 +108,7 @@ const MilestoneRow: React.FC<{
   const forecast = milestoneForecast(milestone, today);
   const target = milestoneTargetProgress(
     milestone,
-    forecast.days >= 3 ? forecast.netRate : 0,
+    forecast.days >= 3 ? forecast.rate : 0,
     today
   );
   const empty = !milestone.trackers.length;

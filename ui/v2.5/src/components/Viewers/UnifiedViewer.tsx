@@ -130,6 +130,7 @@ const FIND_UNIFIED_VIEWER_SCENES = gql`
           primary_tag {
             id
             name
+            color
           }
           top_performers {
             id
@@ -233,6 +234,7 @@ interface ISceneForViewer {
     primary_tag: {
       id: string;
       name: string;
+      color?: string | null;
     };
     top_performers?: {
       id: string;
@@ -1104,6 +1106,7 @@ export const UnifiedViewer: React.FC = () => {
               primaryTag: {
                 id: marker.primary_tag.id,
                 name: marker.primary_tag.name,
+                color: marker.primary_tag.color,
               },
             },
           ],
@@ -1156,7 +1159,11 @@ export const UnifiedViewer: React.FC = () => {
           title: marker.title,
           seconds: marker.seconds,
           end_seconds: marker.end_seconds ?? null,
-          primaryTag: { name: marker.primary_tag.name },
+          primaryTag: {
+            id: marker.primary_tag.id,
+            name: marker.primary_tag.name,
+            color: marker.primary_tag.color,
+          },
           top_performers: (marker.top_performers ?? []).map((performer) => ({
             id: performer.id,
             name: performer.name,

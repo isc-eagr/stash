@@ -372,7 +372,12 @@ INSERT INTO scene_markers(id,title,seconds,end_seconds,primary_tag_id,scene_id,r
  (1,'Kiss',10,20,5,NULL,9,'2020-01-01','2020-01-01'), (2,'Ride',30,NULL,6,NULL,9,'2020-01-01','2020-01-01'),
  (3,'Other',40,NULL,7,NULL,8,'2020-01-01','2020-01-01'), (4,'Own',50,NULL,7,3,NULL,'2020-01-01','2020-01-01');
 INSERT INTO scene_markers_tags VALUES (1,50), (1,51), (3,70);
-INSERT INTO scene_marker_performers(scene_marker_id,performer_id,role) VALUES (1,100,'top'), (1,101,'bottom'), (3,102,'top');`); err != nil {
+INSERT INTO scene_marker_performers(scene_marker_id,performer_id,role) VALUES (1,100,'top'), (1,101,'bottom'), (3,102,'top');
+CREATE TABLE scene_negative_markers(id INTEGER PRIMARY KEY AUTOINCREMENT, scene_id INTEGER, release_id INTEGER, name TEXT NOT NULL,
+ start_seconds REAL NOT NULL, end_seconds REAL NOT NULL, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL);
+INSERT INTO scene_negative_markers(scene_id,release_id,name,start_seconds,end_seconds,created_at,updated_at) VALUES
+ (NULL,9,'Intro',0,15,'2020-01-01','2020-01-01'), (NULL,9,'Ad',60,70,'2020-01-01','2020-01-01'),
+ (NULL,8,'Other',0,5,'2020-01-01','2020-01-01'), (3,NULL,'Ad',60,70,'2020-01-01','2020-01-01');`); err != nil {
 		t.Fatal(err)
 	}
 	tx, err := db.BeginTxx(context.Background(), nil)
@@ -398,6 +403,10 @@ INSERT INTO scene_marker_performers(scene_marker_id,performer_id,role) VALUES (1
 		{`SELECT COUNT(*) FROM scene_marker_performers p JOIN scene_markers m ON m.id = p.scene_marker_id WHERE m.scene_id = 3 AND m.title = 'Kiss'`, 2},
 		{`SELECT COUNT(*) FROM scene_marker_performers p JOIN scene_markers m ON m.id = p.scene_marker_id WHERE m.scene_id = 3 AND p.role = 'bottom' AND p.performer_id = 101`, 1},
 		{`SELECT COUNT(*) FROM scene_markers_tags WHERE scene_marker_id = 1`, 2},
+		// Skip ranges copy too; the target's existing identical range is not duplicated.
+		{`SELECT COUNT(*) FROM scene_negative_markers WHERE scene_id = 3`, 2},
+		{`SELECT COUNT(*) FROM scene_negative_markers WHERE scene_id = 3 AND name = 'Intro' AND start_seconds = 0 AND end_seconds = 15`, 1},
+		{`SELECT COUNT(*) FROM scene_negative_markers WHERE release_id = 9`, 2},
 	}
 	for _, check := range checks {
 		var got int

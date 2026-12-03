@@ -1233,11 +1233,9 @@
     drop-shadow(0 2px 4px rgba(0, 0, 0, 0.64)) !important;
 }
 
+/* CUSTOM: GOAT marker pills keep their tag tint (Scenes/styles.scss). */
 .scene-markers-panel
-  :is(
-    .scene-marker-activity-config-card,
-    .scene-marker-activity-marker-box
-  ).rating-card-theme-premium.rating-royal-sapphire {
+  .scene-marker-activity-config-card.rating-card-theme-premium.rating-royal-sapphire {
   background: radial-gradient(
         ellipse 82% 50% at 50% 58%,
         rgba(56, 189, 248, 0.27),
@@ -1265,11 +1263,9 @@
   }
 }
 
+/* CUSTOM: GOAT marker pills keep their tag tint (Scenes/styles.scss). */
 .scene-markers-panel
-  :is(
-    .scene-marker-activity-config-card,
-    .scene-marker-activity-marker-box
-  ).rating-card-theme-classic.rating-royal-sapphire {
+  .scene-marker-activity-config-card.rating-card-theme-classic.rating-royal-sapphire {
   animation: rating-card-classic-royal-sapphire-shimmer 10s ease-in-out infinite;
   background: radial-gradient(
       circle at 30% -24%,

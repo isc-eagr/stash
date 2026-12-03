@@ -179,8 +179,17 @@ export const SceneReleaseConvertDialog: React.FC<
       )
   );
 
-  // All or nothing: the release keeps the source's markers either way.
+  // All or nothing: the release keeps the source's markers and skip ranges
+  // either way.
   const markerCount = source.scene_markers.length;
+  const skipRangeCount = source.negative_markers.length;
+  const copyableCount = markerCount + skipRangeCount;
+  const copyLabel = [
+    markerCount > 0 && `${markerCount} markers`,
+    skipRangeCount > 0 && `${skipRangeCount} skip ranges`,
+  ]
+    .filter(Boolean)
+    .join(" and ");
   const [copyMarkers, setCopyMarkers] = useState(false);
 
   const canCompareCovers = !!dest.paths.screenshot && !!source.paths.screenshot;
@@ -210,7 +219,7 @@ export const SceneReleaseConvertDialog: React.FC<
 
   const hasValues =
     ratingChoice.candidates.length > 0 ||
-    markerCount > 0 ||
+    copyableCount > 0 ||
     hasScrapedValues([
       title,
       code,
@@ -283,7 +292,7 @@ export const SceneReleaseConvertDialog: React.FC<
       copy_rating_to_target:
         ratingChoice.candidates.length > 0 &&
         rating.getNewValue() === source.id,
-      copy_markers_to_target: markerCount > 0 && copyMarkers,
+      copy_markers_to_target: copyableCount > 0 && copyMarkers,
     };
   }
 
@@ -438,7 +447,7 @@ export const SceneReleaseConvertDialog: React.FC<
           result={image}
           onChange={setImage}
         />
-        {markerCount > 0 && (
+        {copyableCount > 0 && (
           <Row className="px-3 pt-3">
             <Form.Label column lg="3">
               {intl.formatMessage({ id: "markers" })}
@@ -448,7 +457,7 @@ export const SceneReleaseConvertDialog: React.FC<
                 id="convert-copy-markers"
                 checked={copyMarkers}
                 onChange={(e) => setCopyMarkers(e.currentTarget.checked)}
-                label={`Copy all ${markerCount} markers to this scene`}
+                label={`Copy all ${copyLabel} to this scene`}
               />
             </Col>
           </Row>

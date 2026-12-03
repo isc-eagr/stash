@@ -42,47 +42,54 @@ assert.equal(
   60,
   "fixed-batch summaries count completed baseline items instead of activity events"
 );
+// Latino Guys Porn To Do on 2026-12-02: 51 completed from Nov 25 through today.
+const backlog = progressForecast(
+  {
+    started_on: "2026-09-23",
+    status: "ACTIVE",
+    current_count: 339,
+    history: [
+      { date: "2026-11-24", completed: 90 },
+      { date: "2026-11-25", completed: 14 },
+      { date: "2026-11-26", completed: 8 },
+      { date: "2026-12-01", completed: 5 },
+      { date: "2026-12-02", completed: 24 },
+    ].map((day) => ({ ...day, incoming: 23, remaining: 339 })),
+  },
+  "2026-12-02"
+);
+assert.equal(backlog.days, 7);
+assert.equal(
+  backlog.rate,
+  51 / 7,
+  "pace counts today, skips days before the window, and ignores new items"
+);
+assert.equal(backlog.date, "2027-01-18", "339 left at 7.3 a day");
+
 const tracker = {
   started_on: "2026-09-07",
   status: "ACTIVE",
   current_count: 20,
   history: [
     { date: "2026-09-07", completed: 10, incoming: 1, remaining: 20 },
-    { date: "2026-09-10", completed: 100, incoming: 0, remaining: 0 },
+    { date: "2026-09-10", completed: 5, incoming: 30, remaining: 20 },
   ],
 };
 const forecast = progressForecast(tracker, "2026-09-10");
 assert.equal(forecast.days, 3);
-assert.equal(
-  forecast.netRate,
-  3,
-  "zero days count and today's partial day is excluded"
-);
-assert.equal(forecast.observed, "2026-09-17");
+assert.equal(forecast.rate, 5, "a newer tracker divides by its own days");
+assert.equal(forecast.date, "2026-09-14");
 assert.equal(
   plannedTaskProgressFinishDate(tracker.current_count, 5, "2026-09-10"),
   "2026-09-14",
   "planned finishes are calculated locally from the graph input"
 );
 assert.equal(
-  progressForecast(
-    {
-      ...tracker,
-      history: [
-        { date: "2026-09-07", completed: 10, incoming: 12, remaining: 20 },
-      ],
-    },
-    "2026-09-10"
-  ).observed,
-  undefined,
-  "growing backlog has no finish forecast"
-);
-assert.equal(
-  progressForecast({ ...tracker, status: "PAUSED" }, "2026-09-10").observed,
+  progressForecast({ ...tracker, status: "PAUSED" }, "2026-09-10").date,
   undefined
 );
 assert.equal(
-  progressForecast(tracker, "2026-09-08").observed,
+  progressForecast(tracker, "2026-09-08").date,
   undefined,
   "insufficient history is not a forecast"
 );

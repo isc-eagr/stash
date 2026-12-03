@@ -32,29 +32,24 @@ const milestone = {
 } as Parameters<typeof milestoneForecast>[0];
 const forecast = milestoneForecast(milestone, "2026-09-23");
 assert.equal(forecast.days, 4);
-assert.equal(forecast.netRate, 0.75);
-assert.equal(forecast.observed, "2026-10-05");
-assert.equal(forecast.assumesNoIncoming, false);
-const incomingOutpacesCompletion = {
-  ...milestone,
-  history: milestone.history.map((day) =>
-    day.date === "2026-09-22" ? { ...day, incoming: 10 } : day
-  ),
-};
-const grossFallback = milestoneForecast(
-  incomingOutpacesCompletion,
+assert.equal(forecast.rate, 1);
+assert.equal(forecast.date, "2026-10-02");
+const withIncoming = milestoneForecast(
+  {
+    ...milestone,
+    history: milestone.history.map((day) =>
+      day.date === "2026-09-22" ? { ...day, incoming: 10 } : day
+    ),
+  },
   "2026-09-23"
 );
-assert.equal(grossFallback.netRate, -1.75);
-assert.equal(grossFallback.observed, "2026-10-02");
-assert.equal(grossFallback.assumesNoIncoming, true);
+assert.equal(withIncoming.rate, 1, "new items do not slow the pace");
 assert.equal(
-  milestoneForecast({ ...milestone, current_count: 0 }, "2026-09-23")
-    .assumesNoIncoming,
-  false
+  milestoneForecast({ ...milestone, current_count: 0 }, "2026-09-23").date,
+  undefined
 );
 assert.deepEqual(
-  milestoneTargetProgress(milestone, forecast.netRate, "2026-09-23"),
+  milestoneTargetProgress(milestone, forecast.rate, "2026-09-23"),
   {
     state: "behind",
     requiredRate: 3,
