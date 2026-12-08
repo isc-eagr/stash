@@ -59,7 +59,7 @@
   text-transform: uppercase;
 }
 
-/* CUSTOM: segments use the shared tile tint (styles/tintedSegments_custom.scss). */
+/* CUSTOM: segments use the shared bar style (styles/tintedSegments_custom.scss). */
 .scene-activity-metrics__distribution {
   display: flex;
   height: 0.22rem;
@@ -4015,7 +4015,7 @@ input[type="range"].blue-slider {
   }
 }
 
-/* CUSTOM: segments use the shared tile tint (styles/tintedSegments_custom.scss). */
+/* CUSTOM: segments use the shared bar style (styles/tintedSegments_custom.scss). */
 .scene-stats-stacked-bar {
   display: flex;
   height: 0.75rem;

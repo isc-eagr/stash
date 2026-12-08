@@ -1,6 +1,6 @@
 import type React from "react";
 
-// CUSTOM: hands a stacked-bar segment its color for the shared tile tint
+// CUSTOM: hands a stacked-bar segment its color for the shared bar style
 // (styles/tintedSegments_custom.scss: .tinted-segment-custom).
 export const tintedSegmentStyleCustom = (
   color: string,

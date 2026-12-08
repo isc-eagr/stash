@@ -61,7 +61,8 @@ INSERT INTO scenes_o_dates(rowid, scene_id, o_date) VALUES (40, 1, '2026-01-01T1
 	assert.NoError(t, err, "retroactive O's have no date")
 	_, err = conn.Exec(`INSERT INTO rating_criteria_scores(entity_type, entity_id, key) VALUES ('scene_release', 99, 'x')`)
 	assert.Error(t, err, "scores need an existing entity")
-	for _, table := range []string{"performer_images", "marker_playlists", "scene_marker_performers", "scene_release_metadata"} {
+	for _, table := range []string{"performer_images", "marker_playlists", "scene_marker_performers", "scene_release_metadata",
+		"planner_subscriptions", "planner_list_items", "planner_studios", "planner_settings", "planner_reminder_claims"} {
 		require.NoError(t, conn.Get(&count, `SELECT COUNT(*) FROM sqlite_master WHERE name = ?`, table))
 		assert.Equal(t, 1, count, table)
 	}

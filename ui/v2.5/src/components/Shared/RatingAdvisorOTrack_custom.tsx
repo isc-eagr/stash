@@ -55,6 +55,8 @@ interface IRatingAdvisorOTrackProps {
   count: number;
   // Dots only: no O dates or screenshots, for hovers on cards.
   preview?: boolean;
+  // One line of same-size dots with no tier captions (Vato Detail header).
+  flat?: boolean;
 }
 
 // One dot per O, grouped by bonus tier; recorded O's fill in, and hovering
@@ -64,6 +66,7 @@ export const RatingAdvisorOTrackCustom: React.FC<IRatingAdvisorOTrackProps> = ({
   entityId,
   count,
   preview = false,
+  flat = false,
 }) => {
   const tiers = getRatingAdvisorOTrackCustom(entityType, count);
   const { data } = useQuery<{
@@ -87,7 +90,7 @@ export const RatingAdvisorOTrackCustom: React.FC<IRatingAdvisorOTrackProps> = ({
     [data, count]
   );
 
-  const renderTier = (tier: (typeof tiers)[number]) => (
+  const renderTier = (tier: (typeof tiers)[number], caption = true) => (
     <div
       className="rating-advisor-o-tier"
       data-bonus={Math.min(tier.bonus, 3)}
@@ -137,16 +140,30 @@ export const RatingAdvisorOTrackCustom: React.FC<IRatingAdvisorOTrackProps> = ({
           );
         })}
       </div>
-      <span aria-hidden="true" className="rating-advisor-o-caption">
-        {tier.bonus ? `+${tier.bonus}` : "0"}
-      </span>
+      {caption && (
+        <span aria-hidden="true" className="rating-advisor-o-caption">
+          {tier.bonus ? `+${tier.bonus}` : "0"}
+        </span>
+      )}
     </div>
   );
+
+  if (flat) {
+    return (
+      <div className="rating-advisor-o-track rating-advisor-o-track--flat">
+        <div className="rating-advisor-o-row">
+          {tiers.map((tier) => renderTier(tier, false))}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="rating-advisor-o-track">
       <div className="rating-advisor-o-row">
-        {tiers.filter((tier) => tier.bonus <= 3).map(renderTier)}
+        {tiers
+          .filter((tier) => tier.bonus <= 3)
+          .map((tier) => renderTier(tier))}
       </div>
       {tiers
         .filter((tier) => tier.bonus > 3)

@@ -35,3 +35,23 @@ export function buildVatoAgeChartData(
   })).sort((a, b) => a.sortValue - b.sortValue);
   return { data, unknownCount };
 }
+
+// Heights in 5 cm buckets ("171-175"); missing or zero is Unknown.
+export function vatoHeightBucket(value?: number | null) {
+  if (!value || value <= 0) return undefined;
+  const rounded = Math.round(value);
+  const start = Math.floor((rounded - 1) / 5) * 5 + 1;
+  return `${start}-${start + 4}`;
+}
+
+// Verga length rounded to whole centimeters; missing or zero is Unknown.
+export function vatoVergaBucket(value?: number | null) {
+  if (
+    value === null ||
+    value === undefined ||
+    !Number.isFinite(value) ||
+    value <= 0
+  )
+    return undefined;
+  return String(Math.round(value));
+}

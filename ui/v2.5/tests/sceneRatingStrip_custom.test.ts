@@ -264,8 +264,8 @@ assert.ok(
 const performerPageSource = source("Performers/PerformerDetails/Performer.tsx");
 assert.match(
   performerPageSource,
-  /performer-head-identity[\s\S]*?<RatingCriteriaStrip\s+className="rating-panel rating-panel--vato"[\s\S]*?performer-head-body[\s\S]*?performer-header-activity[\s\S]*?<PerformerCategoryStrip[\s\S]*?<ActivityStatsCharts[\s\S]*?<PerformerVersatility/,
-  "performer pages show his rating strip in the name row, and the count tiles above Activity Type and versatility"
+  /performer-photo-rail__photo[\s\S]*?\{identity\}[\s\S]*?overflowMenu[\s\S]*?performer-rail-details[\s\S]*?performer-rail-insights__top[\s\S]*?performer-header-activity[\s\S]*?<PerformerCategoryStrip[\s\S]*?<ActivityStatsCharts[\s\S]*?performer-rail-side[\s\S]*?<RatingCriteriaStrip\s+className="rating-panel rating-panel--vato"[\s\S]*?performer-versatility-box[\s\S]*?<PerformerVersatility/,
+  "performer pages put his name on the photo card, the details first, then the count tiles above Activity Type beside his rating strip and a Versatility box"
 );
 assert.doesNotMatch(
   performerPageSource,
@@ -300,8 +300,8 @@ const studioHeaderSource = source(
 );
 assert.match(
   studioHeaderSource,
-  /<StudioSceneTypeTiles[\s\S]*?size="full"[\s\S]*?rating-panel rating-panel--scenes[\s\S]*?rating-panel rating-panel--vato/,
-  "studio pages show Scene Types, then scene averages apart from vato averages"
+  /className="rating-panel rating-panel--vato"[\s\S]*?studio-header-insights__top[\s\S]*?<StudioSceneTypeTiles[\s\S]*?size="full"[\s\S]*?\{vatoPanel\}[\s\S]*?rating-panel rating-panel--scenes/,
+  "studio pages show Scene Types beside vato averages, then scene averages apart"
 );
 const averagesSource = source(
   "Studios/StudioDetails/StudioRatingAdvisorStats.tsx"

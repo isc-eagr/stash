@@ -1,3 +1,5 @@
+@use "../styles/barStyle_custom" as bar;
+
 /* CUSTOM: topic groups, big numbers, chips, split bars, two-sided bars and
    pair grids shared by every stats page. */
 .stats-group {
@@ -229,7 +231,7 @@
   }
 }
 
-/* Split bar: parts of one whole. CUSTOM: segments use the shared tile tint
+/* Split bar: parts of one whole. CUSTOM: segments use the shared bar style
    (styles/tintedSegments_custom.scss). */
 .stats-split-bar {
   display: flex;
@@ -237,18 +239,16 @@
 }
 
 .stats-split-segment {
+  @include bar.bar-text-custom;
   align-items: center;
-  color: #fff;
   cursor: pointer;
   display: flex;
   flex-basis: 0;
   font-size: 0.75rem;
-  font-weight: 700;
   min-width: 3px;
   overflow: hidden;
   padding: 0 0.5rem;
   text-decoration: none;
-  white-space: nowrap;
 
   &:disabled {
     cursor: default;
@@ -395,25 +395,24 @@
   text-align: center;
 }
 
+/* Each side's fill is brightest at the center, like the Versatility bar. */
 .stats-diverging-track {
-  background: var(--stats-track);
-  border-radius: 5px;
+  @include bar.bar-track-custom;
   display: flex;
   flex: 1 1 auto;
-  height: 0.7rem;
-  overflow: hidden;
+  height: 0.75rem;
 }
 
 .stats-diverging-side--left .stats-diverging-fill {
-  background: var(--stats-peak);
+  @include bar.bar-fill-custom(var(--stats-peak));
 }
 
 .stats-diverging-side--right .stats-diverging-fill {
-  background: var(--stats-right);
+  @include bar.bar-fill-custom(var(--stats-right), 270deg);
 }
 
 .stats-diverging-fill {
-  border-radius: 5px;
+  border-radius: 0;
   display: block;
   height: 100%;
 }
@@ -523,16 +522,14 @@
 }
 
 .stats-criteria-track {
-  background: var(--stats-track);
-  border-radius: 5px;
+  @include bar.bar-track-custom;
   display: block;
-  height: 0.7rem;
-  overflow: hidden;
+  height: 0.75rem;
 }
 
 .stats-criteria-fill {
-  background: var(--stats-data);
-  border-radius: 5px;
+  @include bar.bar-fill-custom(var(--stats-data));
+  border-radius: 0;
   display: block;
   height: 100%;
 }

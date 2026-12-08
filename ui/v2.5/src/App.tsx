@@ -63,6 +63,7 @@ import cx from "classnames";
 import Welcome from "./components/Setup/Welcome";
 import { ApplicationThemeCustom } from "./components/ApplicationTheme_custom"; // CUSTOM
 import { TaskProgressAchievementMonitor } from "./components/TaskProgress/TaskProgressAchievementMonitor"; // CUSTOM
+import { PlannerReminderMonitor } from "./components/Planner/PlannerReminderMonitor"; // CUSTOM
 
 const Performers = lazyComponent(
   () => import("./components/Performers/Performers")
@@ -104,6 +105,9 @@ const GEVILatest = lazyComponent(
   () => import("./components/GEVILatest/GEVILatest_custom")
 ); // CUSTOM
 const TaskProgress = lazyComponent(() => import("./components/TaskProgress")); // CUSTOM
+const Planner = lazyComponent(
+  () => import("./components/Planner/Planner_custom")
+); // CUSTOM
 const StashDBMatchesReport = lazyComponent(
   () => import("./components/StashDBMatches/StashDBMatchesReport")
 ); // CUSTOM
@@ -363,6 +367,7 @@ export const App: React.FC = () => {
             {/* CUSTOM */}
             <Route path="/task-progress" component={TaskProgress} />{" "}
             {/* CUSTOM */}
+            <Route path="/planner" component={Planner} /> {/* CUSTOM */}
             <Route path="/settings" component={Settings} />
             <Route
               path="/sceneFilenameParser"
@@ -481,6 +486,10 @@ export const App: React.FC = () => {
                           GQL.SystemStatusEnum.Ok && (
                           <TaskProgressAchievementMonitor />
                         )}
+                      {/* CUSTOM: Planner reminders toast from every app section. */}
+                      {!setupMatch &&
+                        systemStatusData?.systemStatus.status ===
+                          GQL.SystemStatusEnum.Ok && <PlannerReminderMonitor />}
                       {maybeRenderReleaseNotes()}
                       <ConnectionMonitor />
                       <TroubleshootingModeOverlay />

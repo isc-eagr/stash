@@ -96,3 +96,7 @@ assert.match(
 );
 
 console.log("O Stats interaction tests passed.");
+
+// Top scene and vato cards show no share of all O's (a fraction of a percent
+// on big libraries).
+assert.doesNotMatch(source, /formatStatsBarPercent/);

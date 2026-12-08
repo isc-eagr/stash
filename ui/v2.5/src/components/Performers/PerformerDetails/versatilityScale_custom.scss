@@ -1,3 +1,5 @@
+@use "../../../styles/barStyle_custom" as bar;
+
 /* CUSTOM: sex/oral versatility bars under Activity Time in the performer header. */
 .performer-versatility {
   margin-top: 0.9rem;
@@ -53,12 +55,10 @@
 /* Split bar: a green bottom piece and a blue top piece sized by the share,
    each holding its count or percentage, over a faint center line. */
 .versatility-split {
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 5px;
+  @include bar.bar-track-custom;
   display: flex;
   gap: 2px;
   height: 1.25rem;
-  overflow: hidden;
   position: relative;
 
   &::after {
@@ -74,34 +74,22 @@
 }
 
 .versatility-split__piece {
+  @include bar.bar-text-custom;
   align-items: center;
-  color: #fff;
   display: flex;
   flex: 1 1 0;
   font-size: 0.72rem;
-  font-variant-numeric: tabular-nums;
-  font-weight: 800;
   line-height: 1;
   min-width: min-content;
   padding: 0 0.4rem;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
-  white-space: nowrap;
 
   &.is-bottom {
-    background: linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--semantic-bottom) 70%, #000),
-      var(--semantic-bottom)
-    );
+    @include bar.bar-fill-custom(var(--semantic-bottom));
     justify-content: flex-start;
   }
 
   &.is-top {
-    background: linear-gradient(
-      90deg,
-      var(--semantic-top),
-      color-mix(in srgb, var(--semantic-top) 70%, #000)
-    );
+    @include bar.bar-fill-custom(var(--semantic-top), 270deg);
     justify-content: flex-end;
   }
 
@@ -187,8 +175,7 @@
 
 /* No partners: an empty track keeps the row's height. */
 .performer-card-versatility-track.is-empty {
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 5px;
+  @include bar.bar-track-custom;
   display: block;
   height: 1.1rem;
 }

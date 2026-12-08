@@ -1,3 +1,5 @@
+@use "../styles/barStyle_custom" as bar;
+
 /* CUSTOM: shared chart tokens and bar chart for every stats page. The accent
    marks what can be clicked (hover, active, links); bars, columns, meters and
    grids with no meaning of their own use the steel data tokens, and data with
@@ -88,28 +90,30 @@
 }
 
 .stats-bar-chart-fill {
-  background: var(--stats-data);
+  @include bar.bar-fill-custom(var(--stats-data));
   border-radius: inherit;
   display: block;
 
   &.peak {
-    background: var(--stats-peak);
+    @include bar.bar-fill-custom(var(--stats-peak));
   }
 
-  /* CUSTOM: activity charts use the shared tile tint over the data fill. */
+  /* A datum color (such as a role color) replaces the data fill. */
   &.tinted-segment-custom {
-    background: color-mix(in srgb, var(--segment-color) 12%, transparent);
+    @include bar.bar-fill-custom(var(--segment-color));
+    border-radius: inherit;
   }
 
   &.stacked {
     background: transparent;
     display: flex;
-    gap: 1px;
+    gap: 2px;
     overflow: hidden;
   }
 }
 
 .stats-bar-chart-segment {
+  @include bar.bar-fill-custom(var(--segment-color));
   border: 0;
   cursor: pointer;
   display: block;
@@ -224,12 +228,26 @@
   }
 
   .stats-bar-chart-fill {
+    @include bar.bar-fill-custom(var(--stats-data), 0deg);
     border-radius: 5px 5px 1px 1px;
     width: 100%;
 
+    &.peak {
+      @include bar.bar-fill-custom(var(--stats-peak), 0deg);
+    }
+
+    &.tinted-segment-custom {
+      @include bar.bar-fill-custom(var(--segment-color), 0deg);
+    }
+
     &.stacked {
+      background: transparent;
       flex-direction: column-reverse;
     }
+  }
+
+  .stats-bar-chart-segment {
+    @include bar.bar-fill-custom(var(--segment-color), 0deg);
   }
 
   .stats-bar-chart-label,
@@ -310,11 +328,9 @@
   }
 
   .stats-bar-chart-track {
-    background: var(--stats-track);
-    border-radius: 5px;
+    @include bar.bar-track-custom;
     display: block;
-    height: 0.6rem;
-    overflow: hidden;
+    height: 0.75rem;
   }
 
   .stats-bar-chart-fill {

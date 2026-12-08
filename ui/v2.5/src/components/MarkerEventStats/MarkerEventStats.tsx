@@ -49,7 +49,6 @@ import { useStatsDateRange } from "src/hooks/useStatsDateRange_custom";
 import { useTitleProps } from "src/hooks/title";
 import NavUtils from "src/utils/navigation";
 import TextUtils from "src/utils/text";
-import { formatStatsBarPercent } from "src/utils/statsBarChart_custom";
 import {
   removeStatsFilter,
   type StatsViewFilter,
@@ -327,7 +326,6 @@ const TopVatos: React.FC<{
         rating100: performer.rating100,
         to: `/performers/${performer.id}`,
         value: unitCount(count, unit),
-        detail: formatStatsBarPercent(count, events.length),
       }))}
     />
   );

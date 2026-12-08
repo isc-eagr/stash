@@ -4,7 +4,7 @@ import {
 } from "../performerDetailCounts_custom"; // CUSTOM
 import React, { useEffect, useMemo, useState } from "react";
 import type { ApolloQueryResult } from "@apollo/client"; // CUSTOM
-import { Button, Tabs, Tab, Col, Row } from "react-bootstrap";
+import { Tabs, Tab } from "react-bootstrap"; // CUSTOM: Button, Col, Row unused
 import { FormattedMessage, useIntl } from "react-intl";
 import { useHistory, Redirect, RouteComponentProps } from "react-router-dom";
 import { Helmet } from "react-helmet";
@@ -27,6 +27,7 @@ import { useConfigurationContext } from "src/hooks/Config";
 import { RatingAdvisorButton } from "src/components/Shared/RatingAdvisor_custom"; // CUSTOM
 import { PerformerSceneAverageRating } from "../PerformerSceneRatingAdvisor_custom"; // CUSTOM
 import { RatingCriteriaStrip } from "src/components/Shared/RatingCriteriaStrip_custom"; // CUSTOM
+import { RatingAdvisorOTrackCustom } from "src/components/Shared/RatingAdvisorOTrack_custom"; // CUSTOM
 import { Icon } from "src/components/Shared/Icon"; // CUSTOM
 import { faUser } from "@fortawesome/free-solid-svg-icons"; // CUSTOM
 import {
@@ -46,7 +47,7 @@ import { PerformerStatsPanel } from "./PerformerStatsPanel";
 // CUSTOM: end
 import { PerformerEditPanel } from "./PerformerEditPanel";
 import { PerformerMergeModal } from "../PerformerMergeDialog";
-import { PerformerSubmitButton } from "./PerformerSubmitButton";
+import { SubmitStashBoxDraft } from "src/components/Dialogs/SubmitDraft"; // CUSTOM
 import { DetailImage } from "src/components/Shared/DetailImage";
 import { useLoadStickyHeader } from "src/hooks/detailsPanel";
 import { useScrollToTopOnMount } from "src/hooks/scrollToTop";
@@ -57,7 +58,6 @@ import {
   useTabKey,
 } from "src/components/Shared/DetailsPage/Tabs";
 import { DetailTitle } from "src/components/Shared/DetailsPage/DetailTitle";
-import { ExpandCollapseButton } from "src/components/Shared/CollapseButton";
 import { FavoriteIcon } from "src/components/Shared/FavoriteIcon";
 import { AliasList } from "src/components/Shared/DetailsPage/AliasList";
 import { HeaderImage } from "src/components/Shared/DetailsPage/HeaderImage";
@@ -400,10 +400,8 @@ const PerformerPage: React.FC<IProps> = PatchComponent(
     const abbreviateCounter = uiConfig?.abbreviateCounters ?? false;
     const enableBackgroundImage =
       uiConfig?.enablePerformerBackgroundImage ?? false;
-    const showAllDetails = uiConfig?.showAllDetails ?? true;
     const compactExpandedDetails = uiConfig?.compactExpandedDetails ?? false;
 
-    const [collapsed, setCollapsed] = useState<boolean>(!showAllDetails);
     const [isEditing, setIsEditing] = useState<boolean>(false);
     const [isMerging, setIsMerging] = useState<boolean>(false);
     const [image, setImage] = useState<string | null>();
@@ -448,14 +446,37 @@ const PerformerPage: React.FC<IProps> = PatchComponent(
       }
     }
 
-    function renderMergeButton() {
+    // CUSTOM: begin - Merge and Submit live in the More actions menu.
+    const [showDraftModal, setShowDraftModal] = useState(false);
+    const stashBoxes = configuration?.general.stashBoxes ?? [];
+    const extraActions = [
+      {
+        label: `${intl.formatMessage({ id: "actions.merge" })}...`,
+        onClick: () => setIsMerging(true),
+      },
+      ...(stashBoxes.length
+        ? [
+            {
+              label: intl.formatMessage({ id: "actions.submit_stash_box" }),
+              onClick: () => setShowDraftModal(true),
+            },
+          ]
+        : []),
+    ];
+
+    function renderSubmitDraftDialog() {
+      if (!stashBoxes.length) return;
       return (
-        <Button variant="secondary" onClick={() => setIsMerging(true)}>
-          <FormattedMessage id="actions.merge" />
-          ...
-        </Button>
+        <SubmitStashBoxDraft
+          type="performer"
+          boxes={stashBoxes}
+          entity={performer}
+          show={showDraftModal}
+          onHide={() => setShowDraftModal(false)}
+        />
       );
     }
+    // CUSTOM: end
 
     function renderMergeDialog() {
       if (!performer.id) return;
@@ -479,12 +500,10 @@ const PerformerPage: React.FC<IProps> = PatchComponent(
     useEffect(() => {
       Mousetrap.bind("e", () => toggleEditing());
       Mousetrap.bind("f", () => setFavorite(!performer.favorite));
-      Mousetrap.bind(",", () => setCollapsed(!collapsed));
 
       return () => {
         Mousetrap.unbind("e");
         Mousetrap.unbind("f");
-        Mousetrap.unbind(",");
       };
     });
 
@@ -552,9 +571,69 @@ const PerformerPage: React.FC<IProps> = PatchComponent(
 
     const headerClassName = cx("detail-header", {
       edit: isEditing,
-      collapsed,
-      "full-width": !collapsed && !compactExpandedDetails,
+      // CUSTOM: every detail always shows (no expand/collapse).
+      "full-width": !compactExpandedDetails,
     });
+
+    // CUSTOM: begin - photo and identity, shared by edit mode and the rail
+    const headerImage = (
+      <PerformerHeaderImage
+        activeImage={activeImage}
+        collapsed={false} // CUSTOM: no expand/collapse
+        encodingImage={encodingImage}
+        lightboxImages={lightboxImages}
+        performer={performer}
+        refetch={refetch}
+      />
+    );
+
+    const identity = (
+      <div className="performer-head-identity">
+        <DetailTitle
+          name={performer.name}
+          disambiguation={performer.disambiguation ?? undefined}
+          classNamePrefix="performer"
+        >
+          <span className="name-icons">
+            <FavoriteIcon
+              favorite={performer.favorite}
+              onToggleFavorite={(v) => setFavorite(v)}
+            />
+            <ExternalLinkButtons urls={performer.urls ?? undefined} />
+          </span>
+        </DetailTitle>
+        <AliasList aliases={performer.alias_list} />
+        <div className="quality-group">
+          <RatingAdvisorButton
+            entityType="performer"
+            entityId={performer.id}
+            rating100={performer.rating100}
+            ratingScores={performer.rating_scores}
+            onRatingSaved={refetch}
+          />{" "}
+          <PerformerSceneAverageRating performerId={performer.id} />
+          {!!performer.o_counter && (
+            <OCounterButton
+              value={performer.o_counter}
+              onIncrement={openVatoOStats}
+              onValueClicked={openVatoOStats}
+            />
+          )}
+        </div>
+        {/* CUSTOM: his O Count bonus track, outside the Rating Advisor */}
+        {!isEditing && !!performer.o_counter && (
+          <div className="performer-o-track" title="O Count bonus">
+            <RatingAdvisorOTrackCustom
+              count={performer.o_counter}
+              entityId={performer.id}
+              entityType="performer"
+              flat
+            />
+          </div>
+        )}
+      </div>
+    );
+    // CUSTOM: end
 
     return (
       <div id="performer-page" className="row">
@@ -567,139 +646,69 @@ const PerformerPage: React.FC<IProps> = PatchComponent(
             imagePath={activeImage ?? undefined}
             show={enableBackgroundImage && !isEditing}
           />
+          {/* CUSTOM: begin - photo card rail outside edit mode: the photo
+          carries his name and ratings, the buttons sit under it, and the
+          details, then stats beside Vato rating and Versatility, fill the right side. Edit mode keeps
+          the photo beside the form. */}
           <div className="detail-container">
-            <PerformerHeaderImage
-              activeImage={activeImage}
-              collapsed={collapsed}
-              encodingImage={encodingImage}
-              lightboxImages={lightboxImages}
-              performer={performer}
-              refetch={refetch} // CUSTOM
-            />
-            <div
-              className="row performer-header-content" // CUSTOM
-            >
-              <div className="performer-head col">
-                {/* CUSTOM: begin - name and ratings with his rating criteria
-                and count tiles beside them */}
-                <div className="performer-head-top">
-                  <div className="performer-head-identity">
-                    <DetailTitle
-                      name={performer.name}
-                      disambiguation={performer.disambiguation ?? undefined}
-                      classNamePrefix="performer"
-                    >
-                      {!isEditing && (
-                        <ExpandCollapseButton
-                          collapsed={collapsed}
-                          setCollapsed={(v) => setCollapsed(v)}
+            {isEditing ? (
+              <>
+                {headerImage}
+                <div className="row performer-header-content">
+                  <div className="performer-head col">
+                    <div className="performer-head-top">{identity}</div>
+                    <div className="performer-head-body">
+                      <div className="performer-head-details">
+                        <PerformerEditPanel
+                          performer={performer}
+                          isVisible={isEditing}
+                          onSubmit={onSave}
+                          onCancel={() => toggleEditing()}
+                          setImage={setImage}
+                          setEncodingImage={setEncodingImage}
                         />
-                      )}
-                      <span className="name-icons">
-                        <FavoriteIcon
-                          favorite={performer.favorite}
-                          onToggleFavorite={(v) => setFavorite(v)}
-                        />
-                        <ExternalLinkButtons
-                          urls={performer.urls ?? undefined}
-                        />
-                      </span>
-                    </DetailTitle>
-                    <AliasList aliases={performer.alias_list} />
-                    <div className="quality-group">
-                      <RatingAdvisorButton
-                        entityType="performer"
-                        entityId={performer.id}
-                        rating100={performer.rating100}
-                        ratingScores={performer.rating_scores}
-                        onRatingSaved={refetch}
-                      />{" "}
-                      {/* CUSTOM */}
-                      <PerformerSceneAverageRating performerId={performer.id} />
-                      {!!performer.o_counter && (
-                        // CUSTOM: begin
-                        <OCounterButton
-                          value={performer.o_counter}
-                          onIncrement={openVatoOStats}
-                          onValueClicked={openVatoOStats}
-                        />
-                        // CUSTOM: end
-                      )}
+                      </div>
                     </div>
                   </div>
-                  {!isEditing && (
-                    <RatingCriteriaStrip
-                      className="rating-panel rating-panel--vato"
-                      entityId={performer.id}
-                      entityType="performer"
-                      header={
-                        <h4 className="rating-panel__title">
-                          <Icon icon={faUser} />
-                          Vato rating
-                        </h4>
-                      }
-                      oCount={performer.o_counter}
-                      ratingScores={performer.rating_scores}
-                    />
-                  )}
                 </div>
-                {/* CUSTOM: end */}
-                {/* CUSTOM: begin - details and buttons beside his versatility */}
-                <div className="performer-head-body">
-                  <div className="performer-head-details">
-                    {/* CUSTOM: end */}
-                    {!isEditing && (
-                      <PerformerDetailsPanel
-                        performer={performer}
-                        collapsed={collapsed}
-                        fullWidth={!collapsed && !compactExpandedDetails}
-                      />
-                    )}
-                    {isEditing ? (
-                      <PerformerEditPanel
-                        performer={performer}
-                        isVisible={isEditing}
-                        onSubmit={onSave}
-                        onCancel={() => toggleEditing()}
-                        setImage={setImage}
-                        setEncodingImage={setEncodingImage}
-                      />
-                    ) : (
-                      <Col>
-                        <Row xs={8}>
-                          <DetailsEditNavbar
-                            objectName={
-                              performer?.name ??
-                              intl.formatMessage({ id: "performer" })
-                            }
-                            onToggleEdit={() => toggleEditing()}
-                            onDelete={onDelete}
-                            onAutoTag={onAutoTag}
-                            autoTagDisabled={performer.ignore_auto_tag}
-                            isNew={false}
-                            isEditing={false}
-                            onSave={() => {}}
-                            onImageChange={() => {}}
-                            classNames="mb-2"
-                            customButtons={
-                              <>
-                                {renderMergeButton()}
-                                <div>
-                                  <PerformerSubmitButton
-                                    performer={performer}
-                                  />
-                                </div>
-                              </>
-                            }
-                          ></DetailsEditNavbar>
-                        </Row>
-                      </Col>
-                    )}
-                    {/* CUSTOM: begin */}
+              </>
+            ) : (
+              <div className="performer-rail-layout">
+                <aside
+                  className={cx("performer-photo-rail performer-head", {
+                    "performer-photo-rail--no-photo": !activeImage,
+                  })}
+                >
+                  <div className="performer-photo-rail__photo">
+                    {headerImage}
+                    {identity}
                   </div>
-                  {!isEditing && (
+                  <DetailsEditNavbar
+                    objectName={
+                      performer?.name ?? intl.formatMessage({ id: "performer" })
+                    }
+                    onToggleEdit={() => toggleEditing()}
+                    onDelete={onDelete}
+                    onAutoTag={onAutoTag}
+                    autoTagDisabled={performer.ignore_auto_tag}
+                    isNew={false}
+                    isEditing={false}
+                    onSave={() => {}}
+                    onImageChange={() => {}}
+                    overflowMenu
+                    extraActions={extraActions}
+                  />
+                </aside>
+                <div className="performer-rail-insights">
+                  <div className="performer-rail-details">
+                    <PerformerDetailsPanel
+                      performer={performer}
+                      fullWidth={false}
+                    />
+                  </div>
+                  <div className="performer-rail-insights__top">
                     <div className="performer-header-activity stats-panel-custom">
-                      {/* Scene Types tiles, then the marker-time Activity Type bar, then his versatility */}
+                      {/* Scene Types tiles, then the marker-time Activity Type bar */}
                       <PerformerCategoryStrip
                         performer={performer}
                         globalStatsOverride={roleStats} // retain exact marker badge values
@@ -718,30 +727,52 @@ const PerformerPage: React.FC<IProps> = PatchComponent(
                           stats={performer.activity_stats}
                         />
                       )}
+                    </div>
+                    <div className="performer-rail-side">
+                      <RatingCriteriaStrip
+                        className="rating-panel rating-panel--vato"
+                        entityId={performer.id}
+                        entityType="performer"
+                        header={
+                          <h4 className="rating-panel__title">
+                            <Icon icon={faUser} />
+                            Vato rating
+                          </h4>
+                        }
+                        oCount={performer.o_counter}
+                        ratingScores={performer.rating_scores}
+                      />
                       {roleStats && (
-                        <PerformerVersatility
-                          className="performer-versatility--detail"
-                          performer={performer} // partner counts link to role-filtered scenes
-                          inPerformerTabs // on his Scenes and Markers tabs
-                          oralBottomedPartners={
-                            roleStats.oral_with_bottom_count
-                          }
-                          oralToppedPartners={roleStats.oral_with_top_count}
-                          sexBottomedPartners={roleStats.sex_with_bottom_count}
-                          sexToppedPartners={roleStats.sex_with_top_count}
-                          facialBottomedPartners={
-                            roleStats.facial_with_bottom_count
-                          }
-                          facialToppedPartners={roleStats.facial_with_top_count}
-                        />
+                        <div className="performer-versatility-box stats-panel-custom">
+                          <PerformerVersatility
+                            className="performer-versatility--detail"
+                            performer={performer} // partner counts link to role-filtered scenes
+                            inPerformerTabs // on his Scenes and Markers tabs
+                            partnerHover // partner portraits on hover, like cards
+                            oralBottomedPartners={
+                              roleStats.oral_with_bottom_count
+                            }
+                            oralToppedPartners={roleStats.oral_with_top_count}
+                            sexBottomedPartners={
+                              roleStats.sex_with_bottom_count
+                            }
+                            sexToppedPartners={roleStats.sex_with_top_count}
+                            facialBottomedPartners={
+                              roleStats.facial_with_bottom_count
+                            }
+                            facialToppedPartners={
+                              roleStats.facial_with_top_count
+                            }
+                          />
+                        </div>
                       )}
                     </div>
-                  )}
+                  </div>
                 </div>
-                {/* CUSTOM: end */}
               </div>
-            </div>
+            )}
           </div>
+          {/* CUSTOM: end */}
         </div>
 
         {!isEditing && loadStickyHeader && (
@@ -762,6 +793,8 @@ const PerformerPage: React.FC<IProps> = PatchComponent(
           </div>
         </div>
         {renderMergeDialog()}
+        {/* CUSTOM */}
+        {renderSubmitDraftDialog()}
       </div>
     );
   }

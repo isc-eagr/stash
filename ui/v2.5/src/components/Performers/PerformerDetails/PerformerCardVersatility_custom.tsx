@@ -1,7 +1,6 @@
 import React from "react";
 import cx from "classnames";
 import { Link } from "react-router-dom";
-import { HoverPopover } from "src/components/Shared/HoverPopover";
 import { catalogCardSortHighlightClassCustom } from "src/components/Shared/catalogCardSortHighlight_custom";
 import TextUtils from "src/utils/text";
 import {
@@ -32,7 +31,7 @@ const DominantPercent: React.FC<{ versatility?: PerformerVersatility }> = ({
 // CUSTOM: one-line versatility strip used by performer cards in place of the
 // sex/oral/facial role columns: a split bar with the bottom partner count in
 // its green piece and the top count in its blue piece, then the larger side's
-// percentage. Scene cards pass partner portraits to show when hovering a count.
+// percentage. Hovering a piece shows the partner portraits it counts.
 export const PerformerCardVersatilityRow: React.FC<{
   category: VersatilityCategory;
   icon: React.ReactNode;
@@ -90,27 +89,14 @@ export const PerformerCardVersatilityRow: React.FC<{
     );
   };
 
+  // The partner popover replaces the plain tooltip.
   const count = (
     value: number,
     role: "top" | "bottom",
     url: string | undefined,
     text: string,
     partners: JSX.Element | undefined
-  ) => {
-    // The partner popover replaces the plain tooltip.
-    const element = countElement(value, role, url, partners ? undefined : text);
-    return partners ? (
-      <HoverPopover
-        content={partners}
-        placement="bottom"
-        popoverClassName="performer-partner-hover-popover"
-      >
-        {element}
-      </HoverPopover>
-    ) : (
-      element
-    );
-  };
+  ) => countElement(value, role, url, partners ? undefined : text);
 
   return (
     <div data-category={category} className="performer-card-versatility-row">
@@ -135,9 +121,11 @@ export const PerformerCardVersatilityRow: React.FC<{
             bottomText,
             bottomPartners
           )}
+          bottomHover={bottomPartners}
           className="performer-card-versatility-track"
           summary={`${category}: ${summary}`}
           top={count(toppedPartners, "top", topUrl, topText, topPartners)}
+          topHover={topPartners}
           versatility={versatility}
         />
       ) : (

@@ -45,7 +45,11 @@ import {
   type IVatoStatsStudioScope,
   type IVatoStatsSummary,
 } from "./vatoStatsStudioScope_custom";
-import { buildVatoAgeChartData } from "./vatoStatsMetrics_custom";
+import {
+  buildVatoAgeChartData,
+  vatoHeightBucket,
+  vatoVergaBucket,
+} from "./vatoStatsMetrics_custom";
 
 import {
   buildVatoRoleChartData,
@@ -643,30 +647,12 @@ function vatoStatsDescriptor(filters: ChartFilter[], metric: PodiumMetric) {
   )})`;
 }
 
-function bucketByFives(value?: number | null) {
-  if (!value || value <= 0) return undefined;
-  const rounded = Math.round(value);
-  const start = Math.floor((rounded - 1) / 5) * 5 + 1;
-  return `${start}-${start + 4}`;
-}
-
 function bucketRating(value?: number | null) {
   if (value === null || value === undefined) return undefined;
   const rating = Math.max(0, Math.round(value));
   const start = Math.floor(rating / 5) * 5;
   const end = start + 4;
   return `${start}-${end}`;
-}
-
-function numericValueLabel(value?: number | null) {
-  if (
-    value === null ||
-    value === undefined ||
-    !Number.isFinite(value) ||
-    value <= 0
-  )
-    return undefined;
-  return String(Math.round(value));
 }
 
 function nonNegativeNumericValueLabel(value?: number | null) {
@@ -728,7 +714,7 @@ function categoryValue(performer: VatoStatsPerformer, category: ChartCategory) {
         performer.metallic_rating
       )?.key;
     case "height":
-      return bucketByFives(performer.height_cm);
+      return vatoHeightBucket(performer.height_cm);
     case "country":
       return cleanValue(performer.country);
     case "hair":
@@ -738,7 +724,7 @@ function categoryValue(performer: VatoStatsPerformer, category: ChartCategory) {
     case "circumcised":
       return cleanValue(performer.circumcised);
     case "penis":
-      return numericValueLabel(performer.penis_length);
+      return vatoVergaBucket(performer.penis_length);
     case "scene_count":
       return nonNegativeNumericValueLabel(performer.scene_count);
     case "scene_o_count":

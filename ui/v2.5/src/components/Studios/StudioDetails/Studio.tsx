@@ -49,7 +49,6 @@ import {
   useTabKey,
 } from "src/components/Shared/DetailsPage/Tabs";
 import { DetailTitle } from "src/components/Shared/DetailsPage/DetailTitle";
-import { ExpandCollapseButton } from "src/components/Shared/CollapseButton";
 import { FavoriteIcon } from "src/components/Shared/FavoriteIcon";
 import { ExternalLinkButtons } from "src/components/Shared/ExternalLinksButton";
 import { AliasList } from "src/components/Shared/DetailsPage/AliasList";
@@ -340,6 +339,8 @@ const StudioPage: React.FC<IProps> = PatchComponent(
     // CUSTOM: end
   }) => {
     const history = useHistory();
+    // CUSTOM: the O icon and count open this studio's O Stats tab.
+    const openStudioOStats = () => history.push(`/studios/${studio.id}/ostats`);
     const Toast = useToast();
     const intl = useIntl();
 
@@ -349,10 +350,8 @@ const StudioPage: React.FC<IProps> = PatchComponent(
     const abbreviateCounter = uiConfig?.abbreviateCounters ?? false;
     const enableBackgroundImage =
       uiConfig?.enableStudioBackgroundImage ?? false;
-    const showAllDetails = uiConfig?.showAllDetails ?? true;
     const compactExpandedDetails = uiConfig?.compactExpandedDetails ?? false;
 
-    const [collapsed, setCollapsed] = useState<boolean>(!showAllDetails);
     const loadStickyHeader = useLoadStickyHeader();
 
     // Editing state
@@ -424,13 +423,11 @@ const StudioPage: React.FC<IProps> = PatchComponent(
       Mousetrap.bind("d d", () => {
         setIsDeleteAlertOpen(true);
       });
-      Mousetrap.bind(",", () => setCollapsed(!collapsed));
       Mousetrap.bind("f", () => setFavorite(!studio.favorite));
 
       return () => {
         Mousetrap.unbind("e");
         Mousetrap.unbind("d d");
-        Mousetrap.unbind(",");
         Mousetrap.unbind("f");
       };
     });
@@ -530,9 +527,20 @@ const StudioPage: React.FC<IProps> = PatchComponent(
 
     const headerClassName = cx("detail-header", {
       edit: isEditing,
-      collapsed,
-      "full-width": !collapsed && !compactExpandedDetails,
+      // CUSTOM: every detail always shows (no expand/collapse).
+      "full-width": !compactExpandedDetails,
     });
+
+    // CUSTOM: shared by edit mode (beside the form) and the profile rail.
+    const headerImage = (
+      <div className="detail-header-image-wrapper">
+        <HeaderImage encodingImage={encodingImage}>
+          {studioImage && (
+            <DetailImage className="logo" alt={studio.name} src={studioImage} />
+          )}
+        </HeaderImage>
+      </div>
+    );
 
     return (
       <div id="studio-page" className="row">
@@ -546,28 +554,17 @@ const StudioPage: React.FC<IProps> = PatchComponent(
             show={enableBackgroundImage && !isEditing}
           />
           <div className="detail-container">
-            {/* CUSTOM: begin - studio image wrapper */}
-            <div className="detail-header-image-wrapper">
-              <HeaderImage encodingImage={encodingImage}>
-                {studioImage && (
-                  <DetailImage
-                    className="logo"
-                    alt={studio.name}
-                    src={studioImage}
-                  />
-                )}
-              </HeaderImage>
-            </div>
-            {/* CUSTOM: end */}
-            <div className="row">
-              <div className="studio-head col">
+            {/* CUSTOM: studio image wrapper; outside edit mode it opens the profile rail. */}
+            {isEditing && headerImage}
+            <div className={cx("row", { "studio-rail-layout": !isEditing })}>
+              <div
+                className={cx("studio-head col", {
+                  "studio-profile-rail": !isEditing,
+                })}
+              >
+                {/* CUSTOM */}
+                {!isEditing && headerImage}
                 <DetailTitle name={studio.name ?? ""} classNamePrefix="studio">
-                  {!isEditing && (
-                    <ExpandCollapseButton
-                      collapsed={collapsed}
-                      setCollapsed={(v) => setCollapsed(v)}
-                    />
-                  )}
                   <span className="name-icons">
                     <FavoriteIcon
                       favorite={studio.favorite}
@@ -591,10 +588,19 @@ const StudioPage: React.FC<IProps> = PatchComponent(
                     clickToRate
                     withoutContext
                   />
+                  {/* CUSTOM: the O icon and count open the O Stats tab */}
                   {showAllCounts && studio.o_counter_all ? (
-                    <OCounterButton value={studio.o_counter_all} />
+                    <OCounterButton
+                      value={studio.o_counter_all}
+                      onIncrement={openStudioOStats}
+                      onValueClicked={openStudioOStats}
+                    />
                   ) : !showAllCounts && studio.o_counter ? (
-                    <OCounterButton value={studio.o_counter} />
+                    <OCounterButton
+                      value={studio.o_counter}
+                      onIncrement={openStudioOStats}
+                      onValueClicked={openStudioOStats}
+                    />
                   ) : null}
                   {/* CUSTOM: supplemental counts beside the rating. */}
                   {!isEditing && (
@@ -609,8 +615,8 @@ const StudioPage: React.FC<IProps> = PatchComponent(
                 {!isEditing && (
                   <StudioDetailsPanel
                     studio={studio}
-                    collapsed={collapsed}
-                    fullWidth={!collapsed && !compactExpandedDetails}
+                    // CUSTOM: the rail stacks labels above values, so no label colons.
+                    fullWidth={false}
                   />
                 )}
                 {isEditing ? (
@@ -645,6 +651,7 @@ const StudioPage: React.FC<IProps> = PatchComponent(
                       ) : undefined
                     }
                     onDelete={onDelete}
+                    overflowMenu // CUSTOM
                   />
                 )}
               </div>

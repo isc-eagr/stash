@@ -1,12 +1,15 @@
-import React, { useCallback } from "react"; // CUSTOM
+import React from "react";
 import { Link } from "react-router-dom";
 import {
   PerformerCardVersatilityRow,
   PerformerCardVersatilityTimeRow,
 } from "./PerformerCardVersatility_custom"; // CUSTOM
+import {
+  MiniPartnerRows,
+  PerformerCardRolePartners,
+} from "./PerformerCardRolePartners_custom"; // CUSTOM
 import type { IScenePerformerRoleSeconds } from "src/components/Scenes/scenePerformerRoleSeconds_custom"; // CUSTOM
 import { Icon } from "src/components/Shared/Icon";
-import { PerformerLink } from "src/components/Shared/TagLink"; // CUSTOM
 import { faHand } from "@fortawesome/free-solid-svg-icons";
 import * as GQL from "src/core/generated-graphql";
 import NavUtils from "src/utils/navigation";
@@ -171,42 +174,6 @@ export const PerformerCategoryStrip: React.FC<IPerformerCategoryStripProps> = ({
       `${category}_bottomed_partners`
     );
   }; // CUSTOM
-
-  const renderMiniPartnerRows = useCallback(
-    (
-      partners: Array<{ id: string; name: string; image_path?: string | null }>
-    ) => (
-      <div className="performer-hover-grid performer-partner-hover-grid">
-        {partners.map((partner) => (
-          <div
-            className="performer-tag-container performer-hover-row"
-            key={partner.id}
-          >
-            <Link
-              to={`/performers/${partner.id}`}
-              className="performer-tag performer-hover-image-link zoom-2"
-              target={linkTarget} // CUSTOM
-              rel={linkTarget === "_blank" ? "noopener noreferrer" : undefined} // CUSTOM
-            >
-              <img
-                className="image-thumbnail performer-hover-image-thumbnail"
-                alt={partner.name ?? ""}
-                src={partner.image_path ?? ""}
-              />
-            </Link>
-            <PerformerLink
-              performer={partner}
-              className="d-block"
-              target={linkTarget} // CUSTOM
-            />
-          </div>
-        ))}
-      </div>
-    ),
-    [linkTarget]
-  );
-
-  // CUSTOM: end
 
   const p = performer;
   let orgasmTopCount = 0;
@@ -682,8 +649,26 @@ export const PerformerCategoryStrip: React.FC<IPerformerCategoryStripProps> = ({
     const partners = (pids ?? [])
       .map((pid) => scenePartnerPerformers?.find((p2) => p2.id === pid))
       .filter(Boolean) as Pick<GQL.Performer, "id" | "name" | "image_path">[];
-    return partners.length > 0 ? renderMiniPartnerRows(partners) : undefined;
+    return partners.length > 0 ? (
+      <MiniPartnerRows linkTarget={linkTarget} partners={partners} />
+    ) : undefined;
   };
+  // Catalog cards load the partners on hover, from the studio's scenes when
+  // the counts are studio-scoped.
+  const cardPartnerRows = (
+    category: "sex" | "oral" | "facial",
+    role: "top" | "bottom",
+    count: number
+  ) =>
+    !sceneId && count > 0 ? (
+      <PerformerCardRolePartners
+        category={category}
+        linkTarget={linkTarget}
+        performerId={performer.id}
+        role={role}
+        studio={studioContext}
+      />
+    ) : undefined;
   const showOrgasmIcon =
     (orgasmTopCount > 0 ||
       isRoleSortHighlighted("orgasm_count") ||
@@ -926,28 +911,34 @@ export const PerformerCategoryStrip: React.FC<IPerformerCategoryStripProps> = ({
         );
       }
       const useCardFacialPartners = role.category === "facial" && !sceneId;
+      const toppedPartners = useCardFacialPartners
+        ? cardFacialPartners.top
+        : partnerTopCount;
+      const bottomedPartners = useCardFacialPartners
+        ? cardFacialPartners.bottom
+        : partnerBottomCount;
       return (
         <PerformerCardVersatilityRow
           key={idx}
           bottomUrl={sceneId ? undefined : bottomUrl}
           bottomPartners={
-            sceneId ? scenePartnerRows(role.bottomPids) : undefined
+            sceneId
+              ? scenePartnerRows(role.bottomPids)
+              : cardPartnerRows(role.category, "bottom", bottomedPartners)
           }
-          bottomedPartners={
-            useCardFacialPartners
-              ? cardFacialPartners.bottom
-              : partnerBottomCount
-          }
+          bottomedPartners={bottomedPartners}
           activeSortBy={sceneId ? undefined : activeSortBy}
           category={role.category}
           categoryUrl={sceneId ? undefined : categoryUrl}
           icon={categoryIconElement}
           linkTarget={linkTarget}
-          topPartners={sceneId ? scenePartnerRows(role.topPids) : undefined}
-          topUrl={sceneId ? undefined : topUrl}
-          toppedPartners={
-            useCardFacialPartners ? cardFacialPartners.top : partnerTopCount
+          topPartners={
+            sceneId
+              ? scenePartnerRows(role.topPids)
+              : cardPartnerRows(role.category, "top", toppedPartners)
           }
+          topUrl={sceneId ? undefined : topUrl}
+          toppedPartners={toppedPartners}
         />
       );
     }

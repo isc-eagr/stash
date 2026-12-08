@@ -1084,6 +1084,38 @@
   }
 }
 
+/* Vato Detail header: one wrapping line of same-size dots, no tier captions.
+   It sits outside the Rating Advisor, so it brings its own green. */
+.rating-advisor-o-track--flat {
+  --rating-advisor-bonus-rgb: 84, 189, 120;
+
+  .rating-advisor-o-row {
+    flex-wrap: wrap;
+    gap: 3px 0.35rem;
+  }
+
+  .rating-advisor-o-tier {
+    --rating-advisor-o-alpha: 1;
+  }
+
+  .rating-advisor-o-dots span {
+    border-color: rgba(255, 255, 255, 0.55);
+
+    &[data-earns="false"] {
+      height: var(--rating-advisor-o-size);
+      width: var(--rating-advisor-o-size);
+    }
+
+    &[data-recorded="true"] {
+      border-color: transparent;
+
+      &[data-earns="false"] {
+        background: rgba(255, 255, 255, 0.6);
+      }
+    }
+  }
+}
+
 .rating-advisor-o-hover {
   display: flex;
 

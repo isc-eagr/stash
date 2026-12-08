@@ -5,6 +5,7 @@ import { useAutoTagTrigger } from "src/hooks/useAutoTagTrigger";
 import { ImageInput } from "./ImageInput";
 import { AutoTagConfirmDialog } from "./AutoTagConfirmDialog";
 import cx from "classnames";
+import { OverflowActionsCustom } from "./OverflowActions_custom"; // CUSTOM
 
 interface IProps {
   objectName?: string;
@@ -25,6 +26,10 @@ interface IProps {
   onClearBackImage?: () => void;
   acceptSVG?: boolean;
   customButtons?: JSX.Element;
+  // CUSTOM: Delete and extraActions fill the rest of the row; the ones that
+  // do not fit move into a ... menu.
+  overflowMenu?: boolean;
+  extraActions?: { label: React.ReactNode; onClick: () => void }[];
   classNames?: string;
   children?: JSX.Element | JSX.Element[];
 }
@@ -88,6 +93,28 @@ export const DetailsEditNavbar: React.FC<IProps> = (props: IProps) => {
 
   function renderDeleteButton() {
     if (props.isNew || props.isEditing) return;
+    // CUSTOM: begin - Delete (after extraActions) fills the row and moves
+    // into a ... menu only when the buttons run out of room.
+    if (props.overflowMenu) {
+      return (
+        <OverflowActionsCustom
+          menuTitle={intl.formatMessage({ id: "operations" })}
+          actions={[
+            ...(props.extraActions ?? []).map((item, index) => ({
+              key: `more-${index}`,
+              ...item,
+            })),
+            {
+              key: "delete",
+              label: intl.formatMessage({ id: "actions.delete" }),
+              onClick: () => setIsDeleteAlertOpen(true),
+              variant: "danger",
+            },
+          ]}
+        />
+      );
+    }
+    // CUSTOM: end
     return (
       <Button
         variant="danger"

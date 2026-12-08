@@ -93,6 +93,7 @@ test("calendar levels and summary", () => {
       activeDays: 4,
       bestDay: { date: "2025-03-02", count: 3 },
       longestStreak: 3,
+      longestStreakRange: { start: "2025-03-01", end: "2025-03-03" },
     }
   );
 
@@ -112,6 +113,7 @@ test("calendar levels and summary", () => {
     activeDays: 3,
     bestDay: { date: "2025-01-01", count: 1 },
     longestStreak: 4,
+    longestStreakRange: { start: "2024-12-30", end: "2025-01-02" },
   });
   assert.equal(summarizeOStatsCalendar(2024, newYear).longestStreak, 4);
   assert.equal(

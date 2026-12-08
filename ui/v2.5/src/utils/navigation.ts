@@ -66,7 +66,6 @@ import {
   makePerformerStudioImagesUrl,
   makePerformerStudioGalleriesUrl,
   makeStudioUniquePerformersUrl,
-  makeStudioDetailUniquePerformersUrl,
   makePerformerDetailSexScenesUrl,
   makePerformerDetailOralScenesUrl,
   makePerformerDetailSoloScenesUrl,
@@ -649,7 +648,6 @@ const NavUtils = {
   makeStudioPerformersUrl,
   // CUSTOM: begin
   makeStudioUniquePerformersUrl,
-  makeStudioDetailUniquePerformersUrl,
   // CUSTOM: end
   makeTagUrl,
   makeGroupUrl,

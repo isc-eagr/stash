@@ -947,24 +947,6 @@ export const makeStudioUniquePerformersUrl = (
   return `/performers?${filter.makeQueryParameters()}`;
 };
 
-export const makeStudioDetailUniquePerformersUrl = (
-  studio: Partial<GQL.StudioDataFragment>
-) => {
-  if (!studio.id) return "#";
-  const filter = new ListFilterModel(GQL.FilterMode.Performers, undefined);
-
-  const sceneCountCriterion = filter.makeCriterion("scene_count");
-  if (sceneCountCriterion) {
-    // biome-ignore lint/suspicious/noExplicitAny: loose typing for dynamic data
-    (sceneCountCriterion as any).modifier = GQL.CriterionModifier.Equals;
-    // biome-ignore lint/suspicious/noExplicitAny: loose typing for dynamic data
-    (sceneCountCriterion as any).value = 1;
-    filter.criteria.push(sceneCountCriterion);
-  }
-
-  return `/studios/${studio.id}/performers?${filter.makeQueryParameters()}`;
-};
-
 // Performer detail page versions - navigate to scenes list with performer + tag filters
 export const makePerformerDetailSexScenesUrl = (
   performer: Partial<GQL.PerformerDataFragment>,

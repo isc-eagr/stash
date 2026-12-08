@@ -1,0 +1,24 @@
+// CUSTOM: the app's one bar look, taken from the Versatility bar: a faint
+// track with 5px corners and each fill a gradient from its color darkened
+// 30% to the color itself. $direction points from the dark end to the color.
+@mixin bar-track-custom {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 5px;
+  overflow: hidden;
+}
+@mixin bar-fill-custom($color, $direction: 90deg) {
+  background: linear-gradient(
+    $direction,
+    color-mix(in srgb, #{$color} 70%, #000),
+    #{$color}
+  );
+}
+
+// White counts drawn inside a fill.
+@mixin bar-text-custom {
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+}

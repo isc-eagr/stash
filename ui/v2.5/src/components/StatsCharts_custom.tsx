@@ -45,9 +45,11 @@ export const StatsChartGroup: React.FC<{
   title: string;
   description?: string;
   className?: string;
+  // Anchor for in-page jump links, such as Year in Review's section chips.
+  id?: string;
   children?: React.ReactNode; // CUSTOM: React 18
-}> = ({ title, description, className, children }) => (
-  <section className={cx("stats-group", className)}>
+}> = ({ title, description, className, id, children }) => (
+  <section className={cx("stats-group", className)} id={id}>
     <header className="stats-group-heading">
       <h2>{title}</h2>
       {description && <p>{description}</p>}

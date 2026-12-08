@@ -1,3 +1,5 @@
+@use "../../styles/barStyle_custom" as bar;
+
 @import "taskProgressActivity_custom";
 
 .task-progress-page {
@@ -194,21 +196,13 @@
   }
 
   .progress-goal-meter {
-    background: rgba(138, 155, 168, 0.2);
-    border-radius: 999px;
+    @include bar.bar-track-custom;
     display: block;
     height: 0.45rem;
     margin-top: 0.55rem;
-    overflow: hidden;
 
     > span {
-      background: linear-gradient(
-        90deg,
-        var(--progress-goal-bar-start),
-        var(--progress-goal-bar-end)
-      );
-      border-radius: inherit;
-      box-shadow: 0 0 0.6rem var(--progress-goal-bar-start);
+      @include bar.bar-fill-custom(var(--progress-goal-bar-end));
       display: block;
       height: 100%;
     }
@@ -378,21 +372,13 @@
   }
 
   .progress-goal-meter {
-    background: rgba(138, 155, 168, 0.2);
-    border-radius: 999px;
+    @include bar.bar-track-custom;
     display: block;
     height: 0.45rem;
     margin-top: 0.55rem;
-    overflow: hidden;
 
     > span {
-      background: linear-gradient(
-        90deg,
-        var(--progress-goal-bar-start),
-        var(--progress-goal-bar-end)
-      );
-      border-radius: inherit;
-      box-shadow: 0 0 0.6rem var(--progress-goal-bar-start);
+      @include bar.bar-fill-custom(var(--progress-goal-bar-end));
       display: block;
       height: 100%;
     }

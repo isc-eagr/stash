@@ -184,8 +184,17 @@ query PerformerCoPerformerCount($performer_id: ID!) {
   performerCoPerformerCount(performer_id: $performer_id)
 }
 
-query PerformerCoPerformersMiniImages($performer_id: ID!) {
-  performerCoPerformersByRole(performer_id: $performer_id) {
+# CUSTOM: studio_id/studio_depth limit partners to a studio's scenes
+query PerformerCoPerformersMiniImages(
+  $performer_id: ID!
+  $studio_id: ID
+  $studio_depth: Int
+) {
+  performerCoPerformersByRole(
+    performer_id: $performer_id
+    studio_id: $studio_id
+    studio_depth: $studio_depth
+  ) {
     sex_as_top {
       performer {
         id

@@ -11,11 +11,21 @@ import (
 	"github.com/stashapp/stash/pkg/scene"
 )
 
-// PerformerCoPerformersByRole returns performers grouped by their role relationship with a given performer
-func (r *queryResolver) PerformerCoPerformersByRole(ctx context.Context, performerID string) (*PerformerCoPerformersByRole, error) {
+// PerformerCoPerformersByRole returns performers grouped by their role relationship with a given performer,
+// only in the studio's scenes (and its children up to studioDepth) when studioID is set.
+func (r *queryResolver) PerformerCoPerformersByRole(ctx context.Context, performerID string, studioID *string, studioDepth *int) (*PerformerCoPerformersByRole, error) {
 	performerIDInt, err := strconv.Atoi(performerID)
 	if err != nil {
 		return nil, err
+	}
+
+	var studios *models.HierarchicalMultiCriterionInput
+	if studioID != nil {
+		studios = &models.HierarchicalMultiCriterionInput{
+			Value:    []string{*studioID},
+			Modifier: models.CriterionModifierIncludes,
+			Depth:    studioDepth,
+		}
 	}
 
 	// Get configured tag IDs
@@ -29,7 +39,7 @@ func (r *queryResolver) PerformerCoPerformersByRole(ctx context.Context, perform
 	if err := r.withReadTxn(ctx, func(ctx context.Context) error {
 		// Get sex co-performers (depth 0 = exact match)
 		if roleTagIDs.sexTagID != 0 {
-			sexAsTopStats, err := r.getCoPerformersWithRoleStats(ctx, performerIDInt, roleTagIDs.sexTagID, "top", 0)
+			sexAsTopStats, err := r.getCoPerformersWithRoleStats(ctx, performerIDInt, roleTagIDs.sexTagID, "top", 0, studios)
 			if err != nil {
 				return err
 			}
@@ -38,7 +48,7 @@ func (r *queryResolver) PerformerCoPerformersByRole(ctx context.Context, perform
 				return err
 			}
 
-			sexAsBottomStats, err := r.getCoPerformersWithRoleStats(ctx, performerIDInt, roleTagIDs.sexTagID, "bottom", 0)
+			sexAsBottomStats, err := r.getCoPerformersWithRoleStats(ctx, performerIDInt, roleTagIDs.sexTagID, "bottom", 0, studios)
 			if err != nil {
 				return err
 			}
@@ -50,7 +60,7 @@ func (r *queryResolver) PerformerCoPerformersByRole(ctx context.Context, perform
 
 		// Get oral co-performers (depth -1 = include subtags)
 		if roleTagIDs.oralTagID != 0 {
-			oralAsTopStats, err := r.getCoPerformersWithRoleStats(ctx, performerIDInt, roleTagIDs.oralTagID, "top", -1)
+			oralAsTopStats, err := r.getCoPerformersWithRoleStats(ctx, performerIDInt, roleTagIDs.oralTagID, "top", -1, studios)
 			if err != nil {
 				return err
 			}
@@ -59,7 +69,7 @@ func (r *queryResolver) PerformerCoPerformersByRole(ctx context.Context, perform
 				return err
 			}
 
-			oralAsBottomStats, err := r.getCoPerformersWithRoleStats(ctx, performerIDInt, roleTagIDs.oralTagID, "bottom", -1)
+			oralAsBottomStats, err := r.getCoPerformersWithRoleStats(ctx, performerIDInt, roleTagIDs.oralTagID, "bottom", -1, studios)
 			if err != nil {
 				return err
 			}
@@ -71,7 +81,7 @@ func (r *queryResolver) PerformerCoPerformersByRole(ctx context.Context, perform
 
 		// Get facial co-performers (depth -1 = include subtags)
 		if roleTagIDs.facialTagID != 0 {
-			facialAsTopStats, err := r.getCoPerformersWithRoleStats(ctx, performerIDInt, roleTagIDs.facialTagID, "top", -1)
+			facialAsTopStats, err := r.getCoPerformersWithRoleStats(ctx, performerIDInt, roleTagIDs.facialTagID, "top", -1, studios)
 			if err != nil {
 				return err
 			}
@@ -80,7 +90,7 @@ func (r *queryResolver) PerformerCoPerformersByRole(ctx context.Context, perform
 				return err
 			}
 
-			facialAsBottomStats, err := r.getCoPerformersWithRoleStats(ctx, performerIDInt, roleTagIDs.facialTagID, "bottom", -1)
+			facialAsBottomStats, err := r.getCoPerformersWithRoleStats(ctx, performerIDInt, roleTagIDs.facialTagID, "bottom", -1, studios)
 			if err != nil {
 				return err
 			}
@@ -297,8 +307,8 @@ func getRoleTagIDsFromUIConfig(uiConfig map[string]interface{}) roleTagIDsConfig
 
 // getCoPerformersWithRoleStats gets co-performers for a given performer based on tag and role.
 // It returns each partner's unique shared-scene count and merged timed-marker duration.
-// depth: 0 for exact tag match, -1 for including all subtags
-func (r *queryResolver) getCoPerformersWithRoleStats(ctx context.Context, performerID int, tagID int, performerRole string, depth int) (map[int]coPerformerRoleStatsCustom, error) {
+// depth: 0 for exact tag match, -1 for including all subtags; studios, when set, keeps only those studios' scenes
+func (r *queryResolver) getCoPerformersWithRoleStats(ctx context.Context, performerID int, tagID int, performerRole string, depth int, studios *models.HierarchicalMultiCriterionInput) (map[int]coPerformerRoleStatsCustom, error) {
 	// Find markers with this tag where the performer has the given role
 	// Then find other performers in those markers with the opposite role
 	oppositeRole := "bottom"
@@ -330,6 +340,7 @@ func (r *queryResolver) getCoPerformersWithRoleStats(ctx context.Context, perfor
 			Modifier:       models.CriterionModifierEquals,
 			GroupsExtended: []models.SceneMarkerTagGroupInput{group},
 		},
+		Studios: studios,
 	}
 
 	markers, _, err := r.repository.SceneMarker.Query(ctx, filter, nil)
@@ -357,7 +368,7 @@ func (r *queryResolver) getCoPerformersWithRoleStats(ctx context.Context, perfor
 }
 
 func (r *queryResolver) getCoPerformersWithCounts(ctx context.Context, performerID int, tagID int, performerRole string, depth int) (map[int]int, error) {
-	stats, err := r.getCoPerformersWithRoleStats(ctx, performerID, tagID, performerRole, depth)
+	stats, err := r.getCoPerformersWithRoleStats(ctx, performerID, tagID, performerRole, depth, nil)
 	if err != nil {
 		return nil, err
 	}

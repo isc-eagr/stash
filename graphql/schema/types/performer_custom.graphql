@@ -136,8 +136,12 @@ type PerformerCoPerformersByRole {
 extend type Query {
   "Get all role stats for performer cards in one batch"
   performerRoleStats(performer_ids: [ID!]!): [PerformerRoleStats!]!
-  "Get co-performers grouped by their role relationship to the given performer"
-  performerCoPerformersByRole(performer_id: ID!): PerformerCoPerformersByRole!
+  "Get co-performers grouped by their role relationship to the given performer, optionally only in a studio's scenes"
+  performerCoPerformersByRole(
+    performer_id: ID!
+    studio_id: ID # CUSTOM
+    studio_depth: Int # CUSTOM
+  ): PerformerCoPerformersByRole!
   "Get the exact unique co-performer count across all marker-role relationships" # CUSTOM
   performerCoPerformerCount(performer_id: ID!): Int! # CUSTOM
 }

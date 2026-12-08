@@ -1,0 +1,110 @@
+# CUSTOM: Planner page: active subscriptions, checklist, wishlist, studio
+# subscription history, and the physical backup date. Dates are YYYY-MM-DD.
+
+type PlannerSubscription {
+  id: ID!
+  name: String!
+  studio: Studio
+  subscribed_on: String!
+  "Reminders run until this is cleared"
+  cancel_by: String
+  created_at: Time!
+  updated_at: Time!
+}
+
+input PlannerSubscriptionInput {
+  "Omit to create"
+  id: ID
+  name: String!
+  studio_id: ID
+  subscribed_on: String!
+  cancel_by: String
+}
+
+enum PlannerListKind {
+  CHECKLIST
+  WISHLIST
+}
+
+type PlannerListItem {
+  id: ID!
+  list: PlannerListKind!
+  name: String!
+  url: String
+  checked: Boolean!
+  checked_at: Time
+  created_at: Time!
+}
+
+input PlannerListItemUpdateInput {
+  id: ID!
+  name: String
+  "Blank clears the link"
+  url: String
+  checked: Boolean
+}
+
+type PlannerStudio {
+  id: ID!
+  studio: Studio!
+  last_subscribed_on: String
+  resubscribe: Boolean!
+  "Library scene; last_scene_title holds a download that was not kept"
+  last_scene: Scene
+  last_scene_title: String
+  notes: String
+  updated_at: Time!
+}
+
+input PlannerStudioInput {
+  "Omit to create"
+  id: ID
+  studio_id: ID!
+  last_subscribed_on: String
+  resubscribe: Boolean!
+  last_scene_id: ID
+  last_scene_title: String
+  notes: String
+}
+
+type PlannerSettings {
+  last_physical_backup: String
+}
+
+input PlannerSettingsInput {
+  "Null clears the date"
+  last_physical_backup: String
+}
+
+input PlannerReminderClaimInput {
+  key: String!
+  slot: String!
+}
+
+extend type Query {
+  plannerSubscriptions: [PlannerSubscription!]!
+  plannerListItems(list: PlannerListKind!): [PlannerListItem!]!
+  plannerStudios: [PlannerStudio!]!
+  plannerSettings: PlannerSettings!
+}
+
+extend type Mutation {
+  plannerSubscriptionSave(input: PlannerSubscriptionInput!): PlannerSubscription!
+  "With studio_last_subscribed_on, also saves that date to the subscription's studio history"
+  plannerSubscriptionDestroy(
+    id: ID!
+    studio_last_subscribed_on: String
+  ): Boolean!
+  plannerListItemCreate(
+    list: PlannerListKind!
+    name: String!
+    url: String
+  ): PlannerListItem!
+  plannerListItemUpdate(input: PlannerListItemUpdateInput!): PlannerListItem!
+  plannerListItemsDestroy(ids: [ID!]!): Boolean!
+  plannerStudioSave(input: PlannerStudioInput!): PlannerStudio!
+  plannerStudioDestroy(id: ID!): Boolean!
+  plannerSettingsUpdate(input: PlannerSettingsInput!): PlannerSettings!
+  "Records each reminder's current slot and returns the keys newly claimed, so a slot notifies once across tabs and devices"
+  plannerRemindersClaim(claims: [PlannerReminderClaimInput!]!): [String!]!
+}

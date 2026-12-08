@@ -54,7 +54,7 @@
     }
   }
 
-  /* CUSTOM: begin - details and buttons beside his versatility */
+  /* CUSTOM: begin - edit mode: the form beside the photo */
   .performer-head-body {
     align-items: flex-start;
     display: flex;
@@ -68,15 +68,7 @@
     min-width: 0;
   }
 
-  /* The stats panel (Shared/statsPanel_custom.scss); wider than the details
-     so the Scene Types pips have room. */
-  .performer-header-activity {
-    flex: 1.5 1 26rem;
-    max-width: 40rem;
-  }
-
-  /* Laptop widths: a smaller photo and tighter gap give the details room.
-     Wider screens are untouched. */
+  /* Laptop widths: a smaller photo in edit mode. */
   @media (min-width: 577px) and (max-width: 1399.98px) {
     .full-width .detail-header-image img {
       max-width: 16rem;
@@ -84,19 +76,6 @@
 
     .performer-head-body {
       column-gap: 1.75rem;
-    }
-
-    .performer-header-activity {
-      flex: 1 1 24rem;
-    }
-
-    /* Long Stash IDs truncate instead of running into the stats panel. */
-    .full-width .performer-head-details .detail-item {
-      table-layout: fixed;
-    }
-
-    .performer-head-details .stash-ids ul {
-      min-width: 0;
     }
   }
 
@@ -833,7 +812,7 @@
 
 /* CUSTOM: end */
 
-/* CUSTOM: begin - his Vato rating beside his name and ratings */
+/* CUSTOM: begin - edit mode name row */
 #performer-page .performer-head-top {
   align-items: center;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
@@ -846,12 +825,6 @@
   .performer-head-identity {
     flex: 0 1 auto;
     min-width: 0;
-  }
-
-  .rating-criteria-strip.rating-panel--vato {
-    flex: 1 1 20rem;
-    margin: 0;
-    max-width: 32rem;
   }
 }
 
@@ -885,6 +858,230 @@
     border: 0;
     margin-top: 0.45rem;
     padding: 0;
+  }
+}
+
+/* CUSTOM: end */
+
+/* CUSTOM: begin - Vato Detail photo card rail (outside edit mode)
+   The photo is the left card: his name, aliases and ratings sit on its
+   bottom edge, the buttons under it (Merge, Submit and Delete in the ...
+   menu when they run out of room). On the right the details card comes
+   first, then Scene Types/Activity beside his Vato rating and Versatility. */
+#performer-page {
+  .performer-rail-layout {
+    align-items: stretch;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .performer-photo-rail {
+    align-self: flex-start;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    display: flex;
+    flex: 0 0 27rem;
+    flex-direction: column;
+    max-width: 27rem;
+
+    .detail-header-image {
+      float: none;
+      height: auto;
+      padding: 0;
+
+      img {
+        border-radius: 10px 10px 0 0;
+        display: block;
+        max-height: calc(100vh - 8rem);
+        max-width: 100%;
+        object-fit: cover;
+        object-position: top;
+        width: 100%;
+      }
+    }
+
+    .performer-image-manager {
+      display: block;
+      width: 100%;
+
+      /* Photo controls move to the top: his name covers the bottom edge. */
+      .performer-image-controls {
+        bottom: auto;
+        left: 10px;
+        top: 10px;
+        transform: none;
+      }
+    }
+
+    .details-edit {
+      padding: 0.75rem 1rem 1rem;
+    }
+  }
+
+  .performer-photo-rail__photo {
+    position: relative;
+
+    .performer-head-identity {
+      background: linear-gradient(
+        to top,
+        rgba(14, 15, 17, 0.92) 35%,
+        rgba(14, 15, 17, 0)
+      );
+      border-radius: 0;
+      bottom: 0;
+      left: 0;
+      padding: 3rem 1rem 0.75rem;
+      position: absolute;
+      right: 0;
+      z-index: 11;
+    }
+
+    .alias-head {
+      color: rgba(255, 255, 255, 0.75);
+    }
+
+    .quality-group {
+      flex-wrap: wrap;
+      row-gap: 0.25rem;
+    }
+
+    /* O Count bonus track, compact, under his ratings. */
+    .performer-o-track {
+      margin-top: 0.45rem;
+
+      .rating-advisor-o-track {
+        --rating-advisor-o-size: 0.7rem;
+      }
+    }
+  }
+
+  /* No photo: the name sits plainly at the top of the card. */
+  .performer-photo-rail--no-photo .performer-photo-rail__photo {
+    .performer-head-identity {
+      background: none;
+      padding: 1rem 1rem 0;
+      position: static;
+    }
+  }
+
+  .performer-rail-insights {
+    display: flex;
+    flex: 1 1 36rem;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .performer-rail-insights__top {
+    align-items: stretch;
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+
+    > .performer-header-activity {
+      flex: 1.2 1 28rem;
+      max-width: none;
+    }
+  }
+
+  /* His Vato rating, with Versatility by Partners in its own box below. */
+  .performer-rail-side {
+    display: flex;
+    flex: 1 1 24rem;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+
+    > .rating-panel--vato {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-left: 3px solid var(--app-border-strong);
+      border-radius: 10px;
+      margin: 0;
+      max-width: none;
+      padding: 0.75rem 1rem;
+    }
+
+    > .performer-versatility-box {
+      flex: 1;
+    }
+  }
+
+  /* Details: labels above values in a grid; long fields span the row. */
+  .performer-rail-details {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+
+    .detail-group {
+      display: grid;
+      gap: 0.6rem 1.25rem;
+      grid-auto-flow: row dense;
+      grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    }
+
+    .detail-item {
+      display: flex;
+      flex-direction: column;
+      font-size: 0.9rem;
+      max-width: none;
+      min-width: 0;
+      padding: 0;
+
+      .detail-item-title {
+        color: rgba(255, 255, 255, 0.62);
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        width: auto;
+      }
+
+      .detail-item-value {
+        min-width: 0;
+        overflow-wrap: anywhere;
+
+        ul {
+          margin-bottom: 0;
+        }
+      }
+    }
+
+    // detail ids match field names
+    /* stylelint-disable selector-class-pattern */
+    .detail-item.tattoos,
+    .detail-item.piercings,
+    .detail-item.stash_ids {
+      grid-column: span 3;
+    }
+
+    .detail-item.details,
+    .detail-item.tags,
+    .custom-fields {
+      grid-column: 1 / -1;
+    }
+
+    @media (max-width: 575.98px) {
+      .detail-item.tattoos,
+      .detail-item.piercings,
+      .detail-item.stash_ids {
+        grid-column: 1 / -1;
+      }
+    }
+    /* stylelint-enable selector-class-pattern */
+  }
+
+  /* Narrow screens: the photo card goes full width above the stats. */
+  @media (max-width: 991.98px) {
+    .performer-photo-rail {
+      flex-basis: 100%;
+      max-width: none;
+    }
   }
 }
 

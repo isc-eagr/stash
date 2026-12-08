@@ -15,6 +15,8 @@ export type OStatsCalendarSummary = {
   activeDays: number;
   bestDay?: { date: string; count: number };
   longestStreak: number;
+  // First and last day of the longest streak; may cross New Year.
+  longestStreakRange?: { start: string; end: string };
 };
 
 function isoDate(year: number, monthIndex: number, day: number) {
@@ -85,7 +87,9 @@ export function summarizeOStatsCalendar(
   let activeDays = 0;
   let bestDay: OStatsCalendarSummary["bestDay"];
   let longestStreak = 0;
+  let longestStreakRange: OStatsCalendarSummary["longestStreakRange"];
   let streak = 0;
+  let streakStart = "";
   let streakInYear = false;
   const first = Date.UTC(year - 1, 0, 1);
   const days = (Date.UTC(year + 2, 0, 1) - first) / 86_400_000;
@@ -102,14 +106,18 @@ export function summarizeOStatsCalendar(
       continue;
     }
 
+    if (streak === 0) streakStart = date;
     streak += 1;
     streakInYear ||= inYear;
-    if (streakInYear) longestStreak = Math.max(longestStreak, streak);
+    if (streakInYear && streak > longestStreak) {
+      longestStreak = streak;
+      longestStreakRange = { start: streakStart, end: date };
+    }
     if (!inYear) continue;
 
     total += count;
     activeDays += 1;
     if (!bestDay || count > bestDay.count) bestDay = { date, count };
   }
-  return { total, activeDays, bestDay, longestStreak };
+  return { total, activeDays, bestDay, longestStreak, longestStreakRange };
 }

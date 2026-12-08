@@ -25,12 +25,13 @@ import { SettingsButton } from "./SettingsButton";
 import {
   faBars,
   faChartColumn,
-  faClock,
+  faG, // CUSTOM
   faFilm,
   faHeart,
   faImage,
   faImages,
   faListCheck, // CUSTOM
+  faCalendarCheck, // CUSTOM
   faMapMarkerAlt,
   faPlayCircle,
   faQuestionCircle,
@@ -100,6 +101,10 @@ const messages = defineMessages({
   geviLatest: {
     id: "gevi_latest",
     defaultMessage: "GEVI Latest",
+  },
+  planner: {
+    id: "planner",
+    defaultMessage: "Planner",
   },
   // CUSTOM: end
 });
@@ -352,6 +357,14 @@ export const MainNavbar: React.FC = () => {
             <Icon icon={faListCheck} />
           </Button>
         </NavLink>
+        <NavLink className="nav-utility" to="/planner" onClick={handleDismiss}>
+          <Button
+            className="minimal d-flex align-items-center h-100"
+            title={intl.formatMessage(messages.planner)}
+          >
+            <Icon icon={faCalendarCheck} />
+          </Button>
+        </NavLink>
         <NavLink
           className="nav-utility"
           exact
@@ -362,7 +375,7 @@ export const MainNavbar: React.FC = () => {
             className="minimal d-flex align-items-center h-100"
             title={intl.formatMessage(messages.geviLatest)}
           >
-            <Icon icon={faClock} />
+            <Icon icon={faG} />
           </Button>
         </NavLink>
         {/* CUSTOM: end */}

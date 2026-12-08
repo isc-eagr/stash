@@ -17,9 +17,8 @@ import {
 } from "./studioHeaderInsights_custom";
 
 // CUSTOM: Scene Types and Nut tiles and the marker-time Activity Type bar in one
-// stats panel (shared with Vato Detail), then Rating Advisor averages in the
-// studio header. Scene rubrics share a blue panel;
-// the vato strip has a gold edge. Quality lives in the Scene Stats tab.
+// stats panel (shared with Vato Detail) beside Vato averages, then Scene
+// averages across the studio header. Quality lives in the Scene Stats tab.
 interface IProps {
   studio: GQL.StudioDetailDataFragment;
   includeChildStudios: boolean;
@@ -67,83 +66,91 @@ export const StudioHeaderInsights: React.FC<IProps> = ({
   const hasRatings = sceneKeys.length > 0 || showVatos;
   if (!hasSceneTypes && !hasActivity && !hasRatings) return null;
 
+  const vatoPanel = showVatos && stats && (
+    <StudioRatingAdvisorSection
+      className="rating-panel rating-panel--vato"
+      definition={definition("performers")}
+      stats={stats.performers}
+      title={
+        <>
+          <Icon icon={faUser} />
+          Vato averages
+        </>
+      }
+    />
+  );
+
+  // Rail layout: Scene Types beside Vato averages, then Scene averages
+  // full width with its criteria side by side.
   return (
     <div className="studio-header-insights">
-      {(hasSceneTypes || hasActivity) && (
-        <div className="studio-header-types stats-panel-custom">
-          {hasSceneTypes && (
-            <div className="performer-count-tiles performer-count-tiles--full performer-count-tiles--cast-split">
-              <StudioSceneTypeTiles
-                caption
-                size="full"
-                castSplit={castSplitData?.findStudio?.scene_type_cast_split}
-                counts={counts}
-                includeChildStudios={includeChildStudios}
-                studio={studio}
-                roleTags={roleTags}
-              />
-              {nutCounts && (
-                <>
-                  <span
-                    className="performer-count-tiles__divider"
-                    aria-hidden
-                  />
-                  <StudioNutTile
-                    counts={nutCounts}
-                    depth={includeChildStudios ? -1 : 0}
+      {(hasSceneTypes || hasActivity || vatoPanel) && (
+        <div className="studio-header-insights__top">
+          {(hasSceneTypes || hasActivity) && (
+            <div className="studio-header-types stats-panel-custom">
+              {hasSceneTypes && (
+                <div className="performer-count-tiles performer-count-tiles--full performer-count-tiles--cast-split">
+                  <StudioSceneTypeTiles
+                    caption
+                    size="full"
+                    castSplit={castSplitData?.findStudio?.scene_type_cast_split}
+                    counts={counts}
+                    includeChildStudios={includeChildStudios}
                     studio={studio}
+                    roleTags={roleTags}
                   />
-                </>
+                  {nutCounts && (
+                    <>
+                      <span
+                        className="performer-count-tiles__divider"
+                        aria-hidden
+                      />
+                      <StudioNutTile
+                        counts={nutCounts}
+                        depth={includeChildStudios ? -1 : 0}
+                        studio={studio}
+                      />
+                    </>
+                  )}
+                </div>
+              )}
+              {hasActivity && (
+                <ActivityStatsCharts
+                  legend
+                  only="activity"
+                  stats={activityStats}
+                />
               )}
             </div>
           )}
-          {hasActivity && (
-            <ActivityStatsCharts legend only="activity" stats={activityStats} />
-          )}
+          {vatoPanel}
         </div>
       )}
-      {stats && hasRatings && (
-        <div className="studio-header-ratings">
-          {sceneKeys.length > 0 && (
-            <section
-              aria-label="Scene rating averages"
-              className="rating-panel rating-panel--scenes"
-            >
-              <h4 className="rating-panel__title">
-                <Icon icon={faFilm} />
-                Scene averages
-                <strong title="Overall scene rating">
-                  {formatStudioHeaderRatingCustom(
-                    stats.overall_scene_average_rating100
-                  )}
-                  /100
-                </strong>
-              </h4>
-              <div className="rating-panel__sections">
-                {sceneKeys.map((key) => (
-                  <StudioRatingAdvisorSection
-                    definition={definition(key)}
-                    key={key}
-                    stats={stats[key]}
-                  />
-                ))}
-              </div>
-            </section>
-          )}
-          {showVatos && (
-            <StudioRatingAdvisorSection
-              className="rating-panel rating-panel--vato"
-              definition={definition("performers")}
-              stats={stats.performers}
-              title={
-                <>
-                  <Icon icon={faUser} />
-                  Vato averages
-                </>
-              }
-            />
-          )}
-        </div>
+      {stats && sceneKeys.length > 0 && (
+        <section
+          aria-label="Scene rating averages"
+          className="rating-panel rating-panel--scenes"
+        >
+          <h4 className="rating-panel__title">
+            <Icon icon={faFilm} />
+            Scene averages
+            <strong title="Overall scene rating">
+              {formatStudioHeaderRatingCustom(
+                stats.overall_scene_average_rating100
+              )}
+              /100
+            </strong>
+          </h4>
+          <div className="rating-panel__sections">
+            {sceneKeys.map((key) => (
+              <StudioRatingAdvisorSection
+                definition={definition(key)}
+                key={key}
+                stats={stats[key]}
+              />
+            ))}
+          </div>
+        </section>
       )}
     </div>
   );

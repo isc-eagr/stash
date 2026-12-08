@@ -77,7 +77,6 @@ import {
   StatsKpiRow,
 } from "src/components/StatsCharts_custom"; // CUSTOM
 import { statsMetallicColor } from "src/utils/statsChartColors_custom";
-import { formatStatsBarPercent } from "src/utils/statsBarChart_custom"; // CUSTOM
 
 // CUSTOM: begin - amateur instance O's merged into O Stats.
 import {
@@ -1454,7 +1453,8 @@ const OStatsContent: React.FC<{
         </section>
       )}
 
-      {/* CUSTOM: ranked scene and vato cards lead the overview. */}
+      {/* CUSTOM: ranked scene and vato cards lead the overview; no share of
+          all O's, which is a fraction of a percent on big libraries. */}
       {showOverview && overview && (
         <>
           <StatsTopCards
@@ -1467,7 +1467,6 @@ const OStatsContent: React.FC<{
               imagePath: scene.screenshot_path,
               rating100: scene.rating100,
               value: oCountLabel(scene.count),
-              detail: formatStatsBarPercent(scene.count, totalOs),
               meta: scene.amateur ? "Amateur" : undefined, // CUSTOM
               to: withScope(
                 withAmateurSourceCustom(
@@ -1492,7 +1491,6 @@ const OStatsContent: React.FC<{
               imagePath: performer.image_path,
               rating100: performer.rating100,
               value: oCountLabel(performer.count),
-              detail: formatStatsBarPercent(performer.count, totalOs),
               meta: performer.amateur ? "Amateur" : undefined,
               to: withScope(
                 withAmateurSourceCustom(

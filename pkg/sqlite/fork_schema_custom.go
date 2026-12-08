@@ -378,7 +378,9 @@ func applyForkSchemaCustom(ctx context.Context, tx sqlx.ExtContext) ([]string, e
 	for _, step := range []func(context.Context, sqlx.ExtContext) ([]string, error){
 		ensureSceneODatesCustom,
 		execForkSchemaCustom(performerImagesSchemaCustom, markerPlaylistsSchemaCustom,
-			sceneMarkerPerformersSchemaCustom, sceneReleasesSchemaCustom, sceneReleaseMetadataSchemaCustom),
+			sceneMarkerPerformersSchemaCustom, sceneReleasesSchemaCustom, sceneReleaseMetadataSchemaCustom,
+			plannerSchemaCustom),
+		ensurePlannerListURLCustom,
 		ensureReleaseODatesCustom,
 		dropReleaseOrganizedCustom,
 		ensureReleaseActivitySchemaCustom,

@@ -16,6 +16,7 @@ import {
   type VersatilityTimeCategory,
 } from "./versatilityScale_custom";
 import { VersatilitySplitBar } from "./VersatilitySplitBar_custom";
+import { PerformerCardRolePartners } from "./PerformerCardRolePartners_custom";
 
 import "./versatilityScale_custom.scss";
 
@@ -30,6 +31,9 @@ interface IScale {
   topUrl?: string;
   bottomUrl?: string;
   linkTarget?: React.HTMLAttributeAnchorTarget;
+  // Partner portraits shown on hover over each piece.
+  topHover?: JSX.Element;
+  bottomHover?: JSX.Element;
 }
 
 // A piece too small to round above 0% still reads as present.
@@ -44,6 +48,8 @@ const VersatilityScale: React.FC<IScale> = ({
   topUrl,
   bottomUrl,
   linkTarget,
+  topHover,
+  bottomHover,
 }) => {
   const versatility = performerVersatility(top, bottom);
 
@@ -71,9 +77,11 @@ const VersatilityScale: React.FC<IScale> = ({
       {/* Bottom on the left, top on the right, each piece with its percentage. */}
       <VersatilitySplitBar
         bottom={sharePercent(bottomPercent)}
+        bottomHover={bottomHover}
         className="performer-versatility-track"
         summary={summary}
         top={sharePercent(topPercent)}
+        topHover={topHover}
         versatility={versatility}
       />
       <div className="performer-versatility-ends">
@@ -130,7 +138,8 @@ function partnerScale(
   performer?: { id: string; name?: string },
   tagId?: string,
   linkTarget?: React.HTMLAttributeAnchorTarget,
-  inPerformerTabs = false
+  inPerformerTabs = false,
+  partnerHover = false
 ): IScale {
   const roleUrl = (role: "top" | "bottom") => {
     if (!performer || !tagId) return undefined;
@@ -147,6 +156,15 @@ function partnerScale(
           );
     return inPerformerTabs ? inPerformerTabsCustom(url, performer.id) : url;
   };
+  const roleHover = (role: "top" | "bottom", count: number) =>
+    partnerHover && performer && count > 0 ? (
+      <PerformerCardRolePartners
+        category={category}
+        linkTarget={linkTarget}
+        performerId={performer.id}
+        role={role}
+      />
+    ) : undefined;
   return {
     category,
     title,
@@ -157,6 +175,8 @@ function partnerScale(
     topUrl: roleUrl("top"),
     bottomUrl: roleUrl("bottom"),
     linkTarget,
+    topHover: roleHover("top", toppedPartners),
+    bottomHover: roleHover("bottom", bottomedPartners),
   };
 }
 
@@ -199,6 +219,8 @@ export const PerformerVersatility: React.FC<{
   linkTarget?: React.HTMLAttributeAnchorTarget;
   // Vato Detail: role links open his Scenes and Markers tabs.
   inPerformerTabs?: boolean;
+  // Vato Detail: hovering a piece shows his partners, like performer cards.
+  partnerHover?: boolean;
 }> = ({
   sexToppedPartners,
   sexBottomedPartners,
@@ -210,6 +232,7 @@ export const PerformerVersatility: React.FC<{
   performer,
   linkTarget,
   inPerformerTabs,
+  partnerHover,
 }) => {
   const { configuration } = useConfigurationContext();
   const { sexTagId, oralTagId, facialTagId } =
@@ -226,7 +249,8 @@ export const PerformerVersatility: React.FC<{
           performer,
           sexTagId,
           linkTarget,
-          inPerformerTabs
+          inPerformerTabs,
+          partnerHover
         ),
         partnerScale(
           "oral",
@@ -236,7 +260,8 @@ export const PerformerVersatility: React.FC<{
           performer,
           oralTagId,
           linkTarget,
-          inPerformerTabs
+          inPerformerTabs,
+          partnerHover
         ),
         partnerScale(
           "facial",
@@ -246,7 +271,8 @@ export const PerformerVersatility: React.FC<{
           performer,
           facialTagId,
           linkTarget,
-          inPerformerTabs
+          inPerformerTabs,
+          partnerHover
         ),
       ]}
       title="Versatility by Partners"

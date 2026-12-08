@@ -182,3 +182,7 @@ assert.match(
   /<MarkerEventCards[\s\S]*?\/>\s*\{\/\* CUSTOM: the giver → receiver matrix sits right under the cards\. \*\/\}\s*\{charts\s*\.filter\(\(chart\) => chart\.display === "grid"\)/,
   "the matrix follows the marker cards"
 );
+
+// Nut and Facial Top Vatos cards show no share of all events (a fraction of
+// a percent on big libraries).
+assert.doesNotMatch(markerEventSource, /formatStatsBarPercent/);
