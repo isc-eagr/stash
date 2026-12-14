@@ -1,3 +1,4 @@
+import { formatAppDateCustom } from "src/utils/appLocale_custom"; // CUSTOM
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import cx from "classnames";
@@ -107,7 +108,9 @@ export const QueueViewer: React.FC<IPlaylistViewer> = ({
                   })
                   .join(", ")}
               </span>
-              <span className="queue-scene-date">{scene?.date}</span>
+              <span className="queue-scene-date">
+                {formatAppDateCustom(scene?.date) /* CUSTOM */}
+              </span>
             </div>
           </div>
         </Link>

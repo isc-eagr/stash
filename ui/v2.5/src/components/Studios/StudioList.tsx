@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect } from "react";
+import React, { useCallback, useEffect, useMemo } from "react"; // CUSTOM: added useMemo
 import { FormattedMessage, useIntl } from "react-intl";
 import cloneDeep from "lodash-es/cloneDeep";
 import { useHistory } from "react-router-dom";
@@ -17,6 +17,7 @@ import { DeleteEntityDialog } from "../Shared/DeleteEntityDialog";
 import { StudioTagger } from "../Tagger/studios/StudioTagger";
 import { StudioCardGrid } from "./StudioCardGrid";
 import { StudioListTable } from "./StudioListTable";
+import { sortFilterByColumnCustom } from "../List/listTableSort_custom"; // CUSTOM
 import { View } from "../List/views";
 import { EditStudiosDialog } from "./EditStudiosDialog";
 import {
@@ -41,6 +42,7 @@ import {
 import { FilterTags } from "../List/FilterTags";
 import { Pagination, PaginationIndex } from "../List/Pagination";
 import { LoadedContent } from "../List/PagedList";
+import { cardGridSkeletonCustom } from "../Shared/cardSkeletonLayout_custom"; // CUSTOM
 import { SidebarTagsFilter } from "../List/Filters/TagsFilter";
 import { SidebarRatingFilter } from "../List/Filters/RatingFilter";
 import { SidebarBooleanFilter } from "../List/Filters/BooleanFilter";
@@ -49,14 +51,27 @@ import { Button } from "react-bootstrap";
 import cx from "classnames";
 
 const StudioList: React.FC<{
-  studios: GQL.StudioDataFragment[];
+  studios: GQL.StudioListDataFragment[]; // CUSTOM
+  statsByStudioID: ReadonlyMap<string, GQL.StudioListStatsDataFragment>; // CUSTOM
   filter: ListFilterModel;
   selectedIds: Set<string>;
   onSelectChange: (id: string, selected: boolean, shiftKey: boolean) => void;
   fromParent?: boolean;
+  performerId?: string; // CUSTOM
+  onSort?: (sortBy: string) => void; // CUSTOM
 }> = PatchComponent(
   "StudioList",
-  ({ studios, filter, selectedIds, onSelectChange, fromParent }) => {
+  ({
+    studios,
+    statsByStudioID,
+    filter,
+    selectedIds,
+    onSelectChange,
+    fromParent,
+    performerId,
+    onSort,
+  }) => {
+    // CUSTOM: statsByStudioID, performerId, onSort
     if (studios.length === 0 && filter.displayMode !== DisplayMode.Tagger) {
       return null;
     }
@@ -64,11 +79,15 @@ const StudioList: React.FC<{
     if (filter.displayMode === DisplayMode.Grid) {
       return (
         <StudioCardGrid
+          activeSortBy={filter.sortBy} // CUSTOM
+          activeSortDirection={filter.sortDirection} // CUSTOM
           studios={studios}
+          statsByStudioID={statsByStudioID} // CUSTOM
           zoomIndex={filter.zoomIndex}
           fromParent={fromParent}
           selectedIds={selectedIds}
           onSelectChange={onSelectChange}
+          performerId={performerId} // CUSTOM
         />
       );
     }
@@ -78,6 +97,11 @@ const StudioList: React.FC<{
           studios={studios}
           selectedIds={selectedIds}
           onSelectChange={onSelectChange}
+          // CUSTOM: batched stats and sortable headers
+          statsByStudioID={statsByStudioID}
+          sortBy={filter.sortBy}
+          sortDirection={filter.sortDirection}
+          onSort={onSort}
         />
       );
     }
@@ -162,6 +186,7 @@ interface IStudioList {
   view?: View;
   alterQuery?: boolean;
   extraOperations?: IItemListOperation<GQL.FindStudiosQueryResult>[];
+  performerId?: string; // CUSTOM
 }
 
 function useViewRandom(filter: ListFilterModel, count: number) {
@@ -209,7 +234,13 @@ export const FilteredStudioList = PatchComponent(
 
     const searchFocus = useFocus();
 
-    const { filterHook, view, alterQuery, extraOperations = [] } = props;
+    const {
+      filterHook,
+      view,
+      alterQuery,
+      extraOperations = [],
+      performerId,
+    } = props; // CUSTOM: performerId
 
     // States
     const {
@@ -239,6 +270,19 @@ export const FilteredStudioList = PatchComponent(
 
     const { effectiveFilter, result, cachedResult, items, totalCount } =
       queryResult;
+
+    // CUSTOM: begin - list aggregates arrive as one page-level payload
+    const statsByStudioID = useMemo(
+      () =>
+        new Map(
+          (result.data?.findStudios.studio_list_stats ?? []).map((stats) => [
+            stats.studio_id,
+            stats,
+          ])
+        ),
+      [result.data]
+    );
+    // CUSTOM: end
 
     const {
       selectedIds,
@@ -291,6 +335,10 @@ export const FilteredStudioList = PatchComponent(
 
     const viewRandom = useViewRandom(effectiveFilter, totalCount);
 
+    // CUSTOM: table header sorting
+    const onSort = (sortBy: string) =>
+      setFilter(sortFilterByColumnCustom(filter, sortBy, ["name"]));
+
     function onExport(all: boolean) {
       showModal(
         <ExportDialog
@@ -322,6 +370,7 @@ export const FilteredStudioList = PatchComponent(
           singularEntity={intl.formatMessage({ id: "studio" })}
           pluralEntity={intl.formatMessage({ id: "studios" })}
           destroyMutation={useStudiosDestroy}
+          deletionGuardEntity={GQL.DeletionGuardEntity.Studio} // CUSTOM
         />
       );
     }
@@ -439,12 +488,20 @@ export const FilteredStudioList = PatchComponent(
                 />
               </div>
 
-              <LoadedContent loading={result.loading} error={result.error}>
+              <LoadedContent
+                loading={result.loading}
+                error={result.error}
+                // CUSTOM: placeholders in the shape of the cards
+                skeleton={cardGridSkeletonCustom("studio", filter)}
+              >
                 <StudioList
                   filter={effectiveFilter}
                   studios={items}
+                  statsByStudioID={statsByStudioID} // CUSTOM
                   selectedIds={selectedIds}
                   onSelectChange={onSelectChange}
+                  performerId={performerId} // CUSTOM
+                  onSort={onSort} // CUSTOM
                 />
               </LoadedContent>
 

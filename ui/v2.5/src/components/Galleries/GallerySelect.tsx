@@ -1,3 +1,4 @@
+import { formatAppDateCustom } from "src/utils/appLocale_custom"; // CUSTOM
 import React, { useEffect, useMemo, useState } from "react";
 import {
   OptionProps,
@@ -159,7 +160,9 @@ const _GallerySelect: React.FC<
               )}
 
               {object.date && (
-                <span className="gallery-select-date">{object.date}</span>
+                <span className="gallery-select-date">
+                  {formatAppDateCustom(object.date) /* CUSTOM */}
+                </span>
               )}
 
               {object.code && (

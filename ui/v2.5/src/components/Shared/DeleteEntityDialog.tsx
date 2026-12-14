@@ -1,3 +1,6 @@
+import { runDeletionCustom } from "src/components/Shared/deletion_custom"; // CUSTOM
+import { useDeletionGuard } from "src/components/Shared/DeletionGuard"; // CUSTOM
+import * as GQL from "src/core/generated-graphql"; // CUSTOM
 import React, { useState } from "react";
 import { defineMessages, FormattedMessage, useIntl } from "react-intl";
 import { FetchResult } from "@apollo/client";
@@ -22,6 +25,7 @@ interface IDeleteEntityDialogProps {
   pluralEntity: string;
   destroyMutation: DestroyMutation;
   onDeleted?: () => void;
+  deletionGuardEntity?: GQL.DeletionGuardEntity; // CUSTOM
 }
 
 const messages = defineMessages({
@@ -46,35 +50,41 @@ export const DeleteEntityDialog: React.FC<IDeleteEntityDialogProps> = ({
   pluralEntity,
   destroyMutation,
   onDeleted,
+  deletionGuardEntity, // CUSTOM
 }) => {
   const intl = useIntl();
   const Toast = useToast();
   const [deleteEntities] = destroyMutation({ ids: selected.map((p) => p.id) });
   const count = selected.length;
+  // CUSTOM: items with O's can't be deleted; warnings need confirming.
+  const deletionGuard = useDeletionGuard(
+    deletionGuardEntity,
+    selected.map((s) => s.id)
+  );
 
   // Network state
   const [isDeleting, setIsDeleting] = useState(false);
 
-  async function onDelete() {
-    setIsDeleting(true);
-    try {
-      await deleteEntities();
-      if (onDeleted) {
-        onDeleted();
-      }
-      Toast.success(
-        intl.formatMessage(messages.deleteToast, {
-          count,
-          singularEntity,
-          pluralEntity,
-        })
-      );
-    } catch (e) {
-      Toast.error(e);
-    }
-    setIsDeleting(false);
-    onClose(true);
+  // CUSTOM: share success/failure and retry behavior across all deletion dialogs.
+  function onDelete() {
+    return runDeletionCustom({
+      action: () => deleteEntities(),
+      onSuccess: () => {
+        onDeleted?.();
+        Toast.success(
+          intl.formatMessage(messages.deleteToast, {
+            count,
+            singularEntity,
+            pluralEntity,
+          })
+        );
+      },
+      onError: Toast.error,
+      setRunning: setIsDeleting,
+      onApplied: onClose,
+    });
   }
+  // CUSTOM: end
 
   return (
     <ModalComponent
@@ -96,6 +106,7 @@ export const DeleteEntityDialog: React.FC<IDeleteEntityDialogProps> = ({
         variant: "secondary",
       }}
       isRunning={isDeleting}
+      disabled={!deletionGuard.canDelete} // CUSTOM
     >
       <p>
         <FormattedMessage
@@ -118,6 +129,8 @@ export const DeleteEntityDialog: React.FC<IDeleteEntityDialogProps> = ({
           />
         )}
       </ul>
+      {/* CUSTOM */}
+      {deletionGuard.content}
     </ModalComponent>
   );
 };

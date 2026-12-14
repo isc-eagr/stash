@@ -1,3 +1,4 @@
+import { useDeletionGuard } from "src/components/Shared/DeletionGuard"; // CUSTOM
 import { Tabs, Tab, Form } from "react-bootstrap";
 import React, { useEffect, useMemo, useState } from "react";
 import { useHistory, Redirect, RouteComponentProps } from "react-router-dom";
@@ -30,6 +31,13 @@ import {
   StudioDetailsPanel,
 } from "./StudioDetailsPanel";
 import { StudioGroupsPanel } from "./StudioGroupsPanel";
+import { StudioExtraCounts } from "./StudioExtraCounts"; // CUSTOM
+import { StudioStatsPanel } from "./StudioStatsPanel"; // CUSTOM
+import { StudioVatoStatsPanel } from "./StudioVatoStatsPanel"; // CUSTOM
+import { StudioOStatsPanel } from "./StudioOStatsPanel"; // CUSTOM
+import { StudioMarkerEventStatsPanel } from "./StudioMarkerEventStatsPanel"; // CUSTOM
+import { StudioHeaderInsights } from "./StudioHeaderInsights"; // CUSTOM
+import { StudioSiteSyncButton } from "./StudioSiteSyncButton"; // CUSTOM
 import { faTrashAlt } from "@fortawesome/free-solid-svg-icons";
 import { RatingSystem } from "src/components/Shared/Rating/RatingSystem";
 import { DetailImage } from "src/components/Shared/DetailImage";
@@ -42,7 +50,6 @@ import {
   useTabKey,
 } from "src/components/Shared/DetailsPage/Tabs";
 import { DetailTitle } from "src/components/Shared/DetailsPage/DetailTitle";
-import { ExpandCollapseButton } from "src/components/Shared/CollapseButton";
 import { FavoriteIcon } from "src/components/Shared/FavoriteIcon";
 import { ExternalLinkButtons } from "src/components/Shared/ExternalLinksButton";
 import { AliasList } from "src/components/Shared/DetailsPage/AliasList";
@@ -53,13 +60,17 @@ import { OCounterButton } from "src/components/Shared/CountButton";
 import { OrganizedButton } from "src/components/Scenes/SceneDetails/OrganizedButton";
 
 interface IProps {
-  studio: GQL.StudioDataFragment;
+  studio: GQL.StudioDetailDataFragment; // CUSTOM: was StudioDataFragment
   tabKey?: TabKey;
+  statsYear?: string; // CUSTOM
+  statsMonth?: string; // CUSTOM
 }
 
 interface IStudioParams {
   id: string;
   tab?: string;
+  year?: string; // CUSTOM
+  month?: string; // CUSTOM
 }
 
 const validTabs = [
@@ -70,6 +81,11 @@ const validTabs = [
   "performers",
   "groups",
   "childstudios",
+  "stats", // CUSTOM
+  "vatostats", // CUSTOM
+  "ostats", // CUSTOM
+  "nutstats", // CUSTOM
+  "facialstats", // CUSTOM
 ] as const;
 type TabKey = (typeof validTabs)[number];
 
@@ -79,10 +95,21 @@ function isTabKey(tab: string): tab is TabKey {
 
 const StudioTabs: React.FC<{
   tabKey?: TabKey;
-  studio: GQL.StudioDataFragment;
+  studio: GQL.StudioDetailDataFragment; // CUSTOM: was StudioDataFragment
   abbreviateCounter: boolean;
   showAllCounts?: boolean;
-}> = ({ tabKey, studio, abbreviateCounter, showAllCounts = false }) => {
+  statsYear?: string; // CUSTOM
+  statsMonth?: string; // CUSTOM
+}> = ({
+  tabKey,
+  studio,
+  abbreviateCounter,
+  showAllCounts = false,
+  // CUSTOM: begin
+  statsYear,
+  statsMonth,
+  // CUSTOM: end
+}) => {
   const [showAllDetails, setShowAllDetails] = useState<boolean>(
     showAllCounts && studio.child_studios.length > 0
   );
@@ -257,14 +284,64 @@ const StudioTabs: React.FC<{
           studio={studio}
         />
       </Tab>
+      {/* CUSTOM: begin */}
+      <Tab eventKey="stats" title="Scene Stats">
+        {contentSwitch}
+        <StudioStatsPanel
+          month={statsMonth}
+          studio={studio}
+          showChildStudioContent={showAllDetails}
+          year={statsYear}
+        />
+      </Tab>
+      <Tab eventKey="vatostats" title="Vato Stats">
+        {contentSwitch}
+        <StudioVatoStatsPanel
+          studio={studio}
+          showChildStudioContent={showAllDetails}
+        />
+      </Tab>
+      <Tab eventKey="ostats" title="O Stats">
+        {contentSwitch}
+        <StudioOStatsPanel
+          studio={studio}
+          showChildStudioContent={showAllDetails}
+        />
+      </Tab>
+      <Tab eventKey="nutstats" title="Nut Stats">
+        {contentSwitch}
+        <StudioMarkerEventStatsPanel
+          kind="nut"
+          studio={studio}
+          showChildStudioContent={showAllDetails}
+        />
+      </Tab>
+      <Tab eventKey="facialstats" title="Facial Stats">
+        {contentSwitch}
+        <StudioMarkerEventStatsPanel
+          kind="facial"
+          studio={studio}
+          showChildStudioContent={showAllDetails}
+        />
+      </Tab>
+      {/* CUSTOM: end */}
     </Tabs>
   );
 };
 
 const StudioPage: React.FC<IProps> = PatchComponent(
   "StudioPage",
-  ({ studio, tabKey }) => {
+  ({
+    studio,
+    tabKey,
+    // CUSTOM: begin
+    statsYear,
+    statsMonth,
+    // CUSTOM: end
+  }) => {
     const history = useHistory();
+    // CUSTOM: the O icon and count open this studio's O Stats tab.
+    const openStudioOStats = () => history.push(`/studios/${studio.id}/ostats`);
     const Toast = useToast();
     const intl = useIntl();
 
@@ -274,10 +351,8 @@ const StudioPage: React.FC<IProps> = PatchComponent(
     const abbreviateCounter = uiConfig?.abbreviateCounters ?? false;
     const enableBackgroundImage =
       uiConfig?.enableStudioBackgroundImage ?? false;
-    const showAllDetails = uiConfig?.showAllDetails ?? true;
     const compactExpandedDetails = uiConfig?.compactExpandedDetails ?? false;
 
-    const [collapsed, setCollapsed] = useState<boolean>(!showAllDetails);
     const loadStickyHeader = useLoadStickyHeader();
 
     // Editing state
@@ -349,13 +424,11 @@ const StudioPage: React.FC<IProps> = PatchComponent(
       Mousetrap.bind("d d", () => {
         setIsDeleteAlertOpen(true);
       });
-      Mousetrap.bind(",", () => setCollapsed(!collapsed));
       Mousetrap.bind("f", () => setFavorite(!studio.favorite));
 
       return () => {
         Mousetrap.unbind("e");
         Mousetrap.unbind("d d");
-        Mousetrap.unbind(",");
         Mousetrap.unbind("f");
       };
     });
@@ -405,6 +478,13 @@ const StudioPage: React.FC<IProps> = PatchComponent(
       goBackOrReplace(history, "/studios");
     }
 
+    // CUSTOM: items with O's can't be deleted; warnings need confirming.
+    const deletionGuard = useDeletionGuard(
+      GQL.DeletionGuardEntity.Studio,
+      [studio.id],
+      isDeleteAlertOpen
+    );
+
     function renderDeleteAlert() {
       return (
         <ModalComponent
@@ -416,6 +496,7 @@ const StudioPage: React.FC<IProps> = PatchComponent(
             onClick: onDelete,
           }}
           cancel={{ onClick: () => setIsDeleteAlertOpen(false) }}
+          disabled={!deletionGuard.canDelete} // CUSTOM
         >
           <p>
             <FormattedMessage
@@ -427,6 +508,8 @@ const StudioPage: React.FC<IProps> = PatchComponent(
               }}
             />
           </p>
+          {/* CUSTOM */}
+          {deletionGuard.content}
         </ModalComponent>
       );
     }
@@ -455,9 +538,20 @@ const StudioPage: React.FC<IProps> = PatchComponent(
 
     const headerClassName = cx("detail-header", {
       edit: isEditing,
-      collapsed,
-      "full-width": !collapsed && !compactExpandedDetails,
+      // CUSTOM: every detail always shows (no expand/collapse).
+      "full-width": !compactExpandedDetails,
     });
+
+    // CUSTOM: shared by edit mode (beside the form) and the profile rail.
+    const headerImage = (
+      <div className="detail-header-image-wrapper">
+        <HeaderImage encodingImage={encodingImage}>
+          {studioImage && (
+            <DetailImage className="logo" alt={studio.name} src={studioImage} />
+          )}
+        </HeaderImage>
+      </div>
+    );
 
     return (
       <div id="studio-page" className="row">
@@ -471,24 +565,17 @@ const StudioPage: React.FC<IProps> = PatchComponent(
             show={enableBackgroundImage && !isEditing}
           />
           <div className="detail-container">
-            <HeaderImage encodingImage={encodingImage}>
-              {studioImage && (
-                <DetailImage
-                  className="logo"
-                  alt={studio.name}
-                  src={studioImage}
-                />
-              )}
-            </HeaderImage>
-            <div className="row">
-              <div className="studio-head col">
+            {/* CUSTOM: studio image wrapper; outside edit mode it opens the profile rail. */}
+            {isEditing && headerImage}
+            <div className={cx("row", { "studio-rail-layout": !isEditing })}>
+              <div
+                className={cx("studio-head col", {
+                  "studio-profile-rail": !isEditing,
+                })}
+              >
+                {/* CUSTOM */}
+                {!isEditing && headerImage}
                 <DetailTitle name={studio.name ?? ""} classNamePrefix="studio">
-                  {!isEditing && (
-                    <ExpandCollapseButton
-                      collapsed={collapsed}
-                      setCollapsed={(v) => setCollapsed(v)}
-                    />
-                  )}
                   <span className="name-icons">
                     <FavoriteIcon
                       favorite={studio.favorite}
@@ -508,20 +595,39 @@ const StudioPage: React.FC<IProps> = PatchComponent(
                   <RatingSystem
                     value={studio.rating100}
                     onSetRating={(value) => setRating(value)}
+                    max={100} // CUSTOM
                     clickToRate
                     withoutContext
                   />
+                  {/* CUSTOM: the O icon and count open the O Stats tab */}
                   {showAllCounts && studio.o_counter_all ? (
-                    <OCounterButton value={studio.o_counter_all} />
+                    <OCounterButton
+                      value={studio.o_counter_all}
+                      onIncrement={openStudioOStats}
+                      onValueClicked={openStudioOStats}
+                    />
                   ) : !showAllCounts && studio.o_counter ? (
-                    <OCounterButton value={studio.o_counter} />
+                    <OCounterButton
+                      value={studio.o_counter}
+                      onIncrement={openStudioOStats}
+                      onValueClicked={openStudioOStats}
+                    />
                   ) : null}
+                  {/* CUSTOM: supplemental counts beside the rating. */}
+                  {!isEditing && (
+                    <StudioExtraCounts
+                      studio={studio}
+                      includeChildStudios={
+                        !!showAllCounts && studio.child_studios.length > 0
+                      }
+                    />
+                  )}
                 </div>
                 {!isEditing && (
                   <StudioDetailsPanel
                     studio={studio}
-                    collapsed={collapsed}
-                    fullWidth={!collapsed && !compactExpandedDetails}
+                    // CUSTOM: the rail stacks labels above values, so no label colons.
+                    fullWidth={false}
                   />
                 )}
                 {isEditing ? (
@@ -535,6 +641,7 @@ const StudioPage: React.FC<IProps> = PatchComponent(
                   />
                 ) : (
                   <DetailsEditNavbar
+                    deletionGuard={{ entity: GQL.DeletionGuardEntity.Studio, id: studio.id }} // CUSTOM
                     objectName={
                       studio.name ?? intl.formatMessage({ id: "studio" })
                     }
@@ -546,10 +653,32 @@ const StudioPage: React.FC<IProps> = PatchComponent(
                     onClearImage={() => {}}
                     onAutoTag={onAutoTag}
                     autoTagDisabled={studio.ignore_auto_tag}
+                    // CUSTOM: studio site sync
+                    customButtons={
+                      studio.site_sync ? (
+                        <StudioSiteSyncButton
+                          studioID={studio.id}
+                          site={studio.site_sync}
+                        />
+                      ) : undefined
+                    }
                     onDelete={onDelete}
+                    overflowMenu // CUSTOM
                   />
                 )}
               </div>
+              {/* CUSTOM: begin - header activity/quality and rating averages */}
+              {!isEditing && (
+                <div className="studio-header-insights-col col">
+                  <StudioHeaderInsights
+                    studio={studio}
+                    includeChildStudios={
+                      !!showAllCounts && studio.child_studios.length > 0
+                    }
+                  />
+                </div>
+              )}
+              {/* CUSTOM: end */}
             </div>
           </div>
         </div>
@@ -567,6 +696,8 @@ const StudioPage: React.FC<IProps> = PatchComponent(
                   tabKey={tabKey}
                   abbreviateCounter={abbreviateCounter}
                   showAllCounts={showAllCounts}
+                  statsMonth={statsMonth} // CUSTOM
+                  statsYear={statsYear} // CUSTOM
                 />
               )}
             </div>
@@ -582,7 +713,7 @@ const StudioLoader: React.FC<RouteComponentProps<IStudioParams>> = ({
   location,
   match,
 }) => {
-  const { id, tab } = match.params;
+  const { id, tab, year, month } = match.params; // CUSTOM
   const { data, loading, error } = useFindStudio(id);
 
   useScrollToTopOnMount();
@@ -603,9 +734,16 @@ const StudioLoader: React.FC<RouteComponentProps<IStudioParams>> = ({
     );
   }
 
+  // CUSTOM: begin
   return (
-    <StudioPage studio={data.findStudio} tabKey={tab as TabKey | undefined} />
+    <StudioPage
+      statsMonth={month}
+      statsYear={year}
+      studio={data.findStudio}
+      tabKey={tab as TabKey | undefined}
+    />
   );
+  // CUSTOM: end
 };
 
 export default StudioLoader;

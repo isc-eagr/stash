@@ -1,0 +1,22 @@
+/* CUSTOM: vato portraits in delete warnings; hover shows them large. */
+.deletion-guard-vatos {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin: 0.25rem 0 0.5rem;
+}
+
+.deletion-guard-vato {
+  align-items: center;
+  display: inline-flex;
+  gap: 0.375rem;
+}
+
+.deletion-guard-vato-image {
+  aspect-ratio: 2 / 3;
+  border-radius: 0.25rem;
+  height: 3rem;
+  object-fit: cover;
+  object-position: top;
+}

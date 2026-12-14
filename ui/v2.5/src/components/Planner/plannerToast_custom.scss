@@ -1,0 +1,23 @@
+/* CUSTOM: Planner reminder toasts; orange uses the native warning color. */
+.toast-container .toast.planner-toast-yellow {
+  background-color: #d99e0b;
+
+  .toast-header,
+  .toast-header .close {
+    color: #1c2127;
+  }
+}
+
+.toast-container .toast.planner-toast-red {
+  background-color: #db3737;
+}
+
+.planner-toast-content {
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+
+  > span {
+    font-size: 0.875rem;
+  }
+}

@@ -253,6 +253,16 @@ button.collapse-button {
   }
 }
 
+/* CUSTOM: begin */
+
+/* Allow hover popovers to be resized to match their target when JS sets inline width */
+.hover-popover-content.popover {
+  /* keep default max-width to prevent oversized popovers */
+  max-width: 32rem;
+}
+
+/* CUSTOM: end */
+
 .ErrorMessage-container {
   display: flex;
   justify-content: center;
@@ -1044,6 +1054,12 @@ $sticky-header-height: calc(50px + 3.3rem);
   .sidebar-pane {
     position: sticky;
     top: calc($sticky-detail-header-height + $navbar-height);
+  }
+
+  // CUSTOM: lift the list over the detail header while a toolbar menu is
+  // open, so menus that open upward aren't hidden behind the header.
+  .sidebar-pane:has(.dropdown-menu.show) {
+    z-index: 12;
   }
 
   .sidebar {

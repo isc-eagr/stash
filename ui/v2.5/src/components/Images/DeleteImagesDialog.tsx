@@ -1,3 +1,5 @@
+import { useDeletionGuard } from "src/components/Shared/DeletionGuard"; // CUSTOM
+import { runDeletionCustom } from "src/components/Shared/deletion_custom"; // CUSTOM
 import React, { useEffect, useRef, useState } from "react";
 import { Form } from "react-bootstrap";
 import { useImagesDestroy } from "src/core/StashService";
@@ -48,6 +50,11 @@ export const DeleteImagesDialog: React.FC<IDeleteImageDialogProps> = (
   );
 
   const Toast = useToast();
+  // CUSTOM: items with O's can't be deleted; warnings need confirming.
+  const deletionGuard = useDeletionGuard(
+    GQL.DeletionGuardEntity.Image,
+    props.selected.map((image) => image.id)
+  );
   const [deleteImage] = useImagesDestroy(getImagesDeleteInput());
 
   // Network state
@@ -72,17 +79,19 @@ export const DeleteImagesDialog: React.FC<IDeleteImageDialogProps> = (
     };
   }
 
-  async function onDelete() {
-    setIsDeleting(true);
-    try {
-      await deleteImage();
-      Toast.success(toastMessage);
-    } catch (e) {
-      Toast.error(e);
-    }
-    setIsDeleting(false);
-    props.onClose(true);
+  // CUSTOM: share success/failure and retry behavior across all deletion dialogs.
+  function onDelete() {
+    return runDeletionCustom({
+      action: () => deleteImage(),
+      onSuccess: () => {
+        Toast.success(toastMessage);
+      },
+      onError: Toast.error,
+      setRunning: setIsDeleting,
+      onApplied: props.onClose,
+    });
   }
+  // CUSTOM: end
 
   function maybeRenderDeleteFileAlert() {
     if (!deleteFile) {
@@ -148,25 +157,33 @@ export const DeleteImagesDialog: React.FC<IDeleteImageDialogProps> = (
         variant: "secondary",
       }}
       isRunning={isDeleting}
+      disabled={!deletionGuard.canDelete} // CUSTOM
     >
       <p>{message}</p>
-      {maybeRenderDeleteFileAlert()}
-      <Form>
-        <Form.Check
-          id="delete-image"
-          checked={deleteFile}
-          label={intl.formatMessage({ id: "actions.delete_file" })}
-          onChange={() => setDeleteFile(!deleteFile)}
-        />
-        <Form.Check
-          id="delete-image-generated"
-          checked={deleteGenerated}
-          label={intl.formatMessage({
-            id: "actions.delete_generated_supporting_files",
-          })}
-          onChange={() => setDeleteGenerated(!deleteGenerated)}
-        />
-      </Form>
+      {/* CUSTOM */}
+      {deletionGuard.content}
+      {/* CUSTOM: blocked items keep no delete options */}
+      {!deletionGuard.blocked && (
+        <>
+          {maybeRenderDeleteFileAlert()}
+          <Form>
+            <Form.Check
+              id="delete-image"
+              checked={deleteFile}
+              label={intl.formatMessage({ id: "actions.delete_file" })}
+              onChange={() => setDeleteFile(!deleteFile)}
+            />
+            <Form.Check
+              id="delete-image-generated"
+              checked={deleteGenerated}
+              label={intl.formatMessage({
+                id: "actions.delete_generated_supporting_files",
+              })}
+              onChange={() => setDeleteGenerated(!deleteGenerated)}
+            />
+          </Form>
+        </>
+      )}
     </ModalComponent>
   );
 };

@@ -347,6 +347,9 @@ func (r *mutationResolver) GalleryDestroy(ctx context.Context, input models.Gall
 	if err != nil {
 		return false, fmt.Errorf("converting ids: %w", err)
 	}
+	if err := r.rejectDeletionWithOsCustom(ctx, DeletionGuardEntityGallery, galleryIDs); err != nil { // CUSTOM: items with O's can't be deleted
+		return false, err
+	}
 
 	trashPath := manager.GetInstance().Config.GetDeleteTrashPath()
 

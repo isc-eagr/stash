@@ -1,0 +1,24 @@
+# CUSTOM: Planner page.
+query PlannerSubscriptions {
+  plannerSubscriptions {
+    ...PlannerSubscriptionData
+  }
+}
+
+query PlannerListItems($list: PlannerListKind!) {
+  plannerListItems(list: $list) {
+    ...PlannerListItemData
+  }
+}
+
+query PlannerStudios {
+  plannerStudios {
+    ...PlannerStudioData
+  }
+}
+
+query PlannerSettings {
+  plannerSettings {
+    last_physical_backup
+  }
+}

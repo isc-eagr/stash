@@ -18,6 +18,7 @@ import { ListFilterModel } from "src/models/list-filter/filter";
 import { getFilterOptions } from "src/models/list-filter/factory";
 import { FilterTags } from "./FilterTags";
 import { CriterionEditor } from "./CriterionEditor";
+import { isCustomFilterCriterion } from "src/models/list-filter/custom-filter-options_custom"; // CUSTOM
 import { Icon } from "../Shared/Icon";
 import {
   faChevronDown,
@@ -149,8 +150,13 @@ const CriterionOptionList: React.FC<ICriterionList> = ({
   function renderCard(c: CriterionOption, isPin: boolean) {
     return (
       <Card key={c.type} data-type={c.type} ref={criteriaRefs[c.type]!}>
-        <Accordion.Toggle className="filter-item-header" eventKey={c.type}>
-          <span className="mr-auto">
+        <Accordion.Toggle
+          className={cx("filter-item-header", {
+            "custom-filter-criterion": isCustomFilterCriterion(c.type), // CUSTOM
+          })}
+          eventKey={c.type}
+        >
+          <span className="filter-item-label mr-auto">
             <Icon
               className="collapse-icon fa-fw"
               icon={type === c.type ? faChevronDown : faChevronRight}
@@ -592,7 +598,11 @@ export const EditFilterDialog: React.FC<IEditFilterProps> = ({
               <div>
                 <FilterTags
                   criteria={criteria}
-                  onEditCriterion={(c) => optionSelected(c.criterionOption)}
+                  onEditCriterion={(c) => {
+                    // CUSTOM: begin
+                    // All criteria are single-instance, use optionSelected to find/create
+                    optionSelected(c.criterionOption);
+                  }} // CUSTOM: end
                   onRemoveCriterion={removeCriterion}
                   onRemoveAll={() => onClearAll()}
                 />

@@ -5,6 +5,9 @@ import { useAutoTagTrigger } from "src/hooks/useAutoTagTrigger";
 import { ImageInput } from "./ImageInput";
 import { AutoTagConfirmDialog } from "./AutoTagConfirmDialog";
 import cx from "classnames";
+import { OverflowActionsCustom } from "./OverflowActions_custom"; // CUSTOM
+import { useDeletionGuard } from "./DeletionGuard"; // CUSTOM
+import * as GQL from "src/core/generated-graphql"; // CUSTOM
 
 interface IProps {
   objectName?: string;
@@ -25,6 +28,12 @@ interface IProps {
   onClearBackImage?: () => void;
   acceptSVG?: boolean;
   customButtons?: JSX.Element;
+  // CUSTOM: Delete and extraActions fill the rest of the row; the ones that
+  // do not fit move into a ... menu.
+  overflowMenu?: boolean;
+  extraActions?: { label: React.ReactNode; onClick: () => void }[];
+  // CUSTOM: deletion guard for the delete confirmation.
+  deletionGuard?: { entity: GQL.DeletionGuardEntity; id: string };
   classNames?: string;
   children?: JSX.Element | JSX.Element[];
 }
@@ -33,6 +42,12 @@ export const DetailsEditNavbar: React.FC<IProps> = (props: IProps) => {
   const intl = useIntl();
   const [isDeleteAlertOpen, setIsDeleteAlertOpen] = useState<boolean>(false);
   const [isAutoTagAlertOpen, setIsAutoTagAlertOpen] = useState<boolean>(false);
+  // CUSTOM: items with O's can't be deleted; warnings need confirming.
+  const deletionGuard = useDeletionGuard(
+    props.deletionGuard?.entity,
+    props.deletionGuard ? [props.deletionGuard.id] : [],
+    isDeleteAlertOpen
+  );
 
   const onAutoTagClick = useAutoTagTrigger(
     () => props.onAutoTag?.(),
@@ -88,6 +103,28 @@ export const DetailsEditNavbar: React.FC<IProps> = (props: IProps) => {
 
   function renderDeleteButton() {
     if (props.isNew || props.isEditing) return;
+    // CUSTOM: begin - Delete (after extraActions) fills the row and moves
+    // into a ... menu only when the buttons run out of room.
+    if (props.overflowMenu) {
+      return (
+        <OverflowActionsCustom
+          menuTitle={intl.formatMessage({ id: "operations" })}
+          actions={[
+            ...(props.extraActions ?? []).map((item, index) => ({
+              key: `more-${index}`,
+              ...item,
+            })),
+            {
+              key: "delete",
+              label: intl.formatMessage({ id: "actions.delete" }),
+              onClick: () => setIsDeleteAlertOpen(true),
+              variant: "danger",
+            },
+          ]}
+        />
+      );
+    }
+    // CUSTOM: end
     return (
       <Button
         variant="danger"
@@ -149,9 +186,15 @@ export const DetailsEditNavbar: React.FC<IProps> = (props: IProps) => {
             id="dialogs.delete_confirm"
             values={{ entityName: props.objectName }}
           />
+          {/* CUSTOM */}
+          {deletionGuard.content}
         </Modal.Body>
         <Modal.Footer>
-          <Button variant="danger" onClick={props.onDelete}>
+          <Button
+            variant="danger"
+            onClick={props.onDelete}
+            disabled={!deletionGuard.canDelete} // CUSTOM
+          >
             <FormattedMessage id="actions.delete" />
           </Button>
           <Button

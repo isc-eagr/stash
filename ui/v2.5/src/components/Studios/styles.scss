@@ -22,9 +22,106 @@
   &:hover button.btn.favorite-button.not-favorite {
     opacity: 1;
   }
+
+  /* CUSTOM: keep the facial count from stretching inside the main count row. */
+  .card-popovers > .facial-marker-count {
+    flex: 0 0 auto;
+  }
+
+  /* CUSTOM: begin - scene category count buttons */
+  /* stylelint-disable declaration-no-important -- Bootstrap button and icon hover states require explicit overrides */
+  .scene-category-count {
+    align-items: center;
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    display: inline-flex;
+    gap: 0.25rem;
+
+    .category-icon {
+      display: inline-block;
+      -webkit-filter: brightness(0) invert(1);
+      filter: brightness(0) invert(1);
+      height: 1em;
+      vertical-align: -0.125em;
+      width: 1em;
+    }
+
+    .category-icon-fa {
+      color: #fff;
+      display: inline-block;
+      font-size: 1em;
+      transform: rotate(-45deg);
+    }
+
+    &:hover,
+    &:focus,
+    &:active,
+    &:focus-visible {
+      background-color: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      color: inherit !important;
+      outline: none !important;
+    }
+
+    &:disabled {
+      background-color: transparent !important;
+      border: none !important;
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+
+  /* stylelint-enable declaration-no-important */
+
+  /* CUSTOM: end */
 }
 
+/* CUSTOM: begin - studio card logo area */
+/* stylelint-disable selector-class-pattern */
+.studio-card .thumbnail-section > a.studio-card-header {
+  align-items: center;
+  display: flex;
+  height: 150px;
+  justify-content: center;
+  line-height: normal;
+  width: 100%;
+}
+
+/* Scene Types tiles in the card details, sized like the vato card tiles. */
+.studio-card .studio-card-activity {
+  margin-top: 0.4rem;
+  max-width: 60%;
+}
+
+/* stylelint-enable selector-class-pattern */
+
+/* CUSTOM: end */
+
 #studio-page {
+  /* CUSTOM: begin - detail header image wrapper */
+  .detail-header-image-wrapper {
+    display: flex;
+    flex-direction: column;
+    float: left;
+    height: 100%;
+    padding: 0;
+
+    @media (max-width: 576px) {
+      float: unset;
+      height: auto;
+    }
+
+    .detail-header-image {
+      float: none;
+      height: auto;
+      padding: 0 1rem;
+    }
+  }
+
+  /* CUSTOM: end */
+
   .studio-head {
     .name-icons {
       .not-favorite {
@@ -37,12 +134,229 @@
     }
   }
 
+  /* CUSTOM: begin - supplemental studio counts */
+  /* stylelint-disable declaration-no-important -- Bootstrap button and icon hover states require explicit overrides */
+  .studio-extra-counts {
+    display: inline-flex;
+
+    .scene-category-count {
+      align-items: center;
+      background-color: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      display: inline-flex;
+      gap: 0.25rem;
+
+      .category-icon {
+        display: inline-block;
+        -webkit-filter: brightness(0) invert(1);
+        filter: brightness(0) invert(1);
+        height: 1em;
+        vertical-align: -0.125em;
+        width: 1em;
+      }
+
+      .category-icon-fa {
+        color: #fff;
+        display: inline-block;
+        font-size: 1em;
+        transform: rotate(-45deg);
+      }
+
+      &:hover,
+      &:focus,
+      &:active,
+      &:focus-visible {
+        background-color: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        color: inherit !important;
+        outline: none !important;
+      }
+
+      &:disabled {
+        background-color: transparent !important;
+        border: none !important;
+        cursor: not-allowed;
+        opacity: 0.5;
+      }
+    }
+  }
+
+  /* stylelint-enable declaration-no-important */
+
+  /* CUSTOM: end */
+
+  /* CUSTOM: begin - profile rail header layout
+     Outside edit mode the logo, name, counts, details and buttons sit in a
+     left rail card; Scene Types and Vato averages share the first row on the
+     right, Scene averages runs below with its criteria side by side. */
+  .studio-rail-layout {
+    align-items: stretch;
+    gap: 1rem;
+    margin: 0 0 1rem;
+  }
+
+  .studio-profile-rail {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    display: flex;
+    flex: 0 0 22rem;
+    flex-direction: column;
+    gap: 0.6rem;
+    max-width: 22rem;
+    min-width: 0;
+    padding: 1rem;
+
+    .detail-header-image-wrapper {
+      float: none;
+      height: auto;
+    }
+
+    .detail-header-image {
+      float: none;
+      padding: 0;
+
+      img {
+        max-height: 7rem;
+        max-width: 100%;
+        object-fit: contain;
+      }
+    }
+
+    .studio-name {
+      font-size: 1.75rem;
+    }
+
+    .quality-group {
+      flex-wrap: wrap;
+      row-gap: 0.25rem;
+    }
+
+    .detail-group {
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      flex-direction: column;
+      padding-top: 0.6rem;
+    }
+
+    /* Label above value: the rail is too narrow for the label column. */
+    .detail-item {
+      display: flex;
+      flex-direction: column;
+      font-size: 0.85rem;
+      padding: 0 0 0.5rem;
+
+      .detail-item-title {
+        color: rgba(255, 255, 255, 0.62);
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        width: auto;
+      }
+    }
+
+    .detail-item-value {
+      min-width: 0;
+      overflow-wrap: anywhere;
+
+      ul {
+        margin-bottom: 0;
+      }
+    }
+
+    .stash-id-pill {
+      display: inline-flex;
+      max-width: 100%;
+
+      a {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+
+    .details-edit {
+      margin-top: auto;
+      padding-top: 0.25rem;
+    }
+  }
+
+  .studio-header-insights-col {
+    flex: 1 1 36rem;
+    min-width: 0;
+    padding: 0;
+  }
+
+  .studio-header-insights {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .studio-header-insights__top {
+    align-items: stretch;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+
+    > .studio-header-types {
+      flex: 2 1 32rem;
+      min-width: 0;
+    }
+
+    > .rating-panel--vato {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-left: 3px solid var(--app-border-strong);
+      border-radius: 10px;
+      flex: 1 1 18rem;
+      max-width: none;
+      padding: 0.75rem 1rem;
+
+      .studio-rating-advisor-section-header h3 {
+        align-items: center;
+        display: inline-flex;
+        gap: 0.4rem;
+      }
+    }
+  }
+
+  .studio-header-insights > .rating-panel--scenes {
+    max-width: none;
+
+    /* Criteria side by side; one rated criterion does not stretch across. */
+    .rating-panel__sections {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+
+      > .studio-rating-advisor-section {
+        flex: 1 1 18rem;
+        max-width: 32rem;
+      }
+    }
+  }
+
+  /* Narrow screens: the rail goes full width above the insights. */
+  @media (max-width: 991.98px) {
+    .studio-profile-rail {
+      flex-basis: 100%;
+      max-width: none;
+    }
+  }
+
+  /* CUSTOM: end */
+
   .rating-number .text-input {
-    width: auto;
+    width: 4.75rem;
   }
 
   .quality-group {
+    align-items: center;
     display: inline-flex;
+    gap: 0.5rem;
     margin-top: 0.25rem;
   }
 

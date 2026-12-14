@@ -1,0 +1,60 @@
+# CUSTOM: Planner page.
+mutation PlannerSubscriptionSave($input: PlannerSubscriptionInput!) {
+  plannerSubscriptionSave(input: $input) {
+    ...PlannerSubscriptionData
+  }
+}
+
+mutation PlannerSubscriptionDestroy(
+  $id: ID!
+  $studio_last_subscribed_on: String
+) {
+  plannerSubscriptionDestroy(
+    id: $id
+    studio_last_subscribed_on: $studio_last_subscribed_on
+  )
+}
+
+mutation PlannerListItemCreate(
+  $list: PlannerListKind!
+  $name: String!
+  $url: String
+) {
+  plannerListItemCreate(list: $list, name: $name, url: $url) {
+    ...PlannerListItemData
+  }
+}
+
+mutation PlannerListItemUpdate($input: PlannerListItemUpdateInput!) {
+  plannerListItemUpdate(input: $input) {
+    ...PlannerListItemData
+  }
+}
+
+mutation PlannerListItemsReorder($ids: [ID!]!) {
+  plannerListItemsReorder(ids: $ids)
+}
+
+mutation PlannerListItemsDestroy($ids: [ID!]!) {
+  plannerListItemsDestroy(ids: $ids)
+}
+
+mutation PlannerStudioSave($input: PlannerStudioInput!) {
+  plannerStudioSave(input: $input) {
+    ...PlannerStudioData
+  }
+}
+
+mutation PlannerStudioDestroy($id: ID!) {
+  plannerStudioDestroy(id: $id)
+}
+
+mutation PlannerSettingsUpdate($input: PlannerSettingsInput!) {
+  plannerSettingsUpdate(input: $input) {
+    last_physical_backup
+  }
+}
+
+mutation PlannerRemindersClaim($claims: [PlannerReminderClaimInput!]!) {
+  plannerRemindersClaim(claims: $claims)
+}

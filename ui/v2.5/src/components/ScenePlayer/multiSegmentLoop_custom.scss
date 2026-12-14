@@ -1,0 +1,515 @@
+/* CUSTOM: multi-segment loop player buttons, overlay, and editor */
+
+// Player loop toggle and editor buttons.
+.video-js .vjs-control-bar .vjs-multi-segment-loop-control {
+  cursor: default;
+  flex: none;
+  position: relative;
+  width: auto;
+  z-index: 10;
+
+  .vjs-multi-segment-loop-btn {
+    background: none;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+    font-size: 1.4em;
+    height: 100%;
+    padding: 0 0.6em;
+    position: relative;
+
+    &:hover {
+      text-shadow: 0 0 1em #fff;
+    }
+
+    &.active {
+      color: var(--app-accent);
+    }
+
+    &.open {
+      color: var(--app-accent);
+    }
+  }
+
+  .vjs-multi-segment-badge {
+    align-items: center;
+    background-color: var(--app-data);
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    color: var(--app-data-ink);
+    display: flex;
+    font-family: $font-family-base;
+    font-size: 10px;
+    font-weight: bold;
+    height: 16px;
+    justify-content: center;
+    line-height: 1;
+    min-width: 16px;
+    padding: 0 4px;
+    position: absolute;
+    right: -2px;
+    top: 2px;
+  }
+}
+
+// Loop panel floating over the video, inside the player so fullscreen keeps it.
+.video-js .multi-segment-loop-overlay {
+  background-color: var(--app-surface);
+  border: 1px solid var(--app-border-strong);
+  border-radius: var(--app-panel-radius);
+  bottom: 4em;
+  box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.6);
+  color: var(--app-text);
+  display: flex;
+  flex-direction: column;
+  font-family: $font-family-base;
+  font-size: 12px;
+  line-height: 1.4;
+  max-height: calc(100% - 5em);
+  overflow: hidden;
+  position: absolute;
+  right: 0.75rem;
+  text-align: left;
+  width: min(21rem, calc(100% - 1.5rem));
+  z-index: 110;
+
+  // A dragged panel is positioned by left/top instead of the corner anchor.
+  &.is-positioned {
+    bottom: auto;
+    right: auto;
+  }
+
+  .multi-segment-loop-editor {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .msl-list {
+    overflow-y: auto;
+  }
+
+  &.is-dragging .msl-bar {
+    cursor: grabbing;
+  }
+}
+
+// Loop editor used by the floating panel and the multi-panel viewer dialog.
+.multi-segment-loop-editor {
+  font-variant-numeric: tabular-nums;
+
+  button {
+    font: inherit;
+  }
+
+  .msl-bar {
+    align-items: center;
+    background-color: var(--app-surface-raised);
+    border-bottom: 1px solid var(--app-border);
+    display: flex;
+    flex: none;
+    gap: 4px;
+    min-height: 34px;
+    padding: 0 4px 0 6px;
+    user-select: none;
+
+    &.draggable {
+      cursor: move;
+    }
+  }
+
+  .msl-bar-grip {
+    color: var(--app-border-strong);
+    margin-right: 2px;
+  }
+
+  .msl-bar-spacer,
+  .msl-row-spacer {
+    flex: 1;
+  }
+
+  .msl-switch {
+    margin: 0;
+    min-height: 0;
+
+    .custom-control-label {
+      cursor: pointer;
+    }
+  }
+
+  .msl-summary {
+    color: var(--app-muted);
+    white-space: nowrap;
+  }
+
+  .msl-btn {
+    align-items: center;
+    background: var(--app-track);
+    border: 1px solid var(--app-border);
+    border-radius: var(--app-control-radius);
+    color: var(--app-text);
+    cursor: pointer;
+    display: inline-flex;
+    font-weight: 600;
+    gap: 5px;
+    height: 26px;
+    padding: 0 8px;
+    white-space: nowrap;
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.5;
+    }
+
+    &:not(:disabled):hover {
+      border-color: var(--app-accent);
+    }
+  }
+
+  .msl-btn-primary {
+    background: var(--app-accent);
+    border-color: var(--app-accent);
+    color: var(--app-accent-ink);
+
+    &.pending {
+      background: transparent;
+      color: var(--app-accent);
+    }
+  }
+
+  .msl-btn-outline {
+    background: transparent;
+    border-color: var(--app-accent);
+    color: var(--app-accent);
+  }
+
+  .msl-btn-quiet {
+    background: transparent;
+    border-color: transparent;
+    color: var(--app-muted);
+  }
+
+  .msl-btn-danger {
+    background: transparent;
+    border-color: $danger;
+    color: $danger;
+  }
+
+  .msl-icon-btn {
+    align-items: center;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--app-control-radius);
+    color: var(--app-muted);
+    cursor: pointer;
+    display: inline-flex;
+    flex: none;
+    height: 26px;
+    justify-content: center;
+    padding: 0;
+    width: 26px;
+
+    &:hover,
+    &.open,
+    &.on {
+      color: var(--app-accent);
+    }
+
+    &.open,
+    &.on {
+      background: var(--app-track);
+    }
+  }
+
+  .msl-icon-btn-boxed {
+    background: var(--app-track);
+    border-color: var(--app-border);
+    color: var(--app-text);
+  }
+
+  .msl-section {
+    border-bottom: 1px solid var(--app-border);
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 6px;
+    padding: 6px;
+  }
+
+  .msl-section-label,
+  .msl-muted {
+    color: var(--app-muted);
+  }
+
+  .msl-marker-list {
+    gap: 2px;
+    max-height: 12rem;
+    overflow-y: auto;
+  }
+
+  .msl-marker {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    border-radius: var(--app-control-radius);
+    color: var(--app-text);
+    cursor: pointer;
+    display: flex;
+    gap: 8px;
+    min-height: 26px;
+    padding: 0 6px;
+    text-align: left;
+
+    svg {
+      color: var(--app-accent);
+    }
+
+    &:hover:not(:disabled) {
+      background: var(--app-track);
+    }
+
+    &.added {
+      color: var(--app-muted);
+      cursor: default;
+
+      svg {
+        color: var(--app-muted);
+      }
+    }
+  }
+
+  .msl-marker-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .msl-marker-time {
+    color: var(--app-muted);
+  }
+
+  .msl-preset-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .msl-preset {
+    border: 1px solid var(--app-border);
+    border-radius: 13px;
+    display: inline-flex;
+    overflow: hidden;
+
+    button {
+      background: var(--app-surface-raised);
+      border: 0;
+      cursor: pointer;
+      height: 24px;
+    }
+
+    &.current {
+      border-color: var(--app-accent);
+
+      .msl-preset-load {
+        color: var(--app-accent);
+        font-weight: 600;
+      }
+    }
+  }
+
+  .msl-preset-load {
+    color: var(--app-text);
+    padding: 0 4px 0 10px;
+  }
+
+  .msl-preset-delete {
+    color: var(--app-muted);
+    padding: 0 8px 0 4px;
+
+    &:hover {
+      color: $danger;
+    }
+  }
+
+  .msl-preset-save {
+    display: flex;
+    gap: 4px;
+
+    .form-control {
+      flex: 1;
+      font-size: 12px;
+      height: 26px;
+    }
+  }
+
+  .msl-bulk {
+    align-items: center;
+    border-bottom: 1px solid var(--app-border);
+    display: flex;
+    flex: none;
+    gap: 4px;
+    padding: 4px 4px 4px 10px;
+  }
+
+  .msl-empty {
+    color: var(--app-muted);
+    padding: 16px 12px;
+    text-align: center;
+  }
+
+  .msl-list {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 6px;
+  }
+
+  .msl-row {
+    background: var(--app-surface-raised);
+    border: 1px solid transparent;
+    border-radius: var(--app-control-radius);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 3px 6px 5px;
+
+    &:hover {
+      border-color: var(--app-border);
+    }
+
+    &.selected {
+      border-color: var(--app-border-strong);
+    }
+
+    &.active {
+      border-color: var(--app-accent);
+    }
+  }
+
+  .msl-row-head {
+    align-items: center;
+    display: flex;
+    gap: 6px;
+    min-height: 24px;
+  }
+
+  .msl-row-handle {
+    align-self: stretch;
+    background: transparent;
+    border: 0;
+    color: var(--app-border-strong);
+    margin-left: -4px;
+    padding: 0 2px;
+    width: 16px;
+
+    @media (pointer: coarse) {
+      width: 28px;
+    }
+  }
+
+  .msl-row-index {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--app-control-radius);
+    color: var(--app-muted);
+    cursor: pointer;
+    flex: none;
+    font-weight: 600;
+    height: 20px;
+    min-width: 20px;
+    padding: 0 3px;
+
+    &:hover {
+      border-color: var(--app-border-strong);
+      color: var(--app-text);
+    }
+
+    &[aria-pressed="true"] {
+      background: var(--app-accent);
+      border-color: var(--app-accent);
+      color: var(--app-accent-ink);
+    }
+  }
+
+  .msl-row-title {
+    font-size: 13px;
+    font-weight: 600;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .msl-row-duration {
+    color: var(--app-muted);
+    flex: none;
+  }
+
+  .msl-row-times {
+    align-items: center;
+    display: flex;
+    gap: 4px;
+  }
+
+  .msl-row-arrow {
+    color: var(--app-border-strong);
+    flex: none;
+    font-size: 10px;
+  }
+
+  .msl-edge {
+    align-items: center;
+    display: flex;
+    flex: 1;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .msl-step {
+    align-items: center;
+    background: var(--app-track);
+    border: 1px solid var(--app-border);
+    border-radius: var(--app-control-radius);
+    color: var(--app-text);
+    cursor: pointer;
+    display: inline-flex;
+    flex: none;
+    font-size: 13px;
+    height: 24px;
+    justify-content: center;
+    padding: 0;
+    width: 22px;
+
+    &:hover {
+      border-color: var(--app-accent);
+    }
+  }
+
+  .msl-now {
+    color: var(--app-accent);
+    font-size: 12px;
+    width: 24px;
+  }
+
+  .msl-time {
+    background: transparent;
+    border: 0;
+    color: var(--app-text);
+    cursor: pointer;
+    flex: 1;
+    font-weight: 500;
+    height: 24px;
+    min-width: 0;
+    padding: 0;
+    text-decoration: underline dotted var(--app-border-strong);
+    text-underline-offset: 3px;
+    white-space: nowrap;
+
+    &:hover {
+      color: var(--app-accent);
+    }
+  }
+}

@@ -14,6 +14,8 @@ type Tag struct {
 	IgnoreAutoTag bool      `json:"ignore_auto_tag"`
 	CreatedAt     time.Time `json:"created_at"`
 	UpdatedAt     time.Time `json:"updated_at"`
+	// CUSTOM: "#rrggbb" marker color override; empty uses the computed color.
+	Color string `json:"color"`
 
 	Aliases   RelatedStrings  `json:"aliases"`
 	ParentIDs RelatedIDs      `json:"parent_ids"`
@@ -73,6 +75,7 @@ type TagPartial struct {
 	IgnoreAutoTag OptionalBool
 	CreatedAt     OptionalTime
 	UpdatedAt     OptionalTime
+	Color         OptionalString // CUSTOM
 
 	Aliases   *UpdateStrings
 	ParentIDs *UpdateIDs

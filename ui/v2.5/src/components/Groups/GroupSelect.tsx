@@ -1,3 +1,4 @@
+import { formatAppDateCustom } from "src/utils/appLocale_custom"; // CUSTOM
 import React, { useEffect, useMemo, useState } from "react";
 import {
   OptionProps,
@@ -148,7 +149,9 @@ export const GroupSelect: React.FC<
               )}
 
               {object.date && (
-                <span className="group-select-date">{object.date}</span>
+                <span className="group-select-date">
+                  {formatAppDateCustom(object.date) /* CUSTOM */}
+                </span>
               )}
             </span>
           </span>

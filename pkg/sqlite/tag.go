@@ -39,6 +39,7 @@ type tagRow struct {
 	IgnoreAutoTag bool        `db:"ignore_auto_tag"`
 	CreatedAt     Timestamp   `db:"created_at"`
 	UpdatedAt     Timestamp   `db:"updated_at"`
+	Color         zero.String `db:"color"` // CUSTOM
 
 	// not used in resolutions or updates
 	ImageBlob zero.String `db:"image_blob"`
@@ -53,6 +54,7 @@ func (r *tagRow) fromTag(o models.Tag) {
 	r.IgnoreAutoTag = o.IgnoreAutoTag
 	r.CreatedAt = Timestamp{Timestamp: o.CreatedAt}
 	r.UpdatedAt = Timestamp{Timestamp: o.UpdatedAt}
+	r.Color = zero.StringFrom(o.Color) // CUSTOM
 }
 
 func (r *tagRow) resolve() *models.Tag {
@@ -65,6 +67,7 @@ func (r *tagRow) resolve() *models.Tag {
 		IgnoreAutoTag: r.IgnoreAutoTag,
 		CreatedAt:     r.CreatedAt.Timestamp,
 		UpdatedAt:     r.UpdatedAt.Timestamp,
+		Color:         r.Color.String, // CUSTOM
 	}
 
 	return ret
@@ -96,6 +99,7 @@ func (r *tagRowRecord) fromPartial(o models.TagPartial) {
 	r.setBool("ignore_auto_tag", o.IgnoreAutoTag)
 	r.setTimestamp("created_at", o.CreatedAt)
 	r.setTimestamp("updated_at", o.UpdatedAt)
+	r.setNullString("color", o.Color) // CUSTOM
 }
 
 type tagRepositoryType struct {
@@ -860,7 +864,8 @@ func (qb *TagStore) getTagSort(query *queryBuilder, findFilter *models.FindFilte
 	case "scenes_size":
 		sortQuery += qb.sortByScenesSize(direction)
 	case "scene_markers_count":
-		sortQuery += fmt.Sprintf(" ORDER BY (SELECT COUNT(*) FROM scene_markers_tags WHERE tags.id = scene_markers_tags.tag_id)+(SELECT COUNT(*) FROM scene_markers WHERE tags.id = scene_markers.primary_tag_id) %s", getSortDirection(direction))
+		// CUSTOM: release markers stay out of the marker count sort
+		sortQuery += fmt.Sprintf(" ORDER BY (SELECT COUNT(*) FROM scene_markers_tags JOIN scene_markers ON scene_markers.id = scene_markers_tags.scene_marker_id WHERE tags.id = scene_markers_tags.tag_id AND scene_markers.release_id IS NULL)+(SELECT COUNT(*) FROM scene_markers WHERE tags.id = scene_markers.primary_tag_id AND scene_markers.release_id IS NULL) %s", getSortDirection(direction))
 	case "images_count":
 		sortQuery += getCountSort(tagTable, imagesTagsTable, tagIDColumn, direction)
 	case "galleries_count":

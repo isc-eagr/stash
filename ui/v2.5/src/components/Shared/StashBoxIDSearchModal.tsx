@@ -1,3 +1,4 @@
+import { formatAppDateCustom } from "src/utils/appLocale_custom"; // CUSTOM
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Form, Button, Row, Col, Badge, InputGroup } from "react-bootstrap";
 import { FormattedMessage, useIntl } from "react-intl";
@@ -167,7 +168,7 @@ const SceneSearchResultDetails: React.FC<ISceneResultProps> = ({ scene }) => {
           <h5 className="scene-details">
             {scene.studio?.name && <span>{scene.studio.name}</span>}
             {scene.date && (
-              <span className="scene-date">{` • ${scene.date}`}</span>
+              <span className="scene-date">{` • ${formatAppDateCustom(scene.date) /* CUSTOM */}`}</span>
             )}
           </h5>
           {scene.performers && scene.performers.length > 0 && (

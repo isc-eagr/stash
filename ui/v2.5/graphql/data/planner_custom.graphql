@@ -1,0 +1,34 @@
+# CUSTOM: Planner page.
+fragment PlannerSubscriptionData on PlannerSubscription {
+  id
+  name
+  subscribed_on
+  cancel_by
+  studio {
+    ...SelectStudioData
+  }
+}
+
+fragment PlannerListItemData on PlannerListItem {
+  id
+  list
+  name
+  url
+  checked
+  checked_at
+}
+
+fragment PlannerStudioData on PlannerStudio {
+  id
+  last_subscribed_on
+  resubscribe
+  last_scene_title
+  notes
+  updated_at
+  studio {
+    ...SelectStudioData
+  }
+  last_scene {
+    ...SelectSceneData
+  }
+}

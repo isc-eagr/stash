@@ -1,3 +1,4 @@
+import { formatAppDateCustom } from "src/utils/appLocale_custom"; // CUSTOM
 import React, { useEffect, useMemo, useState } from "react";
 import {
   OptionProps,
@@ -159,7 +160,9 @@ const _SceneSelect: React.FC<
               )}
 
               {object.date && (
-                <span className="scene-select-date">{object.date}</span>
+                <span className="scene-select-date">
+                  {formatAppDateCustom(object.date) /* CUSTOM */}
+                </span>
               )}
 
               {object.code && (

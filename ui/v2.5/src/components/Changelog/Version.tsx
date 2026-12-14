@@ -1,7 +1,8 @@
+import { formatAppDateCustom } from "src/utils/appLocale_custom"; // CUSTOM
 import { faAngleDown, faAngleUp } from "@fortawesome/free-solid-svg-icons";
 import React, { useState } from "react";
 import { Button, Card, Collapse } from "react-bootstrap";
-import { FormattedDate, FormattedMessage } from "react-intl";
+import { FormattedMessage } from "react-intl";
 import { Icon } from "src/components/Shared/Icon";
 
 interface IVersionProps {
@@ -37,7 +38,7 @@ const Version: React.FC<React.PropsWithChildren<IVersionProps>> = ({
             <Icon icon={open ? faAngleUp : faAngleDown} className="mr-3" />
             {version} (
             {date ? (
-              <FormattedDate value={date} timeZone="utc" />
+              formatAppDateCustom(date) // CUSTOM: DD-MMM-YYYY
             ) : (
               <FormattedMessage
                 defaultMessage="Development Version"

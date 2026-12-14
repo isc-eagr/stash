@@ -55,6 +55,7 @@ import {
 import { FilterTags } from "../List/FilterTags";
 import { Pagination, PaginationIndex } from "../List/Pagination";
 import { LoadedContent } from "../List/PagedList";
+import { cardGridSkeletonCustom } from "../Shared/cardSkeletonLayout_custom"; // CUSTOM
 import useFocus from "src/utils/focus";
 import cx from "classnames";
 import { SidebarStudiosFilter } from "../List/Filters/StudiosFilter";
@@ -67,6 +68,8 @@ import { OrganizedCriterionOption } from "src/models/list-filter/criteria/organi
 import { SidebarAgeFilter } from "../List/Filters/SidebarAgeFilter";
 import { PerformerAgeCriterionOption } from "src/models/list-filter/images";
 import { SidebarFolderFilter } from "../List/Filters/FolderFilter";
+import { ImageQueueIndicator } from "./ImageQueueIndicator"; // CUSTOM
+import { useImageQueue } from "src/hooks/ImageQueue"; // CUSTOM
 
 interface IImageWallProps {
   images: GQL.SlimImageDataFragment[];
@@ -315,6 +318,8 @@ const ImageList: React.FC<IImageListImages> = PatchComponent(
           zoomIndex={filter.zoomIndex}
           onSelectChange={onSelectChange}
           onPreview={onPreview}
+          activeSortBy={filter.sortBy} // CUSTOM
+          activeSortDirection={filter.sortDirection} // CUSTOM
         />
       );
     }
@@ -517,8 +522,17 @@ export const FilteredImageList = PatchComponent(
   "FilteredImageList",
   (props: IImageList) => {
     const intl = useIntl();
+    const { clearQueue } = useImageQueue(); // CUSTOM
 
     const [slideshowRunning, setSlideshowRunning] = useState<boolean>(false);
+
+    // CUSTOM: begin - clear viewer queue when leaving the images page
+    useEffect(() => {
+      return () => {
+        clearQueue();
+      };
+    }, [clearQueue]);
+    // CUSTOM: end
 
     const searchFocus = useFocus();
 
@@ -713,6 +727,15 @@ export const FilteredImageList = PatchComponent(
       },
     ];
 
+    // CUSTOM: begin
+    // Get selected images for the queue indicator
+    const selectedImages = useMemo(() => {
+      return Array.from(selectedIds)
+        .map((id) => items.find((img) => img.id === id))
+        .filter((img): img is GQL.SlimImageDataFragment => img !== undefined);
+    }, [items, selectedIds]);
+    // CUSTOM: end
+
     // render
     if (sidebarStateLoading) return null;
 
@@ -741,6 +764,13 @@ export const FilteredImageList = PatchComponent(
           operationComponent={operations}
           view={view}
           zoomable
+          extraToolbarContent={
+            // CUSTOM: begin
+            <ImageQueueIndicator
+              selectedImages={selectedImages}
+              className="ml-2"
+            />
+          } // CUSTOM: end
         />
 
         <FilterTags
@@ -767,7 +797,12 @@ export const FilteredImageList = PatchComponent(
           />
         </div>
 
-        <LoadedContent loading={result.loading} error={result.error}>
+        <LoadedContent
+          loading={result.loading}
+          error={result.error}
+          // CUSTOM: placeholders in the shape of the cards
+          skeleton={cardGridSkeletonCustom("image", filter)}
+        >
           <ImageList
             filter={filter}
             images={items}

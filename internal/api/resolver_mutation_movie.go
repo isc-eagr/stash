@@ -275,6 +275,9 @@ func (r *mutationResolver) MovieDestroy(ctx context.Context, input MovieDestroyI
 	if err != nil {
 		return false, fmt.Errorf("converting id: %w", err)
 	}
+	if err := r.rejectDeletionWithOsCustom(ctx, DeletionGuardEntityGroup, []int{id}); err != nil { // CUSTOM: items with O's can't be deleted
+		return false, err
+	}
 
 	if err := r.withTxn(ctx, func(ctx context.Context) error {
 		return r.repository.Group.Destroy(ctx, id)
@@ -293,6 +296,9 @@ func (r *mutationResolver) MoviesDestroy(ctx context.Context, groupIDs []string)
 	ids, err := stringslice.StringSliceToIntSlice(groupIDs)
 	if err != nil {
 		return false, fmt.Errorf("converting ids: %w", err)
+	}
+	if err := r.rejectDeletionWithOsCustom(ctx, DeletionGuardEntityGroup, ids); err != nil { // CUSTOM: items with O's can't be deleted
+		return false, err
 	}
 
 	if err := r.withTxn(ctx, func(ctx context.Context) error {

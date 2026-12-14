@@ -34,6 +34,7 @@ import {
   faPlus,
   faArrowsRotate,
   faCameraRotate,
+  faExclamationTriangle, // CUSTOM
 } from "@fortawesome/free-solid-svg-icons";
 import { objectTitle } from "src/core/files";
 import { galleryTitle } from "src/core/galleries";
@@ -61,6 +62,12 @@ import {
   formatCustomFieldInput,
 } from "src/components/Shared/CustomFields";
 import cloneDeep from "lodash-es/cloneDeep";
+import { changedSceneEditFieldsCustom } from "./sceneEditInput_custom"; // CUSTOM
+import TextUtils from "src/utils/text"; // CUSTOM
+import { getSceneRatingModeChangeCustom } from "src/components/Shared/groupSceneRating_custom"; // CUSTOM
+import { ModalComponent } from "src/components/Shared/Modal"; // CUSTOM
+import { queryScrapeSceneReleaseCustom } from "./sceneReleaseScrape_custom"; // CUSTOM
+import { SceneOwnerCopyMenu } from "./SceneOwnerCopyMenu"; // CUSTOM
 
 const SceneScrapeDialog = lazyComponent(() => import("./SceneScrapeDialog"));
 const SceneQueryModal = lazyComponent(() => import("./SceneQueryModal"));
@@ -74,6 +81,12 @@ interface IProps {
   onGenerateThumbDefault?: () => Promise<void>;
   onSubmit: (input: GQL.SceneCreateInput, andNew?: boolean) => Promise<void>;
   onDelete?: () => void;
+  ratingSoloCustom?: boolean; // CUSTOM: solo markers keep 2-3 vato scenes on the solo rubric
+  // CUSTOM: release mode. scene is the release's owner view; scrapes target
+  // the release and the parent's rating flow is left alone.
+  releaseIdCustom?: string;
+  // CUSTOM: the full scene (with releases); enables "Copy from..."
+  ownerCopySceneCustom?: GQL.SceneDataFragment;
 }
 
 export const SceneEditPanel: React.FC<IProps> = ({
@@ -85,6 +98,9 @@ export const SceneEditPanel: React.FC<IProps> = ({
   onGenerateThumbDefault,
   onSubmit,
   onDelete,
+  ratingSoloCustom = false, // CUSTOM
+  releaseIdCustom, // CUSTOM
+  ownerCopySceneCustom, // CUSTOM
 }) => {
   const intl = useIntl();
   const Toast = useToast();
@@ -122,14 +138,15 @@ export const SceneEditPanel: React.FC<IProps> = ({
 
   useEffect(() => {
     setGalleries(
-      scene.galleries?.map((g) => ({
+      scene.direct_galleries?.map((g) => ({
+        // CUSTOM: direct_galleries
         id: g.id,
         title: galleryTitle(g),
         files: g.files,
         folder: g.folder,
       })) ?? []
     );
-  }, [scene.galleries]);
+  }, [scene.direct_galleries]); // CUSTOM: direct_galleries
 
   useEffect(() => {
     setPerformers(scene.performers ?? []);
@@ -171,6 +188,7 @@ export const SceneEditPanel: React.FC<IProps> = ({
     details: yup.string().ensure(),
     cover_image: yup.string().nullable().optional(),
     custom_fields: yup.object().required().defined(),
+    stashdb_matches: yup.number().integer().nullable().defined(), // CUSTOM
   });
 
   const initialValues = useMemo(
@@ -179,9 +197,9 @@ export const SceneEditPanel: React.FC<IProps> = ({
       code: scene.code ?? "",
       urls: scene.urls ?? [],
       date: scene.date ?? "",
-      production_date: scene.production_date ?? "",
+      production_date: releaseIdCustom ? "" : (scene.production_date ?? ""), // CUSTOM: releases have none
       director: scene.director ?? "",
-      gallery_ids: (scene.galleries ?? []).map((g) => g.id),
+      gallery_ids: (scene.direct_galleries ?? []).map((g) => g.id), // CUSTOM: direct_galleries
       studio_id: scene.studio?.id ?? null,
       performer_ids: (scene.performers ?? []).map((p) => p.id),
       groups: (scene.groups ?? []).map((m) => {
@@ -192,21 +210,66 @@ export const SceneEditPanel: React.FC<IProps> = ({
       details: scene.details ?? "",
       cover_image: initialCoverImage,
       custom_fields: cloneDeep(scene.custom_fields ?? {}),
+      stashdb_matches: scene.stashdb_matches ?? null, // CUSTOM
     }),
-    [scene, initialCoverImage]
+    [scene, initialCoverImage, releaseIdCustom] // CUSTOM
   );
 
   type InputValues = yup.InferType<typeof schema>;
 
   const [customFieldsError, setCustomFieldsError] = useState<string>();
 
+  // CUSTOM: begin - avoid rewriting every scene relationship on small edits
+  function buildSubmitInputCustom(values: InputValues) {
+    const castValues = schema.cast(values);
+    const changedValues = isNew
+      ? { ...castValues }
+      : changedSceneEditFieldsCustom(
+          castValues,
+          schema.cast(initialValues) as typeof castValues
+        );
+
+    if (isNew || Object.hasOwn(changedValues, "custom_fields")) {
+      changedValues.custom_fields = formatCustomFieldInput(
+        isNew,
+        values.custom_fields
+      );
+    }
+
+    return changedValues as GQL.SceneCreateInput;
+  }
+
+  const [ratingResetInputCustom, setRatingResetInputCustom] =
+    useState<GQL.SceneCreateInput>();
+  const ratingResetChangeCustom = ratingResetInputCustom?.performer_ids
+    ? getSceneRatingModeChangeCustom(
+        scene.performers?.length ?? 0,
+        ratingResetInputCustom.performer_ids.length,
+        ratingSoloCustom
+      )
+    : undefined;
+
   function submit(values: InputValues) {
-    const input = {
-      ...schema.cast(values),
-      custom_fields: formatCustomFieldInput(isNew, values.custom_fields),
-    };
+    const input = buildSubmitInputCustom(values);
+    // Confirm before a cast change wipes the scene's advisor scores.
+    // Release edits never change the parent's cast, so they skip this.
+    if (
+      !isNew &&
+      !releaseIdCustom &&
+      input.performer_ids &&
+      (scene.rating_scores?.length ?? 0) > 0 &&
+      getSceneRatingModeChangeCustom(
+        scene.performers?.length ?? 0,
+        input.performer_ids.length,
+        ratingSoloCustom
+      )
+    ) {
+      setRatingResetInputCustom(input);
+      return;
+    }
     onSave(input);
   }
+  // CUSTOM: end
 
   const formik = useFormik<InputValues>({
     initialValues,
@@ -218,9 +281,18 @@ export const SceneEditPanel: React.FC<IProps> = ({
   const { tags, updateTagsStateFromScraper, resetTagsState, tagsControl } =
     useTagsEdit(scene.tags, (ids) => formik.setFieldValue("tag_ids", ids));
 
+  // CUSTOM: begin - the release cover URL never changes, so bust it with
+  // updated_at; a release without a cover has nothing to reset to.
+  const sceneImage =
+    releaseIdCustom && scene.paths?.screenshot
+      ? `${scene.paths.screenshot}?t=${Date.parse(scene.updated_at ?? "")}`
+      : scene.paths?.screenshot;
+  const [brokenCoverCustom, setBrokenCoverCustom] = useState<string>();
+  // CUSTOM: end
+
   const coverImagePreview = useMemo(() => {
-    const sceneImage = scene.paths?.screenshot;
     const formImage = formik.values.cover_image;
+    if (releaseIdCustom && formImage === null) return; // CUSTOM
     if (formImage === null && sceneImage) {
       const sceneImageURL = new URL(sceneImage);
       sceneImageURL.searchParams.set("default", "true");
@@ -229,7 +301,7 @@ export const SceneEditPanel: React.FC<IProps> = ({
       return formImage;
     }
     return sceneImage;
-  }, [formik.values.cover_image, scene.paths?.screenshot]);
+  }, [formik.values.cover_image, sceneImage, releaseIdCustom]); // CUSTOM
 
   const groupEntries = useMemo(() => {
     return formik.values.groups
@@ -303,7 +375,8 @@ export const SceneEditPanel: React.FC<IProps> = ({
     formik.setFieldValue("groups", newGroups);
   }
 
-  async function onSave(input: InputValues, andNew?: boolean) {
+  async function onSave(input: GQL.SceneCreateInput, andNew?: boolean) {
+    // CUSTOM: updates may contain only dirty fields
     setIsLoading(true);
     try {
       await onSubmit(input, andNew);
@@ -329,11 +402,7 @@ export const SceneEditPanel: React.FC<IProps> = ({
   }
 
   async function onSaveAndNewClick() {
-    const input = {
-      ...schema.cast(formik.values),
-      custom_fields: formatCustomFieldInput(isNew, formik.values.custom_fields),
-    };
-    onSave(input, true);
+    onSave(buildSubmitInputCustom(formik.values), true); // CUSTOM
   }
 
   const encodingImage = ImageUtils.usePasteImage(onImageLoad);
@@ -353,7 +422,10 @@ export const SceneEditPanel: React.FC<IProps> = ({
   async function onScrapeClicked(s: GQL.ScraperSourceInput) {
     setIsLoading(true);
     try {
-      const result = await queryScrapeScene(s, scene.id!);
+      // CUSTOM: release mode scrapes the release, never the parent
+      const result = releaseIdCustom
+        ? await queryScrapeSceneReleaseCustom(s, releaseIdCustom)
+        : await queryScrapeScene(s, scene.id!);
       if (!result.data?.scrapeSingleScene?.length) {
         Toast.success("No scenes found");
         return;
@@ -434,7 +506,7 @@ export const SceneEditPanel: React.FC<IProps> = ({
     };
 
     if (!currentScene.cover_image) {
-      currentScene.cover_image = scene.paths?.screenshot;
+      currentScene.cover_image = sceneImage; // CUSTOM
     }
 
     return (
@@ -444,7 +516,12 @@ export const SceneEditPanel: React.FC<IProps> = ({
         sceneTags={tags}
         scenePerformers={performers}
         sceneGroups={groups}
-        scraped={scrapedScene}
+        // CUSTOM: releases have no production date
+        scraped={
+          releaseIdCustom
+            ? { ...scrapedScene, production_date: null }
+            : scrapedScene
+        }
         endpoint={endpoint}
         onClose={(s) => onScrapeDialogClosed(s)}
       />
@@ -567,6 +644,11 @@ export const SceneEditPanel: React.FC<IProps> = ({
       formik.setFieldValue("cover_image", updatedScene.image);
     }
 
+    // CUSTOM: only stashdb.org results carry a count
+    if (updatedScene.stashdb_matches != null) {
+      formik.setFieldValue("stashdb_matches", updatedScene.stashdb_matches);
+    }
+
     if (updatedScene.remote_site_id && endpoint) {
       let found = false;
       formik.setFieldValue(
@@ -633,18 +715,20 @@ export const SceneEditPanel: React.FC<IProps> = ({
       );
     }
 
-    if (coverImagePreview) {
+    if (coverImagePreview && coverImagePreview !== brokenCoverCustom) {
       return (
         <img
           className="scene-cover"
           src={coverImagePreview}
           alt={intl.formatMessage({ id: "cover_image" })}
+          // CUSTOM: a release without a cover returns 404
+          onError={() => setBrokenCoverCustom(coverImagePreview)}
         />
       );
     }
 
     return <div></div>;
-  }, [encodingImage, coverImagePreview, intl]);
+  }, [encodingImage, coverImagePreview, brokenCoverCustom, intl]); // CUSTOM
 
   if (isLoading) return <LoadingIndicator />;
 
@@ -766,6 +850,18 @@ export const SceneEditPanel: React.FC<IProps> = ({
     return renderField("tag_ids", title, tagsControl(), fullWidthProps);
   }
 
+  // CUSTOM: read-only; set by StashDB scrapes
+  function maybeRenderStashDBMatchesField() {
+    if (formik.values.stashdb_matches == null) return;
+
+    const title = intl.formatMessage({ id: "stashdb_matches" });
+    const control = (
+      <Form.Control plaintext readOnly value={formik.values.stashdb_matches} />
+    );
+
+    return renderField("stashdb_matches", title, control);
+  }
+
   function renderDetailsField() {
     const props = {
       labelProps: {
@@ -805,6 +901,29 @@ export const SceneEditPanel: React.FC<IProps> = ({
           initialQuery={scene.title ?? ""}
         />
       )}
+      {/* CUSTOM: begin - cast changes that switch rubrics clear the advisor */}
+      <ModalComponent
+        show={!!ratingResetChangeCustom}
+        icon={faExclamationTriangle}
+        header="Clear Rating Advisor?"
+        accept={{
+          variant: "danger",
+          text: "Save and clear",
+          onClick: () => {
+            const input = ratingResetInputCustom;
+            setRatingResetInputCustom(undefined);
+            if (input) onSave(input);
+          },
+        }}
+        cancel={{ onClick: () => setRatingResetInputCustom(undefined) }}
+      >
+        <p>
+          This cast change moves the scene from {ratingResetChangeCustom?.from}{" "}
+          to {ratingResetChangeCustom?.to} rating. Saving clears its Rating
+          Advisor scores and rating.
+        </p>
+      </ModalComponent>
+      {/* CUSTOM: end */}
       <Form noValidate onSubmit={formik.handleSubmit}>
         <Row className="form-container edit-buttons-container px-3 pt-3">
           <div className="edit-buttons mb-3 pl-0">
@@ -849,6 +968,20 @@ export const SceneEditPanel: React.FC<IProps> = ({
           </div>
           {!isNew && (
             <div className="ml-auto text-right d-flex">
+              {/* CUSTOM: copy fields and markers from another owner */}
+              {ownerCopySceneCustom && (
+                <div className="mr-2">
+                  <SceneOwnerCopyMenu
+                    scene={ownerCopySceneCustom}
+                    releaseId={releaseIdCustom}
+                    onBusy={setIsLoading}
+                    onReviewFields={(scraped) => {
+                      setEndpoint(undefined);
+                      setScrapedScene(scraped);
+                    }}
+                  />
+                </div>
+              )}
               <ButtonGroup className="scraper-group">
                 <ScraperMenu
                   toggle={intl.formatMessage({ id: "actions.scrape_with" })}
@@ -883,7 +1016,8 @@ export const SceneEditPanel: React.FC<IProps> = ({
             )}
 
             {renderDateField("date")}
-            {renderDateField("production_date")}
+            {/* CUSTOM: releases have no production date */}
+            {!releaseIdCustom && renderDateField("production_date")}
             {renderInputField("director")}
 
             {renderGalleriesField()}
@@ -907,6 +1041,8 @@ export const SceneEditPanel: React.FC<IProps> = ({
                 <Icon icon={faPlus} />
               </Button>
             )}
+            {/* CUSTOM */}
+            {maybeRenderStashDBMatchesField()}
           </Col>
           <Col lg={5} xl={12}>
             {renderDetailsField()}
@@ -939,7 +1075,8 @@ export const SceneEditPanel: React.FC<IProps> = ({
                 onReset={
                   formik.values.cover_image ||
                   (formik.values.cover_image !== null &&
-                    scene.paths?.screenshot)
+                    sceneImage &&
+                    sceneImage !== brokenCoverCustom) // CUSTOM
                     ? () => onResetCover()
                     : undefined
                 }
@@ -955,6 +1092,23 @@ export const SceneEditPanel: React.FC<IProps> = ({
           </Col>
         </Row>
       </Form>
+      {/* CUSTOM: maintenance dates stay at the bottom of Edit. */}
+      {!isNew && (
+        <div className="px-3 pb-3 text-muted">
+          {scene.created_at && (
+            <div>
+              <FormattedMessage id="created_at" />:{" "}
+              {TextUtils.formatDateTime(intl, scene.created_at)}
+            </div>
+          )}
+          {scene.updated_at && (
+            <div>
+              <FormattedMessage id="updated_at" />:{" "}
+              {TextUtils.formatDateTime(intl, scene.updated_at)}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };

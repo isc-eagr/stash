@@ -1,3 +1,4 @@
+import { formatAppDateCustom } from "src/utils/appLocale_custom"; // CUSTOM
 import React from "react";
 import { Link } from "react-router-dom";
 import * as GQL from "src/core/generated-graphql";
@@ -64,13 +65,14 @@ export const GalleryListTable: React.FC<IGalleryListTableProps> = (
   };
 
   const DateCell = (gallery: GQL.SlimGalleryDataFragment) => (
-    <>{gallery.date}</>
+    <>{formatAppDateCustom(gallery.date) /* CUSTOM */}</>
   );
 
   const RatingCell = (gallery: GQL.SlimGalleryDataFragment) => (
     <RatingSystem
       value={gallery.rating100}
       onSetRating={(value) => setRating(value, gallery.id)}
+      max={100} // CUSTOM
       clickToRate
     />
   );

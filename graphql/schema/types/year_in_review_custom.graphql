@@ -1,0 +1,50 @@
+# CUSTOM: Year in Review library numbers: scenes added and released, new vatos.
+# O numbers come from the O Stats queries with the year as an O-date range.
+
+"Scenes from one studio in a Year in Review list"
+type YearInReviewStudioCount {
+  studio_id: ID!
+  studio_name: String!
+  count: Int!
+}
+
+"A vato added to the library during the year"
+type YearInReviewVato {
+  performer_id: ID!
+  name: String!
+  image_path: String
+  rating100: Int
+  "Scenes with the vato, from any year"
+  scene_count: Int!
+}
+
+"Scenes added to, or released in, one calendar year"
+type YearInReviewScenes {
+  "Scene counts per month, January first (always 12 values)"
+  by_month: [Int!]!
+  "Seconds of video in those scenes"
+  duration: Float!
+  "Studios with the most of those scenes, highest first"
+  studios: [YearInReviewStudioCount!]!
+  "Scenes without a studio"
+  unknown_studio_count: Int!
+}
+
+"One calendar year of the library, by local date"
+type YearInReviewLibrary {
+  "Scenes by the date they were added"
+  added: YearInReviewScenes!
+  "Scenes by their effective release date"
+  released: YearInReviewScenes!
+  "Vatos added per month, January first (always 12 values)"
+  vatos_added_by_month: [Int!]!
+  "Vatos added during the year, most scenes first"
+  new_vatos: [YearInReviewVato!]!
+}
+
+extend type Query {
+  "Scenes added and released, and vatos added, in one calendar year"
+  yearInReviewLibrary(year: Int!): YearInReviewLibrary!
+  "Years with scenes added to the library, oldest first"
+  yearInReviewLibraryYears: [Int!]!
+}

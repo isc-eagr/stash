@@ -1,0 +1,242 @@
+@use "../../../styles/barStyle_custom" as bar;
+
+/* CUSTOM: sex/oral versatility bars under Activity Time in the performer header. */
+.performer-versatility {
+  margin-top: 0.9rem;
+}
+
+.performer-versatility-title {
+  color: #f5f8fa;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+/* Sex, Oral, and Facial stack vertically. */
+.performer-versatility-scales {
+  display: grid;
+  gap: 0.45rem;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 0.65rem;
+}
+
+.performer-versatility-scale {
+  background: rgba(255, 255, 255, 0.045);
+  min-width: 0;
+  padding: 0.55rem 0.65rem;
+}
+
+.performer-versatility-heading {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
+  justify-content: space-between;
+  margin-bottom: 0.55rem;
+
+  h3 {
+    color: #a9acb2;
+    font-size: 0.72rem;
+    font-weight: 600;
+    margin: 0;
+  }
+}
+
+.performer-versatility-chip {
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.12rem 0.5rem;
+  white-space: nowrap;
+}
+
+/* Split bar: a green bottom piece and a blue top piece sized by the share,
+   each holding its count or percentage, over a faint center line. */
+.versatility-split {
+  @include bar.bar-track-custom;
+  display: flex;
+  gap: 2px;
+  height: 1.25rem;
+  position: relative;
+
+  &::after {
+    background: rgba(255, 255, 255, 0.35);
+    content: "";
+    height: 100%;
+    left: 50%;
+    pointer-events: none;
+    position: absolute;
+    top: 0;
+    width: 1px;
+  }
+}
+
+.versatility-split__piece {
+  @include bar.bar-text-custom;
+  align-items: center;
+  display: flex;
+  flex: 1 1 0;
+  font-size: 0.72rem;
+  line-height: 1;
+  min-width: min-content;
+  padding: 0 0.4rem;
+
+  &.is-bottom {
+    @include bar.bar-fill-custom(var(--semantic-bottom));
+    justify-content: flex-start;
+  }
+
+  &.is-top {
+    @include bar.bar-fill-custom(var(--semantic-top), 270deg);
+    justify-content: flex-end;
+  }
+
+  /* Time strips carry no text: a sliver still shows a tiny share. */
+  &:empty {
+    min-width: 3px;
+    padding: 0;
+  }
+}
+
+.performer-versatility-track {
+  margin: 0.45rem 0;
+}
+
+.performer-versatility-ends {
+  color: #9aa7b6;
+  display: flex;
+  font-size: 0.65rem;
+  font-variant-numeric: tabular-nums;
+  gap: 0.5rem;
+  justify-content: space-between;
+  line-height: 1.25;
+  margin-top: 0.45rem;
+
+  > :last-child {
+    text-align: right;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+  }
+}
+
+/* CUSTOM: one-line versatility strips on performer cards. */
+.performer-card-versatility {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: 100%;
+}
+
+.performer-card-versatility-row {
+  align-items: center;
+  border-radius: 4px;
+  display: grid;
+  gap: 0.35rem;
+  grid-template-columns: 1.35rem minmax(0, 1fr) 2.2rem;
+  padding: 0.05rem 0.1rem;
+}
+
+.performer-card-versatility-icon {
+  align-items: center;
+  display: inline-flex;
+  justify-content: center;
+
+  /* White like the role-badge icons; metallic card themes tint over this. */
+  .category-icon {
+    filter: brightness(0) invert(1);
+    height: 1.2rem;
+    width: 1.2rem;
+  }
+
+  .category-icon-fa {
+    color: #fff;
+    font-size: 1.1rem;
+  }
+}
+
+/* Counts sit white inside their piece; scoped under the row and piece so
+   they beat app-theme link colors. */
+.performer-card-versatility-row
+  .versatility-split__piece
+  .performer-card-versatility-count {
+  color: #fff;
+  display: block;
+  font-size: 0.75rem;
+}
+
+.performer-card-versatility-track.versatility-split {
+  height: 1.1rem;
+}
+
+/* No partners: an empty track keeps the row's height. */
+.performer-card-versatility-track.is-empty {
+  @include bar.bar-track-custom;
+  display: block;
+  height: 1.1rem;
+}
+
+/* The larger side's percentage after the bar, in that side's color. */
+.performer-card-versatility-row .performer-card-versatility-percent {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  text-align: right;
+
+  &.is-top {
+    color: var(--semantic-top);
+  }
+
+  &.is-bottom {
+    color: var(--semantic-bottom);
+  }
+
+  &.is-even {
+    color: #ced4da;
+  }
+}
+
+.performer-role-badges.performer-category-strip--card-icons {
+  justify-content: center;
+  margin-top: 1.3rem;
+}
+
+/* Detail-page sizes, shared by the header (by partners) and the Stats tab (by time). */
+.performer-versatility--detail {
+  .performer-versatility-scale {
+    padding: 0.65rem 0.8rem;
+  }
+
+  .performer-versatility-heading h3 {
+    color: #868791;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .performer-versatility-chip {
+    font-size: 0.85rem;
+  }
+
+  .performer-versatility-track {
+    height: 1.6rem;
+
+    .versatility-split__piece {
+      font-size: 0.85rem;
+      padding: 0 0.55rem;
+    }
+  }
+
+  .performer-versatility-ends {
+    font-size: 0.9rem;
+  }
+}
+
+/* Performer Stats tab: header-sized column instead of the full page width. */
+.performer-stats-panel > .performer-versatility {
+  margin: 0 0 1.5rem;
+  max-width: 40rem;
+}

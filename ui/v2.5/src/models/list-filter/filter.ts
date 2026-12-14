@@ -142,9 +142,11 @@ export class ListFilterModel {
         params.sortdir === "desc"
           ? SortDirectionEnum.Desc
           : SortDirectionEnum.Asc;
-    } else {
+    } else if (params.sortby !== undefined) {
       // #3193 - sortdir undefined means asc
       // #3559 - unless sortby is date, then desc
+      // CUSTOM: presentation-only URL parameters must not replace the current
+      // default sort direction.
       this.sortDirection =
         params.sortby === "date"
           ? SortDirectionEnum.Desc
@@ -422,6 +424,9 @@ export class ListFilterModel {
     }
     if (params.z) {
       query.push(`z=${params.z}`);
+    } else if (this.mode === FilterMode.Scenes) {
+      // CUSTOM: keep links into the scenes list at the compact default zoom.
+      query.push("z=2");
     }
     if (params.p) {
       query.push(`p=${params.p}`);
@@ -457,8 +462,84 @@ export class ListFilterModel {
     for (const c of this.criteria) {
       c.applyToCriterionInput(output);
     }
+
+    // CUSTOM: begin - Aggregate scene marker criteria into scene_marker_tags structure
+    this.aggregateMarkerCriteria(output);
+    // CUSTOM: end
+
     return output;
   }
+
+  // CUSTOM: begin
+  /**
+   * Aggregates the scene marker criteria (include, overlap and exclude groups)
+   * into the scene_marker_tags GraphQL input structure.
+   */
+  private aggregateMarkerCriteria(output: Record<string, unknown>): void {
+    type GroupExtended = {
+      tag_ids: string[];
+      depth?: number;
+      top_performer_ids?: string[];
+      top_any_count?: number;
+      top_ethnicities?: string[];
+      top_countries?: string[];
+      top_rating?: { modifier: string; value: number; value2?: number };
+      bottom_performer_ids?: string[];
+      bottom_any_count?: number;
+      bottom_ethnicities?: string[];
+      bottom_countries?: string[];
+      bottom_rating?: { modifier: string; value: number; value2?: number };
+      both_roles_performer_ids?: string[];
+      both_roles_ethnicities?: string[];
+      both_roles_countries?: string[];
+      both_roles_rating?: { modifier: string; value: number; value2?: number };
+      performer_mode?: "AND" | "OR";
+    };
+    const includeGroups =
+      (output._sceneMarkerIncludeCriteria as GroupExtended[] | undefined) ?? [];
+    const overlapGroups =
+      (output._sceneMarkerOverlapCriteria as GroupExtended[] | undefined) ?? [];
+    const excludeGroups =
+      (output._sceneMarkerExcludeCriteria as GroupExtended[] | undefined) ?? [];
+    const excludeModifier = output._sceneMarkerExcludeModifier as
+      | string
+      | undefined;
+
+    // Clean up temporary keys
+    delete output._sceneMarkerIncludeCriteria;
+    delete output._sceneMarkerOverlapCriteria;
+    delete output._sceneMarkerExcludeCriteria;
+    delete output._sceneMarkerExcludeModifier;
+
+    // If there are no marker criteria, nothing to do
+    if (
+      includeGroups.length === 0 &&
+      overlapGroups.length === 0 &&
+      excludeGroups.length === 0
+    ) {
+      return;
+    }
+
+    // Use EQUALS modifier by default (AND semantics between groups)
+    const sceneMarkerTags: Record<string, unknown> = {
+      modifier: "EQUALS",
+    };
+    if (includeGroups.length > 0) {
+      sceneMarkerTags.groups_extended = includeGroups;
+    }
+    if (overlapGroups.length > 0) {
+      sceneMarkerTags.overlap_groups = overlapGroups;
+    }
+    if (excludeGroups.length > 0) {
+      // Exclude groups keep their full performer criteria in a separate field
+      // so the backend can apply NOT EXISTS with them.
+      sceneMarkerTags.groups_extended_exclude = excludeGroups;
+      // Pass the exclude modifier so backend knows AND vs OR semantics
+      sceneMarkerTags.exclude_modifier = excludeModifier ?? "INCLUDES_ALL";
+    }
+    output.scene_marker_tags = sceneMarkerTags;
+  }
+  // CUSTOM: end
 
   // TODO - this needs to just use makeFilter, but it needs a migration
   public makeSavedFilter() {
@@ -527,6 +608,20 @@ export class ListFilterModel {
     ret.currentPage = 1;
     return ret;
   }
+
+  // CUSTOM: begin
+  /**
+   * Remove a criterion by its unique ID (from getId()).
+   */
+  public removeCriterionById(criterionId: string) {
+    const ret = this.clone();
+    if (!ret.criteria.some((cc) => cc.getId() === criterionId)) return ret;
+
+    ret.criteria = ret.criteria.filter((cc) => cc.getId() !== criterionId);
+    ret.currentPage = 1;
+    return ret;
+  }
+  // CUSTOM: end
 
   public removeCustomFieldCriterion(type: CriterionType, index: number) {
     const ret = this.clone();
