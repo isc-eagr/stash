@@ -1,4 +1,7 @@
-import { formatAppDecimalCustom } from "src/utils/appLocale_custom"; // CUSTOM
+import {
+  formatAppDayMonthCustom,
+  formatAppDecimalCustom,
+} from "src/utils/appLocale_custom"; // CUSTOM
 import React from "react";
 import { useIntl } from "react-intl";
 import type { TaskProgressMilestoneDataFragment as Milestone } from "src/core/generated-graphql";
@@ -111,7 +114,7 @@ export const TaskProgressMilestoneGrowth: React.FC<{
           month: "short",
           timeZone: "UTC",
         })
-      : formatTaskProgressDate(date).slice(0, 5);
+      : formatAppDayMonthCustom(date);
   const percentLabel = (value: number) =>
     `${intl.formatNumber(value, { maximumFractionDigits: 1 })}%`;
 

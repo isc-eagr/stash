@@ -1,3 +1,4 @@
+import { formatAppDateCustom } from "src/utils/appLocale_custom"; // CUSTOM
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   OptionProps,
@@ -247,7 +248,7 @@ const _PerformerSelect: React.FC<
 
               {object.birthdate && (
                 <span className="performer-select-birthdate">
-                  {object.birthdate}
+                  {formatAppDateCustom(object.birthdate) /* CUSTOM */}
                   <span className="performer-select-age">{` (${ageString})`}</span>
                 </span>
               )}

@@ -530,6 +530,9 @@ func (r *mutationResolver) SceneDestroy(ctx context.Context, input models.SceneD
 	if err != nil {
 		return false, fmt.Errorf("converting id: %w", err)
 	}
+	if err := r.rejectDeletionWithOsCustom(ctx, DeletionGuardEntityScene, []int{sceneID}); err != nil { // CUSTOM: items with O's can't be deleted
+		return false, err
+	}
 
 	fileNamingAlgo := manager.GetInstance().Config.GetVideoFileNamingAlgorithm()
 	trashPath := manager.GetInstance().Config.GetDeleteTrashPath()
@@ -594,6 +597,9 @@ func (r *mutationResolver) ScenesDestroy(ctx context.Context, input models.Scene
 	sceneIDs, err := stringslice.StringSliceToIntSlice(input.Ids)
 	if err != nil {
 		return false, fmt.Errorf("converting ids: %w", err)
+	}
+	if err := r.rejectDeletionWithOsCustom(ctx, DeletionGuardEntityScene, sceneIDs); err != nil { // CUSTOM: items with O's can't be deleted
+		return false, err
 	}
 
 	var scenes []*models.Scene

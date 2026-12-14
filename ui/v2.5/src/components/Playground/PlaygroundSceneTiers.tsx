@@ -1,4 +1,5 @@
 import {
+  formatAppDateTimeCustom,
   formatAppDecimalCustom,
   getAppLocaleCustom,
 } from "src/utils/appLocale_custom"; // CUSTOM
@@ -190,9 +191,7 @@ export const PlaygroundSceneTiers: React.FC<{
           disabled={state.loading}
           title={
             state.loadedAt
-              ? `Loaded ${new Date(state.loadedAt).toLocaleString(
-                  getAppLocaleCustom()
-                )}`
+              ? `Loaded ${formatAppDateTimeCustom(state.loadedAt)}`
               : undefined
           }
           onClick={onReload}

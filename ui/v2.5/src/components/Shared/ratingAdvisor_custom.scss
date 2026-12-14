@@ -1124,34 +1124,6 @@
   }
 }
 
-.rating-advisor-o-popover-shell {
-  max-width: none;
-}
-
-.rating-advisor-o-popover {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  max-width: 360px;
-
-  img {
-    aspect-ratio: 16 / 9;
-    border-radius: 0.4rem;
-    margin-bottom: 0.4rem;
-    object-fit: cover;
-    width: 360px;
-  }
-
-  strong {
-    font-size: 0.9rem;
-  }
-
-  span {
-    color: var(--app-muted, #{$text-muted});
-    font-size: 0.8rem;
-  }
-}
-
 .rating-advisor-o-caption {
   color: var(--rating-advisor-muted);
   font-size: 0.72rem;

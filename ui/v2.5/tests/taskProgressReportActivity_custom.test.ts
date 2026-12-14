@@ -50,7 +50,7 @@ for (const range of ["month", "year"] as const) {
       new RegExp(
         `class="progress-report-goal-${
           colors[index]
-        }"[^>]*><span[^>]*aria-label="${21 + index}/09/2026:`
+        }"[^>]*><span[^>]*aria-label="${21 + index}-Sep-2026:`
       ),
       `${range} cells color each day by its own goal achievement`
     );
@@ -98,11 +98,11 @@ for (const range of ["month", "year"] as const) {
   const markup = renderActivity(range, mixedDays);
   assert.match(
     markup,
-    /class="progress-report-heat-4"[^>]*><span[^>]*aria-label="23\/09\/2026:/
+    /class="progress-report-heat-4"[^>]*><span[^>]*aria-label="23-Sep-2026:/
   );
   assert.match(
     markup,
-    /class="progress-report-heat-0 progress-report-future"[^>]*><span[^>]*aria-label="24\/09\/2026:/,
+    /class="progress-report-heat-0 progress-report-future"[^>]*><span[^>]*aria-label="24-Sep-2026:/,
     "future dates stay neutral rather than looking like missed goals"
   );
 }
@@ -136,18 +136,18 @@ const selectableMarkup = ReactDOMServer.renderToStaticMarkup(
 );
 assert.match(
   selectableMarkup,
-  /<button[^>]*aria-label="22\/09\/2026:[^>]*aria-pressed="true"/
+  /<button[^>]*aria-label="22-Sep-2026:[^>]*aria-pressed="true"/
 );
 assert.match(
   selectableMarkup,
-  /<button[^>]*disabled=""[^>]*aria-label="24\/09\/2026:/,
+  /<button[^>]*disabled=""[^>]*aria-label="24-Sep-2026:/,
   "future cells cannot open daily details"
 );
 
 const calendar = renderActivity("month", mixedDays);
 assert.match(
   calendar,
-  /aria-label="24\/09\/2026:[^>]*><small>24<\/small><\/span>/,
+  /aria-label="24-Sep-2026:[^>]*><small>24<\/small><\/span>/,
   "future dates have no completion count"
 );
 for (const goal of [0, 4]) {

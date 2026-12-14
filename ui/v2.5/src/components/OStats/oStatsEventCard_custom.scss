@@ -1,0 +1,177 @@
+/* CUSTOM: one O event card, loaded with the card so O Stats and the O dot
+   hovers (Vato Detail, Rating Advisor) share it. */
+.ostats-event {
+  background: var(--stats-surface-raised);
+  border: 1px solid var(--stats-border);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-width: 0;
+  padding: 0.65rem;
+
+  &:hover,
+  &:focus-within {
+    border-color: var(--stats-accent);
+  }
+}
+
+.ostats-event-thumb {
+  aspect-ratio: 16 / 9;
+  background-color: var(--stats-track);
+  border-radius: 5px;
+  display: block;
+  object-fit: cover;
+  overflow: hidden;
+  width: 100%;
+}
+
+.ostats-event-thumb-empty {
+  border: 1px dashed rgba(255, 255, 255, 0.18);
+}
+
+.ostats-event-thumb-scene-cover {
+  filter: brightness(0.58) saturate(0.65);
+}
+
+.ostats-event-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ostats-event-time {
+  align-items: center;
+  color: var(--stats-muted);
+  display: flex;
+  font-size: 0.78rem;
+  font-weight: 800;
+  gap: 0.45rem;
+  margin-bottom: 0.2rem;
+}
+
+.ostats-event-new {
+  background: var(--stats-peak);
+  border: 1px solid var(--stats-peak);
+  border-radius: 999px;
+  color: #101317;
+  font-size: 0.66rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  padding: 0.2rem 0.38rem;
+}
+
+.ostats-event-ordinal {
+  background: var(--stats-track);
+  border: 1px solid var(--stats-border-strong);
+  border-radius: 999px;
+  color: #fff;
+  font-size: 0.66rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  padding: 0.2rem 0.38rem;
+}
+
+/* Rating points the O earns; green when it adds any. */
+.ostats-event-points {
+  background: var(--stats-track);
+  border: 1px solid var(--stats-border-strong);
+  border-radius: 999px;
+  color: var(--stats-muted);
+  font-size: 0.66rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  padding: 0.2rem 0.38rem;
+
+  &[data-earns="true"] {
+    background: rgba(84, 189, 120, 0.14);
+    border-color: rgba(84, 189, 120, 0.55);
+    color: #6fdc95;
+  }
+}
+
+.ostats-event-title {
+  display: block;
+  font-size: 1.1rem;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ostats-event-meta {
+  color: var(--stats-muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.75rem;
+  margin-top: 0.35rem;
+
+  span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.ostats-event-performer {
+  color: inherit;
+  font-weight: 700;
+
+  &:hover,
+  &:focus-visible {
+    color: #fff;
+  }
+}
+
+.ostats-event-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+
+.ostats-event-tag {
+  background: var(--stats-surface);
+  border: 1px solid var(--stats-border-strong);
+  border-radius: 999px;
+  color: #f7f7f7;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: 0.18rem 0.45rem;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--stats-track);
+    color: #fff;
+    text-decoration: none;
+  }
+}
+
+/* The card in a hover, outside any stats page: same tokens, no second frame. */
+.hover-popover-content.popover.ostats-event-popover {
+  --stats-accent: var(--app-accent);
+  --stats-peak: var(--app-data-strong);
+  --stats-surface: var(--app-surface);
+  --stats-surface-raised: var(--app-surface-raised);
+  --stats-border: var(--app-border);
+  --stats-border-strong: var(--app-border-strong);
+  --stats-track: var(--app-track);
+  --stats-muted: var(--app-muted);
+
+  text-align: left;
+
+  .popover-body {
+    padding: 0;
+  }
+
+  .ostats-event {
+    border-color: transparent;
+    width: 18rem;
+  }
+}

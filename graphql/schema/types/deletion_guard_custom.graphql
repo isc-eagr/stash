@@ -1,0 +1,32 @@
+# CUSTOM: Deletion guard. Items with O's can't be deleted; the rest of the
+# checks are warnings the delete dialogs ask to confirm. See CUSTOM_FEATURES.md.
+
+enum DeletionGuardEntity {
+  SCENE
+  IMAGE
+  GALLERY
+  PERFORMER
+  STUDIO
+  GROUP
+}
+
+"An item about to be deleted"
+type DeletionGuardItem {
+  id: ID!
+  name: String!
+  "O's on the item; deleting is refused while above 0"
+  o_count: Int!
+  "Metallic card tier (bronze, silver, gold, royal_sapphire); null below Bronze"
+  tier: String
+  "Gold or Royal Sapphire vatos in the cast, by name"
+  gold_vatos: [Performer!]!
+  "Vatos left with no scenes, images or galleries once the selection is deleted, by name"
+  last_vatos: [Performer!]!
+  "Facial markers on the scene"
+  facial_count: Int!
+}
+
+extend type Query {
+  "Check items before deleting them"
+  deletionGuard(entity: DeletionGuardEntity!, ids: [ID!]!): [DeletionGuardItem!]!
+}

@@ -101,6 +101,8 @@ extend type Mutation {
     url: String
   ): PlannerListItem!
   plannerListItemUpdate(input: PlannerListItemUpdateInput!): PlannerListItem!
+  "Saves the open items' order; ids not given keep theirs"
+  plannerListItemsReorder(ids: [ID!]!): Boolean!
   plannerListItemsDestroy(ids: [ID!]!): Boolean!
   plannerStudioSave(input: PlannerStudioInput!): PlannerStudio!
   plannerStudioDestroy(id: ID!): Boolean!

@@ -1,3 +1,4 @@
+import { formatAppDateCustom } from "src/utils/appLocale_custom"; // CUSTOM
 import React, { PropsWithChildren } from "react";
 import { useIntl } from "react-intl";
 import { TagLink } from "src/components/Shared/TagLink";
@@ -127,7 +128,8 @@ export const PerformerDetailsPanel: React.FC<IPerformerDetails> =
         {/* CUSTOM: end */}
         <DetailItem
           id="death_date"
-          value={performer.death_date}
+          // CUSTOM: DD-MMM-YYYY
+          value={formatAppDateCustom(performer.death_date)}
           fullWidth={fullWidth}
         />
         {performer.country ? (

@@ -402,6 +402,9 @@ func (r *mutationResolver) StudioDestroy(ctx context.Context, input StudioDestro
 	if err != nil {
 		return false, fmt.Errorf("converting id: %w", err)
 	}
+	if err := r.rejectDeletionWithOsCustom(ctx, DeletionGuardEntityStudio, []int{id}); err != nil { // CUSTOM: items with O's can't be deleted
+		return false, err
+	}
 
 	if err := r.withTxn(ctx, func(ctx context.Context) error {
 		return r.repository.Studio.Destroy(ctx, id)
@@ -418,6 +421,9 @@ func (r *mutationResolver) StudiosDestroy(ctx context.Context, studioIDs []strin
 	ids, err := stringslice.StringSliceToIntSlice(studioIDs)
 	if err != nil {
 		return false, fmt.Errorf("converting ids: %w", err)
+	}
+	if err := r.rejectDeletionWithOsCustom(ctx, DeletionGuardEntityStudio, ids); err != nil { // CUSTOM: items with O's can't be deleted
+		return false, err
 	}
 
 	if err := r.withTxn(ctx, func(ctx context.Context) error {

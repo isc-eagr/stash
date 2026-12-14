@@ -1,4 +1,7 @@
-import { getAppLocaleCustom } from "src/utils/appLocale_custom"; // CUSTOM
+import {
+  formatAppDateCustom,
+  getAppLocaleCustom,
+} from "src/utils/appLocale_custom"; // CUSTOM
 import React, { useEffect, useMemo, useState } from "react";
 import { gql } from "@apollo/client";
 import { Form } from "react-bootstrap";
@@ -64,16 +67,11 @@ function monthLabel(month: number) {
 }
 
 function longDate(date: string) {
-  return new Date(`${date}T00:00:00Z`).toLocaleDateString(
+  const weekday = new Date(`${date}T00:00:00Z`).toLocaleDateString(
     getAppLocaleCustom(),
-    {
-      weekday: "short",
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-      timeZone: "UTC",
-    }
+    { weekday: "short", timeZone: "UTC" }
   );
+  return `${weekday} ${formatAppDateCustom(date)}`;
 }
 
 // The heatmap picks its own calendar year, so it ignores the page date range.

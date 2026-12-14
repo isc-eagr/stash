@@ -321,6 +321,9 @@ func (r *mutationResolver) ImageDestroy(ctx context.Context, input models.ImageD
 	if err != nil {
 		return false, fmt.Errorf("converting id: %w", err)
 	}
+	if err := r.rejectDeletionWithOsCustom(ctx, DeletionGuardEntityImage, []int{imageID}); err != nil { // CUSTOM: items with O's can't be deleted
+		return false, err
+	}
 
 	trashPath := manager.GetInstance().Config.GetDeleteTrashPath()
 
@@ -362,6 +365,9 @@ func (r *mutationResolver) ImagesDestroy(ctx context.Context, input models.Image
 	imageIDs, err := stringslice.StringSliceToIntSlice(input.Ids)
 	if err != nil {
 		return false, fmt.Errorf("converting ids: %w", err)
+	}
+	if err := r.rejectDeletionWithOsCustom(ctx, DeletionGuardEntityImage, imageIDs); err != nil { // CUSTOM: items with O's can't be deleted
+		return false, err
 	}
 
 	trashPath := manager.GetInstance().Config.GetDeleteTrashPath()

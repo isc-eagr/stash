@@ -1,3 +1,4 @@
+import { formatAppDateCustom } from "src/utils/appLocale_custom"; // CUSTOM
 import { Button, ButtonGroup, OverlayTrigger, Tooltip } from "react-bootstrap";
 import React, { MouseEvent, useMemo, useState } from "react";
 import * as GQL from "src/core/generated-graphql";
@@ -266,7 +267,7 @@ const GalleryCardDetails = React.memo(
               catalogCardSortHighlightClassCustom(props.activeSortBy, "date")
           )}
         >
-          {props.gallery.date}
+          {formatAppDateCustom(props.gallery.date) /* CUSTOM */}
         </span>
         <TruncatedText
           className="gallery-card__description"

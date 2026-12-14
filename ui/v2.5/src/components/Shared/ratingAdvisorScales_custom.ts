@@ -99,7 +99,7 @@ function getRatingAdvisorOrgasmMilestoneBonusCustom(count: number) {
 }
 
 // Points one O earns; performers only score every 2nd O from the 3rd on.
-function getRatingAdvisorOBonusCustom(
+export function getRatingAdvisorOBonusCustom(
   entityType: RatingAdvisorEntityCustom,
   o: number
 ) {

@@ -11,7 +11,11 @@ import { Scene, SceneSelect } from "src/components/Scenes/SceneSelect";
 import { Studio, StudioSelect } from "src/components/Studios/StudioSelect";
 import { useToast } from "src/hooks/Toast";
 import { formatAppDateCustom } from "src/utils/appLocale_custom";
-import { parsePlannerDay, plannerAgeText } from "./plannerReminders_custom";
+import {
+  parsePlannerDay,
+  plannerAgeText,
+  plannerStudioAgeLevel,
+} from "./plannerReminders_custom";
 
 type StudioRecord = GQL.PlannerStudioDataFragment;
 
@@ -270,7 +274,13 @@ export const PlannerStudios: React.FC = () => {
                 {r.last_subscribed_on ? (
                   <>
                     {formatAppDateCustom(r.last_subscribed_on)}
-                    <small>
+                    <small
+                      className={
+                        r.resubscribe
+                          ? `planner-age-${plannerStudioAgeLevel(r.last_subscribed_on, now)}`
+                          : undefined
+                      }
+                    >
                       {plannerAgeText(r.last_subscribed_on, now)} ago
                     </small>
                   </>

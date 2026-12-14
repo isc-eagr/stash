@@ -1,3 +1,4 @@
+import { formatAppDateCustom } from "src/utils/appLocale_custom"; // CUSTOM
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Button, Form, ProgressBar, Tab, Tabs } from "react-bootstrap";
 import { useIntl } from "react-intl";
@@ -143,7 +144,7 @@ const StashDBChangesPanel: React.FC<IPanelProps> = ({
           key={entryKey(entry)}
           {...common}
           name={objectTitle(entry.scene)}
-          subtitle={entry.scene.date}
+          subtitle={formatAppDateCustom(entry.scene.date)} // CUSTOM
           url={`/scenes/${entry.scene.id}`}
         />
       );

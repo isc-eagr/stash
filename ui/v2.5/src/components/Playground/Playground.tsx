@@ -1,4 +1,7 @@
-import { getAppLocaleCustom } from "src/utils/appLocale_custom"; // CUSTOM
+import {
+  formatAppDateTimeCustom,
+  getAppLocaleCustom,
+} from "src/utils/appLocale_custom"; // CUSTOM
 import React, { useMemo, useState } from "react";
 import { Alert, Button, Form, ProgressBar, Tab, Tabs } from "react-bootstrap";
 import { Helmet } from "react-helmet";
@@ -145,11 +148,7 @@ const PlaygroundSceneExplorer: React.FC<{
           size="sm"
           disabled={loading}
           title={`Refresh the 12-hour cache${
-            loadedAt
-              ? ` (loaded ${new Date(loadedAt).toLocaleString(
-                  getAppLocaleCustom()
-                )})`
-              : ""
+            loadedAt ? ` (loaded ${formatAppDateTimeCustom(loadedAt)})` : ""
           }.`}
           onClick={onReload}
         >

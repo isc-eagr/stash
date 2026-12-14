@@ -1,3 +1,4 @@
+import { formatAppDateCustom } from "src/utils/appLocale_custom"; // CUSTOM
 import React from "react";
 import { useIntl } from "react-intl";
 import { Button, ButtonGroup } from "react-bootstrap"; // CUSTOM: table presets
@@ -126,7 +127,7 @@ export const PerformerListTable: React.FC<IPerformerListTableProps> = (
   );
 
   const DeathdateCell = (performer: PerformerListData) => (
-    <>{performer.death_date}</>
+    <>{formatAppDateCustom(performer.death_date) /* CUSTOM */}</>
   );
 
   const FavoriteCell = (performer: PerformerListData) => (

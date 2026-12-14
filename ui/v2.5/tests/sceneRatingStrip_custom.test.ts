@@ -324,8 +324,13 @@ assert.match(
 );
 assert.match(
   studioCardSource,
-  /<ActivityStatsCharts compact stats=\{activityStats\} \/>/,
-  "the studio logo hover shows the compact Activity Type and Quality bars"
+  /<StudioCardActivityBars stats=\{activityStats\} \/>\s*\{maybeRenderSceneTypeTiles\(\)\}/,
+  "studio cards show Activity Type and Quality bars above the Scene Types tiles"
+);
+assert.doesNotMatch(
+  studioCardSource,
+  /ActivityStatsCharts/,
+  "the studio logo has no activity hover"
 );
 
 console.log("Scene rating strip tests passed.");

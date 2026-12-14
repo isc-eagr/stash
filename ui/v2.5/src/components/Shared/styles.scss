@@ -1056,6 +1056,12 @@ $sticky-header-height: calc(50px + 3.3rem);
     top: calc($sticky-detail-header-height + $navbar-height);
   }
 
+  // CUSTOM: lift the list over the detail header while a toolbar menu is
+  // open, so menus that open upward aren't hidden behind the header.
+  .sidebar-pane:has(.dropdown-menu.show) {
+    z-index: 12;
+  }
+
   .sidebar {
     // required for sticky to work
     align-self: flex-start;

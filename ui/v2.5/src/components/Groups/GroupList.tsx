@@ -331,6 +331,7 @@ export const FilteredGroupList = PatchComponent(
           singularEntity={intl.formatMessage({ id: "group" })}
           pluralEntity={intl.formatMessage({ id: "groups" })}
           destroyMutation={useGroupsDestroy}
+          deletionGuardEntity={GQL.DeletionGuardEntity.Group} // CUSTOM
         />
       );
     }

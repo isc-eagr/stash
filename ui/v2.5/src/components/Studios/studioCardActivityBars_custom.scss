@@ -1,0 +1,27 @@
+@use "../../styles/barStyle_custom" as bar;
+
+/* CUSTOM: Activity Type and Quality strips on studio cards, laid out like
+   the vato card Versatility rows (versatilityScale_custom.scss). */
+.studio-card-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+  width: 100%;
+}
+
+/* No dominant-percent column: every piece carries its own share. */
+.studio-card-bars .studio-card-bars__row {
+  grid-template-columns: 1.35rem minmax(0, 1fr);
+}
+
+/* Stacked shares have no center line. */
+.studio-card-bars .studio-card-bars__track::after {
+  content: none;
+}
+
+.studio-card-bars .studio-card-bars__piece {
+  @include bar.bar-fill-custom(var(--segment-color));
+  font-size: 0.75rem;
+  justify-content: center;
+}

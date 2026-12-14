@@ -1,24 +1,16 @@
 import React, { useMemo } from "react";
 import { gql, useQuery } from "@apollo/client";
-import { formatSceneOOrdinalLabelCustom } from "src/components/OStats/oStatsEventPresentation_custom";
-import { formatAppDateTimeCustom as formatODate } from "src/utils/appLocale_custom";
+import { OStatsEventCard } from "src/components/OStats/OStatsTimeline_custom";
+import {
+  OStatsTimelineEventFragmentDoc,
+  type OStatsTimelineEventFragment,
+} from "src/core/generated-graphql";
 import { HoverPopover } from "./HoverPopover";
 import {
   getRatingAdvisorOEventsCustom,
   getRatingAdvisorOTrackCustom,
   type RatingAdvisorEntityCustom,
 } from "./ratingAdvisorScales_custom";
-
-interface IOTrackEvent {
-  id: string;
-  o_date: string;
-  screenshot_path?: string | null;
-  scene: {
-    id: string;
-    title?: string | null;
-    paths: { screenshot?: string | null };
-  };
-}
 
 const OTrackEventsQuery = gql`
   query RatingAdvisorOTrackEvents(
@@ -27,26 +19,14 @@ const OTrackEventsQuery = gql`
     $isPerformer: Boolean!
   ) {
     sceneEvents: sceneOEventsByScene(sceneID: $id) @include(if: $isScene) {
-      ...RatingAdvisorOTrackEvent
+      ...OStatsTimelineEvent
     }
     performerEvents: sceneOEventsByPerformer(performerID: $id)
       @include(if: $isPerformer) {
-      ...RatingAdvisorOTrackEvent
+      ...OStatsTimelineEvent
     }
   }
-
-  fragment RatingAdvisorOTrackEvent on SceneOEvent {
-    id
-    o_date
-    screenshot_path
-    scene {
-      id
-      title
-      paths {
-        screenshot
-      }
-    }
-  }
+  ${OStatsTimelineEventFragmentDoc}
 `;
 
 interface IRatingAdvisorOTrackProps {
@@ -59,8 +39,10 @@ interface IRatingAdvisorOTrackProps {
   flat?: boolean;
 }
 
+const keepPath = (path: string) => path;
+
 // One dot per O, grouped by bonus tier; recorded O's fill in, and hovering
-// one shows its O date and screenshot.
+// one shows its O Stats event card.
 export const RatingAdvisorOTrackCustom: React.FC<IRatingAdvisorOTrackProps> = ({
   entityType,
   entityId,
@@ -70,8 +52,8 @@ export const RatingAdvisorOTrackCustom: React.FC<IRatingAdvisorOTrackProps> = ({
 }) => {
   const tiers = getRatingAdvisorOTrackCustom(entityType, count);
   const { data } = useQuery<{
-    sceneEvents?: IOTrackEvent[];
-    performerEvents?: IOTrackEvent[];
+    sceneEvents?: OStatsTimelineEventFragment[];
+    performerEvents?: OStatsTimelineEventFragment[];
   }>(OTrackEventsQuery, {
     variables: {
       id: entityId,
@@ -109,31 +91,21 @@ export const RatingAdvisorOTrackCustom: React.FC<IRatingAdvisorOTrackProps> = ({
           );
           const event = dot.recorded ? eventsByO.get(dot.number) : undefined;
           if (!event) return marker;
-          // A vato's O without a screenshot falls back to its scene's image.
-          const image =
-            event.screenshot_path ??
-            (entityType === "performer" ? event.scene.paths.screenshot : null);
-
           return (
             <HoverPopover
               className="rating-advisor-o-hover"
               content={
-                <div className="rating-advisor-o-popover">
-                  {image && <img alt="" src={image} />}
-                  <strong>
-                    {formatSceneOOrdinalLabelCustom(dot.number)} ·{" "}
-                    {dot.earns ? `+${dot.earns}` : "no points"}
-                  </strong>
-                  <span>{formatODate(event.o_date)}</span>
-                  {entityType === "performer" && event.scene.title && (
-                    <span>{event.scene.title}</span>
-                  )}
-                </div>
+                <OStatsEventCard
+                  event={event}
+                  linkToEntity
+                  points={dot.earns}
+                  withScope={keepPath}
+                />
               }
               enterDelay={80}
               key={dot.number}
-              leaveDelay={0}
-              popoverClassName="rating-advisor-o-popover-shell"
+              leaveDelay={150}
+              popoverClassName="ostats-event-popover"
             >
               {marker}
             </HoverPopover>

@@ -1,3 +1,4 @@
+import { formatAppDateCustom } from "src/utils/appLocale_custom"; // CUSTOM
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import { Button, ButtonGroup, OverlayTrigger, Tooltip } from "react-bootstrap";
 import { useHistory } from "react-router-dom";
@@ -533,7 +534,11 @@ const SceneCardDetails = React.memo(
                 )
             )}
           >
-            {props.scene.effective_date ?? props.scene.date}
+            {
+              formatAppDateCustom(
+                props.scene.effective_date ?? props.scene.date
+              ) /* CUSTOM */
+            }
           </span>
           <SceneCardInsights
             scene={props.scene}

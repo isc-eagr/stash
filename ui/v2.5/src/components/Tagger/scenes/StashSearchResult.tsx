@@ -1,3 +1,4 @@
+import { formatAppDateCustom } from "src/utils/appLocale_custom"; // CUSTOM
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import cx from "classnames";
 import { Badge, Button, Col, Form, Row } from "react-bootstrap";
@@ -573,10 +574,12 @@ const StashSearchResult: React.FC<IStashSearchResultProps> = ({
   };
 
   function renderStudioDate() {
+    // CUSTOM: DD-MMM-YYYY
+    const date = formatAppDateCustom(scene.date);
     const text =
-      scene.studio && scene.date
-        ? `${scene.studio.name} • ${scene.date}`
-        : `${scene.studio?.name ?? scene.date ?? ""}`;
+      scene.studio && date
+        ? `${scene.studio.name} • ${date}`
+        : `${scene.studio?.name ?? date}`;
 
     if (text) {
       return <h5>{text}</h5>;
@@ -620,7 +623,7 @@ const StashSearchResult: React.FC<IStashSearchResultProps> = ({
             exclude={excludedFields[fields.date]}
             setExclude={(v) => setExcludedField(fields.date, v)}
           >
-            {scene.date}
+            {formatAppDateCustom(scene.date) /* CUSTOM */}
           </OptionalField>
         </h5>
       );

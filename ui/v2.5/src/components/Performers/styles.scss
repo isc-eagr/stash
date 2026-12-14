@@ -1033,21 +1033,32 @@
       min-width: 0;
       padding: 0;
 
+      /* Small uppercase labels over bright, heavier values. */
       .detail-item-title {
-        color: rgba(255, 255, 255, 0.62);
-        font-size: 0.68rem;
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.66rem;
         font-weight: 700;
-        letter-spacing: 0.07em;
+        letter-spacing: 0.09em;
+        margin-bottom: 0.15rem;
         text-transform: uppercase;
         width: auto;
       }
 
       .detail-item-value {
+        color: #fff;
+        font-size: 1rem;
+        font-weight: 600;
         min-width: 0;
         overflow-wrap: anywhere;
 
         ul {
           margin-bottom: 0;
+        }
+
+        .height-imperial,
+        .penis-length-imperial,
+        .weight-imperial {
+          font-weight: 400;
         }
       }
     }

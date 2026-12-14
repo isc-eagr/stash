@@ -33,7 +33,8 @@ CREATE TABLE IF NOT EXISTS planner_list_items (
   url TEXT,
   checked BOOLEAN NOT NULL DEFAULT 0,
   checked_at DATETIME,
-  created_at DATETIME NOT NULL
+  created_at DATETIME NOT NULL,
+  position INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS idx_planner_list_items_list ON planner_list_items(list);
 CREATE TABLE IF NOT EXISTS planner_studios (
@@ -57,18 +58,25 @@ CREATE TABLE IF NOT EXISTS planner_reminder_claims (
 );
 `
 
-// ensurePlannerListURLCustom adds the item link to list tables created
-// before it existed.
-func ensurePlannerListURLCustom(ctx context.Context, tx sqlx.ExtContext) ([]string, error) {
+// ensurePlannerListColumnsCustom adds the item link and manual order to list
+// tables created before they existed. Position 0 keeps the old id order.
+func ensurePlannerListColumnsCustom(ctx context.Context, tx sqlx.ExtContext) ([]string, error) {
 	columns, err := tableColumnsCustom(ctx, tx, "planner_list_items")
 	if err != nil {
 		return nil, err
 	}
-	if _, ok := columns["url"]; ok {
-		return nil, nil
+	for _, c := range []struct{ name, def string }{
+		{"url", "url TEXT"},
+		{"position", "position INTEGER NOT NULL DEFAULT 0"},
+	} {
+		if _, ok := columns[c.name]; ok {
+			continue
+		}
+		if _, err := tx.ExecContext(ctx, "ALTER TABLE planner_list_items ADD COLUMN "+c.def); err != nil {
+			return nil, err
+		}
 	}
-	_, err = tx.ExecContext(ctx, "ALTER TABLE planner_list_items ADD COLUMN url TEXT")
-	return nil, err
+	return nil, nil
 }
 
 const plannerLastPhysicalBackupKey = "last_physical_backup"
@@ -146,12 +154,12 @@ ON CONFLICT(studio_id) DO UPDATE SET last_subscribed_on = excluded.last_subscrib
 	return plannerClearClaim(ctx, plannerSubscriptionKey(id))
 }
 
-// PlannerListItems lists open items oldest first, then checked items most
-// recently checked first.
+// PlannerListItems lists open items in their manual order, then checked items
+// most recently checked first.
 func PlannerListItems(ctx context.Context, list models.PlannerListKind) ([]*models.PlannerListItem, error) {
 	ret := []*models.PlannerListItem{}
 	err := dbWrapper.Select(ctx, &ret, `SELECT * FROM planner_list_items WHERE list = ?
-ORDER BY checked, CASE WHEN checked THEN checked_at END DESC, id`, list)
+ORDER BY checked, CASE WHEN checked THEN checked_at END DESC, position, id`, list)
 	return ret, err
 }
 
@@ -166,8 +174,10 @@ func plannerListItem(ctx context.Context, id int) (*models.PlannerListItem, erro
 	return &ret, nil
 }
 
+// PlannerListItemCreate adds the item at the end of its list.
 func PlannerListItemCreate(ctx context.Context, list models.PlannerListKind, name string, url *string) (*models.PlannerListItem, error) {
-	res, err := dbWrapper.Exec(ctx, `INSERT INTO planner_list_items (list, name, url, created_at) VALUES (?, ?, ?, ?)`, list, name, url, time.Now())
+	res, err := dbWrapper.Exec(ctx, `INSERT INTO planner_list_items (list, name, url, created_at, position)
+VALUES (?, ?, ?, ?, (SELECT COALESCE(MAX(position), 0) + 1 FROM planner_list_items WHERE list = ?))`, list, name, url, time.Now(), list)
 	if err != nil {
 		return nil, err
 	}
@@ -206,6 +216,16 @@ func PlannerListItemUpdate(ctx context.Context, id int, name, url *string, check
 		return nil, err
 	}
 	return plannerListItem(ctx, id)
+}
+
+// PlannerListItemsReorder saves the given order of ids.
+func PlannerListItemsReorder(ctx context.Context, ids []int) error {
+	for i, id := range ids {
+		if _, err := dbWrapper.Exec(ctx, `UPDATE planner_list_items SET position = ? WHERE id = ?`, i+1, id); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func PlannerListItemsDestroy(ctx context.Context, ids []int) error {

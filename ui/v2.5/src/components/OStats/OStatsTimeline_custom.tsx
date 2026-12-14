@@ -24,7 +24,9 @@ import {
   makeOStatsSceneEventUrl,
 } from "src/utils/oStatsNavigation_custom";
 import TextUtils from "src/utils/text";
+import { getRatingAdvisorOBonusCustom } from "src/components/Shared/ratingAdvisorScales_custom";
 import {
+  formatOPointsLabelCustom,
   formatSceneOOrdinalLabelCustom,
   shouldShowSceneOOrdinalChipCustom,
 } from "./oStatsEventPresentation_custom";
@@ -46,6 +48,7 @@ import {
   type AmateurMarked,
 } from "./oStatsAmateur_custom";
 import { OStatsAmateurNotice } from "./OStatsAmateurNotice_custom";
+import "./oStatsEventCard_custom.scss";
 import {
   useBothOStatsQueriesCustom,
   type IAmateurOStats,
@@ -108,6 +111,124 @@ const OStatsEventLink: React.FC<
     >
       {children}
     </Link>
+  );
+};
+
+// CUSTOM: one O event card, shared by the O Stats timelines and the O dot
+// hovers on Vato Detail and the Rating Advisor.
+export const OStatsEventCard: React.FC<{
+  event: TimelineEvent;
+  linkToEntity: boolean;
+  withScope: (path: string) => string;
+  amateur?: IAmateurOStats;
+  // The timeline's shared scene, whose identity the card then leaves out.
+  commonScene?: ReturnType<typeof commonOStatsTimelineSceneCustom>;
+  // Rating points this O earns; defaults to its scene O Count bonus. The O
+  // tracks pass the points of the dot it belongs to (a vato's own bonus).
+  points?: number;
+  as?: "li" | "div";
+}> = ({
+  event,
+  linkToEntity,
+  withScope,
+  amateur,
+  commonScene,
+  points = getRatingAdvisorOBonusCustom("scene", event.scene_o_number),
+  as: Element = "div",
+}) => {
+  const isAmateur = !!event.amateur;
+  const scenePath = makeOStatsSceneEventUrl(
+    event.scene.id,
+    event.video_timestamp,
+    linkToEntity,
+    event.release_id
+  );
+
+  return (
+    <Element className="ostats-event">
+      <OStatsTimestampImage event={event} />
+      <div className="ostats-event-body">
+        <div className="ostats-event-time">
+          {formatODate(event.o_date)}
+          {event.is_first_for_scene && (
+            <span className="ostats-event-new">NEW</span>
+          )}
+          {shouldShowSceneOOrdinalChipCustom(event.is_first_for_scene) && (
+            <span className="ostats-event-ordinal">
+              {formatSceneOOrdinalLabelCustom(event.scene_o_number)}
+            </span>
+          )}
+          <span className="ostats-event-points" data-earns={points > 0}>
+            {formatOPointsLabelCustom(points)}
+          </span>
+          {/* CUSTOM */}
+          {isAmateur && <span className="ostats-event-ordinal">Amateur</span>}
+        </div>
+        <OStatsEventLink
+          className="ostats-event-title"
+          path={scenePath}
+          isAmateur={isAmateur}
+          amateur={amateur}
+          withScope={withScope}
+        >
+          {/* CUSTOM: keep the seek link while dropping repeated scene identity. */}
+          {commonScene
+            ? event.video_timestamp != null
+              ? TextUtils.secondsToTimestamp(event.video_timestamp)
+              : "Open scene"
+            : event.scene.title || `Scene ${event.scene.id}`}
+        </OStatsEventLink>
+        <div className="ostats-event-meta">
+          {!commonScene &&
+            event.video_timestamp !== null &&
+            event.video_timestamp !== undefined && (
+              <span>{TextUtils.secondsToTimestamp(event.video_timestamp)}</span>
+            )}
+          {!commonScene &&
+            event.scene.studio && ( // CUSTOM
+              <span>{event.scene.studio.name}</span>
+            )}
+          {!commonScene &&
+            event.scene.performers.length > 0 && ( // CUSTOM
+              <span>
+                {event.scene.performers.map((performer, index) => (
+                  <React.Fragment key={performer.id}>
+                    {index > 0 && ", "}
+                    <OStatsEventLink
+                      className="ostats-event-performer"
+                      path={makeOStatsPerformerUrl(performer.id, linkToEntity)}
+                      isAmateur={isAmateur}
+                      amateur={amateur}
+                      withScope={withScope}
+                    >
+                      {performer.name}
+                    </OStatsEventLink>
+                  </React.Fragment>
+                ))}
+              </span>
+            )}
+        </div>
+        {event.associated_tags.length > 0 && (
+          <div
+            className="ostats-event-tags"
+            aria-label="Associated marker tags"
+          >
+            {event.associated_tags.map((tag) => (
+              <OStatsEventLink
+                className="ostats-event-tag"
+                key={tag.id}
+                path={`/ostats/tag/${tag.id}`}
+                isAmateur={isAmateur}
+                amateur={amateur}
+                withScope={withScope}
+              >
+                {tag.name}
+              </OStatsEventLink>
+            ))}
+          </div>
+        )}
+      </div>
+    </Element>
   );
 };
 
@@ -177,111 +298,17 @@ export const OStatsEventList: React.FC<{
         <div className="ostats-empty">{emptyLabel}</div>
       ) : (
         <ol className="ostats-timeline">
-          {events.map((event) => {
-            const isAmateur = !!event.amateur; // CUSTOM
-            const scenePath = makeOStatsSceneEventUrl(
-              event.scene.id,
-              event.video_timestamp,
-              linkToEntity,
-              event.release_id
-            );
-
-            return (
-              <li
-                className="ostats-event"
-                key={amateurRowKeyCustom(event.id, isAmateur)} // CUSTOM
-              >
-                <OStatsTimestampImage event={event} />
-                <div className="ostats-event-body">
-                  <div className="ostats-event-time">
-                    {formatODate(event.o_date)}
-                    {event.is_first_for_scene && (
-                      <span className="ostats-event-new">NEW</span>
-                    )}
-                    {shouldShowSceneOOrdinalChipCustom(
-                      event.is_first_for_scene
-                    ) && (
-                      <span className="ostats-event-ordinal">
-                        {formatSceneOOrdinalLabelCustom(event.scene_o_number)}
-                      </span>
-                    )}
-                    {/* CUSTOM */}
-                    {isAmateur && (
-                      <span className="ostats-event-ordinal">Amateur</span>
-                    )}
-                  </div>
-                  <OStatsEventLink
-                    className="ostats-event-title"
-                    path={scenePath}
-                    isAmateur={isAmateur}
-                    amateur={amateur}
-                    withScope={withScope}
-                  >
-                    {/* CUSTOM: keep the seek link while dropping repeated scene identity. */}
-                    {commonScene
-                      ? event.video_timestamp != null
-                        ? TextUtils.secondsToTimestamp(event.video_timestamp)
-                        : "Open scene"
-                      : event.scene.title || `Scene ${event.scene.id}`}
-                  </OStatsEventLink>
-                  <div className="ostats-event-meta">
-                    {!commonScene &&
-                      event.video_timestamp !== null &&
-                      event.video_timestamp !== undefined && (
-                        <span>
-                          {TextUtils.secondsToTimestamp(event.video_timestamp)}
-                        </span>
-                      )}
-                    {!commonScene &&
-                      event.scene.studio && ( // CUSTOM
-                        <span>{event.scene.studio.name}</span>
-                      )}
-                    {!commonScene &&
-                      event.scene.performers.length > 0 && ( // CUSTOM
-                        <span>
-                          {event.scene.performers.map((performer, index) => (
-                            <React.Fragment key={performer.id}>
-                              {index > 0 && ", "}
-                              <OStatsEventLink
-                                className="ostats-event-performer"
-                                path={makeOStatsPerformerUrl(
-                                  performer.id,
-                                  linkToEntity
-                                )}
-                                isAmateur={isAmateur}
-                                amateur={amateur}
-                                withScope={withScope}
-                              >
-                                {performer.name}
-                              </OStatsEventLink>
-                            </React.Fragment>
-                          ))}
-                        </span>
-                      )}
-                  </div>
-                  {event.associated_tags.length > 0 && (
-                    <div
-                      className="ostats-event-tags"
-                      aria-label="Associated marker tags"
-                    >
-                      {event.associated_tags.map((tag) => (
-                        <OStatsEventLink
-                          className="ostats-event-tag"
-                          key={tag.id}
-                          path={`/ostats/tag/${tag.id}`}
-                          isAmateur={isAmateur}
-                          amateur={amateur}
-                          withScope={withScope}
-                        >
-                          {tag.name}
-                        </OStatsEventLink>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </li>
-            );
-          })}
+          {events.map((event) => (
+            <OStatsEventCard
+              amateur={amateur}
+              as="li"
+              commonScene={commonScene}
+              event={event}
+              key={amateurRowKeyCustom(event.id, !!event.amateur)} // CUSTOM
+              linkToEntity={linkToEntity}
+              withScope={withScope}
+            />
+          ))}
         </ol>
       )}
     </>

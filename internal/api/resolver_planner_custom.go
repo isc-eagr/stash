@@ -199,14 +199,35 @@ func (r *mutationResolver) PlannerListItemUpdate(ctx context.Context, input Plan
 	return ret, err
 }
 
-func (r *mutationResolver) PlannerListItemsDestroy(ctx context.Context, ids []string) (bool, error) {
-	intIDs := make([]int, 0, len(ids))
+func plannerIDs(ids []string) ([]int, error) {
+	ret := make([]int, 0, len(ids))
 	for _, id := range ids {
 		intID, err := strconv.Atoi(id)
 		if err != nil {
-			return false, fmt.Errorf("%w: invalid id", ErrInput)
+			return nil, fmt.Errorf("%w: invalid id", ErrInput)
 		}
-		intIDs = append(intIDs, intID)
+		ret = append(ret, intID)
+	}
+	return ret, nil
+}
+
+func (r *mutationResolver) PlannerListItemsReorder(ctx context.Context, ids []string) (bool, error) {
+	intIDs, err := plannerIDs(ids)
+	if err != nil {
+		return false, err
+	}
+	if err := r.withTxn(ctx, func(ctx context.Context) error {
+		return sqlite.PlannerListItemsReorder(ctx, intIDs)
+	}); err != nil {
+		return false, err
+	}
+	return true, nil
+}
+
+func (r *mutationResolver) PlannerListItemsDestroy(ctx context.Context, ids []string) (bool, error) {
+	intIDs, err := plannerIDs(ids)
+	if err != nil {
+		return false, err
 	}
 	if err := r.withTxn(ctx, func(ctx context.Context) error {
 		return sqlite.PlannerListItemsDestroy(ctx, intIDs)

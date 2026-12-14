@@ -123,13 +123,13 @@ try {
   );
   assert.equal(
     await chart
-      .locator('.progress-activity-day[aria-label^="22/09/2026:"] strong')
+      .locator('.progress-activity-day[aria-label^="22-Sep-2026:"] strong')
       .innerText(),
     "0"
   );
   assert.equal(
     await chart
-      .locator('.progress-activity-day[aria-label^="25/09/2026:"] strong')
+      .locator('.progress-activity-day[aria-label^="25-Sep-2026:"] strong')
       .count(),
     0
   );
@@ -154,7 +154,7 @@ try {
     );
     if (mode === "Monthly") {
       const cell = chart.locator(
-        '.progress-activity-day[aria-label^="23/09/2026:"]'
+        '.progress-activity-day[aria-label^="23-Sep-2026:"]'
       );
       await cell.focus();
       assert.match(
@@ -165,7 +165,7 @@ try {
       assert.equal(await page.evaluate(() => window.selectedDay), "2026-09-23");
       assert.equal(
         await chart
-          .locator('.progress-activity-day[aria-label^="25/09/2026:"]')
+          .locator('.progress-activity-day[aria-label^="25-Sep-2026:"]')
           .isDisabled(),
         true
       );
@@ -199,7 +199,7 @@ try {
   );
   assert.equal(
     await chart.getByLabel("Choose date", { exact: true }).inputValue(),
-    "24/09/2026"
+    "24-Sep-2026"
   );
   await chart.getByRole("button", { name: "7d", exact: true }).click();
   assert.equal(
@@ -215,7 +215,7 @@ try {
   await chart.getByRole("button", { name: "Previous", exact: true }).click();
   assert.equal(
     await chart.getByLabel("Choose date", { exact: true }).inputValue(),
-    "23/09/2026"
+    "23-Sep-2026"
   );
   await chart.getByRole("button", { name: "Monthly", exact: true }).click();
   assert.equal(
@@ -227,11 +227,11 @@ try {
     .click();
   assert.equal(
     await chart.getByLabel("Choose date", { exact: true }).inputValue(),
-    "23/09/2026"
+    "23-Sep-2026"
   );
   await chart.getByRole("button", { name: "Current", exact: true }).click();
   const totalPoint = chart.locator(
-    '.task-progress-history-chart-day-target[aria-label^="23/09/2026:"]'
+    '.task-progress-history-chart-day-target[aria-label^="23-Sep-2026:"]'
   );
   await totalPoint.focus();
   assert.match(

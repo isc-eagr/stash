@@ -20,7 +20,6 @@ export type ActivityStatsChartsData = Pick<
 interface IProps {
   stats: ActivityStatsChartsData;
   className?: string;
-  compact?: boolean;
   only?: "activity" | "quality";
   activeSortBy?: string;
   // Stats panel: a text legend under the bars instead of boxes.
@@ -30,7 +29,6 @@ interface IProps {
 export const ActivityStatsCharts: React.FC<IProps> = ({
   stats,
   className = "",
-  compact = false,
   only,
   activeSortBy,
   legend,
@@ -110,7 +108,6 @@ export const ActivityStatsCharts: React.FC<IProps> = ({
       <SceneActivityMetrics
         activityMetrics={activityMetrics}
         className="scene-activity-metrics--stats"
-        compact={compact}
         legend={legend}
         only={only}
         activeSortBy={activeSortBy}

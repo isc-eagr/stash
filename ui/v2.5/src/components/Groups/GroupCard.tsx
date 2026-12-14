@@ -1,3 +1,4 @@
+import { formatAppDateCustom } from "src/utils/appLocale_custom"; // CUSTOM
 import React, { useMemo } from "react";
 import { Button, ButtonGroup } from "react-bootstrap";
 import * as GQL from "src/core/generated-graphql";
@@ -273,7 +274,7 @@ export const GroupCard: React.FC<IProps> = PatchComponent(
                   catalogCardSortHighlightClassCustom(activeSortBy, "date")
               )}
             >
-              {group.date}
+              {formatAppDateCustom(group.date) /* CUSTOM */}
             </span>
             <TruncatedText
               className="group-card__description"

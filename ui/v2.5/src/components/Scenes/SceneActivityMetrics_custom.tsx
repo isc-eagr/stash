@@ -26,8 +26,6 @@ interface ISceneActivityMetricsProps {
   sceneId: string;
   className?: string;
   activityMetrics?: SceneActivityMetricRows;
-  // Bars with a small legend instead of boxes (studio cards).
-  compact?: boolean;
   // Just one of the two groups; both by default.
   only?: "activity" | "quality";
   activeSortBy?: string;
@@ -39,8 +37,6 @@ interface ISceneActivityMetricBoxProps {
   sceneId: string;
   metric: SceneActivityMetric;
   control?: React.ReactNode;
-  // Legend-sized: color dot, icon, and percentage only.
-  compact?: boolean;
   activeSortBy?: string;
   // Text legend: the label replaces the icon, the time follows the percent.
   legend?: boolean;
@@ -65,7 +61,6 @@ export const SceneActivityMetricBox: React.FC<ISceneActivityMetricBoxProps> = ({
   sceneId,
   metric,
   control,
-  compact = false,
   activeSortBy,
   legend = false,
 }) => {
@@ -135,11 +130,9 @@ export const SceneActivityMetricBox: React.FC<ISceneActivityMetricBoxProps> = ({
         className={cx(
           "scene-activity-metric",
           "scene-activity-metric--" + metric.key,
-          compact
-            ? "scene-activity-metric--compact"
-            : isActivity
-              ? "scene-activity-metric--composition"
-              : "scene-activity-metric--quality",
+          isActivity
+            ? "scene-activity-metric--composition"
+            : "scene-activity-metric--quality",
           catalogCardSortHighlightClassCustom(
             activeSortBy,
             `${metric.key}_activity_percent`
@@ -148,15 +141,6 @@ export const SceneActivityMetricBox: React.FC<ISceneActivityMetricBoxProps> = ({
         aria-label={tooltip}
         role="group"
       >
-        {compact && (
-          <span
-            aria-hidden="true"
-            className="scene-activity-metric__swatch"
-            style={{
-              backgroundColor: getMetricColor(metric, ACTIVITY_PIE_COLORS.solo),
-            }}
-          />
-        )}
         {legend ? (
           <span className="scene-activity-metric__label">
             {legendLabels[metric.key] ?? metric.label}
@@ -177,24 +161,17 @@ export const SceneActivityMetricBox: React.FC<ISceneActivityMetricBoxProps> = ({
               </span>
             </>
           ) : (
-            <strong>
-              {compact ? `${metric.percent}%` : formatMetricValue(metric)}
-            </strong>
+            <strong>{formatMetricValue(metric)}</strong>
           )}
-          {!compact &&
-            isActivity &&
-            metric.outstandingPercent !== undefined && (
-              <small className="scene-activity-metric__outstanding-copy">
-                <Icon icon={faStar} aria-hidden="true" />
-                <span>
-                  {metric.outstandingPercent}% (
-                  {TextUtils.secondsToTimestamp(
-                    metric.outstandingDuration ?? 0
-                  )}
-                  )
-                </span>
-              </small>
-            )}
+          {isActivity && metric.outstandingPercent !== undefined && (
+            <small className="scene-activity-metric__outstanding-copy">
+              <Icon icon={faStar} aria-hidden="true" />
+              <span>
+                {metric.outstandingPercent}% (
+                {TextUtils.secondsToTimestamp(metric.outstandingDuration ?? 0)})
+              </span>
+            </small>
+          )}
         </span>
         {control}
       </div>
@@ -257,7 +234,6 @@ export const SceneActivityMetrics: React.FC<ISceneActivityMetricsProps> = ({
   sceneId,
   className,
   activityMetrics,
-  compact = false,
   only,
   activeSortBy,
   legend = false,
@@ -266,22 +242,14 @@ export const SceneActivityMetrics: React.FC<ISceneActivityMetricsProps> = ({
 
   if (!activityMetrics) return null;
 
-  // The compact legend only lists what the bars draw.
-  const isShown = (metric: SceneActivityMetric) =>
-    (metric.duration ?? 0) > 0 && (!compact || metric.showPercent !== false);
+  const isShown = (metric: SceneActivityMetric) => (metric.duration ?? 0) > 0;
   const qualityMetrics =
     only === "activity" ? [] : activityMetrics.quality.filter(isShown);
   const visibleActivityMetrics =
     only === "quality" ? [] : activityMetrics.activity.filter(isShown);
 
   return (
-    <div
-      className={cx(
-        "scene-activity-metrics",
-        compact && "scene-activity-metrics--compact",
-        className
-      )}
-    >
+    <div className={cx("scene-activity-metrics", className)}>
       {visibleActivityMetrics.length > 0 && (
         <div className="scene-activity-metrics__group scene-activity-metrics__group--composition">
           <div className="scene-activity-metrics__group-label">
@@ -295,7 +263,6 @@ export const SceneActivityMetrics: React.FC<ISceneActivityMetricsProps> = ({
           <div className="scene-activity-metrics__row scene-activity-metrics__row--composition">
             {visibleActivityMetrics.map((metric) => (
               <SceneActivityMetricBox
-                compact={compact}
                 activeSortBy={activeSortBy}
                 key={metric.key}
                 legend={legend}
@@ -313,7 +280,6 @@ export const SceneActivityMetrics: React.FC<ISceneActivityMetricsProps> = ({
           <div className="scene-activity-metrics__row scene-activity-metrics__row--quality">
             {qualityMetrics.map((metric) => (
               <SceneActivityMetricBox
-                compact={compact}
                 activeSortBy={activeSortBy}
                 key={metric.key}
                 legend={legend}

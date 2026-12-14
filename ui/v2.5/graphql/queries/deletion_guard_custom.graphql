@@ -1,0 +1,20 @@
+# CUSTOM: Deletion guard checks for the delete dialogs.
+query DeletionGuard($entity: DeletionGuardEntity!, $ids: [ID!]!) {
+  deletionGuard(entity: $entity, ids: $ids) {
+    id
+    name
+    o_count
+    tier
+    gold_vatos {
+      id
+      name
+      image_path
+    }
+    last_vatos {
+      id
+      name
+      image_path
+    }
+    facial_count
+  }
+}

@@ -1,4 +1,4 @@
-import { getAppLocaleCustom } from "src/utils/appLocale_custom"; // CUSTOM
+import { formatAppDateCustom } from "src/utils/appLocale_custom"; // CUSTOM
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Button, ButtonGroup } from "react-bootstrap";
 import { Helmet } from "react-helmet";
@@ -41,13 +41,7 @@ type GEVICache = {
 
 function formatDate(value?: string) {
   if (!value) return "";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat(getAppLocaleCustom(), {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  }).format(date);
+  return formatAppDateCustom(value);
 }
 
 function imageSource(item: GEVIItem) {

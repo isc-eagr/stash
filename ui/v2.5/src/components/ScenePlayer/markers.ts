@@ -1,4 +1,4 @@
-import { getAppLocaleCustom } from "src/utils/appLocale_custom"; // CUSTOM
+import { formatAppDateTimeCustom } from "src/utils/appLocale_custom"; // CUSTOM
 import videojs, { VideoJsPlayer } from "video.js";
 import {
   getSceneMarkerTimestampPickerHorizontalLayout,
@@ -1269,15 +1269,7 @@ class MarkersPlugin extends videojs.getPlugin("plugin") {
       dot.className = "vjs-o-timestamp-marker";
       dot.style.left = `calc(${(ts / duration) * 100}% - 3px)`;
       // CUSTOM: tooltip shows the date the O was recorded
-      const label = date
-        ? new Date(date).toLocaleString(getAppLocaleCustom(), {
-            year: "numeric",
-            month: "short",
-            day: "numeric",
-            hour: "numeric",
-            minute: "2-digit",
-          })
-        : "O";
+      const label = date ? formatAppDateTimeCustom(date) : "O";
 
       dot.addEventListener("click", () => this.player.currentTime(ts));
       dot.addEventListener("mouseenter", () => {

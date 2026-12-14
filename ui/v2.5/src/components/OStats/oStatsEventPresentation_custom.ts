@@ -7,6 +7,12 @@ export function formatSceneOOrdinalLabelCustom(ordinal: number): string {
   return `${ordinal}${suffix} O`;
 }
 
+// The points chip on an O event card: "+2 pts", or "0 pts" for an O that
+// adds nothing.
+export function formatOPointsLabelCustom(points: number): string {
+  return points > 0 ? `+${points} pts` : "0 pts";
+}
+
 export function shouldShowSceneOOrdinalChipCustom(
   isFirstForScene: boolean
 ): boolean {

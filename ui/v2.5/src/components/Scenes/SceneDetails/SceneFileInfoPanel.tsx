@@ -1,11 +1,7 @@
+import { formatAppDateTimeCustom } from "src/utils/appLocale_custom"; // CUSTOM
 import React, { useCallback, useMemo, useState } from "react";
 import { Accordion, Button, Card } from "react-bootstrap";
-import {
-  FormattedMessage,
-  FormattedNumber,
-  FormattedTime,
-  useIntl,
-} from "react-intl";
+import { FormattedMessage, FormattedNumber, useIntl } from "react-intl";
 import { useHistory } from "react-router-dom";
 import { TruncatedText } from "src/components/Shared/TruncatedText";
 import { DeleteFilesDialog } from "src/components/Shared/DeleteFilesDialog";
@@ -96,11 +92,7 @@ const FileInfoPanel: React.FC<IFileInfoPanelProps> = (
           </span>
         </TextField>
         <TextField id="file_mod_time">
-          <FormattedTime
-            dateStyle="medium"
-            timeStyle="medium"
-            value={props.file.mod_time ?? 0}
-          />
+          {formatAppDateTimeCustom(props.file.mod_time) /* CUSTOM */}
         </TextField>
         <TextField
           id="duration"

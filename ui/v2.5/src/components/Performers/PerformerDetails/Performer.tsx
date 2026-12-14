@@ -684,6 +684,7 @@ const PerformerPage: React.FC<IProps> = PatchComponent(
                     {identity}
                   </div>
                   <DetailsEditNavbar
+                    deletionGuard={{ entity: GQL.DeletionGuardEntity.Performer, id: performer.id }} // CUSTOM
                     objectName={
                       performer?.name ?? intl.formatMessage({ id: "performer" })
                     }

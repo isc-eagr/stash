@@ -89,7 +89,7 @@ assert.match(
   "previous close → done / total and the left badge follow the percentage"
 );
 assert.match(markup, /1 tracker · /);
-assert.match(markup, /31\/12\/2026/);
+assert.match(markup, /31-Dec-2026/);
 assert.equal(
   (markup.match(/class="progress-medal-coin /g) ?? []).length,
   4,

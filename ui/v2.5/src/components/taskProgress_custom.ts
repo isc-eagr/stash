@@ -1,4 +1,4 @@
-import { getAppLocaleCustom } from "src/utils/appLocale_custom";
+import { formatAppDateCustom } from "src/utils/appLocale_custom";
 export interface ITaskProgressHistoryEntry {
   date: string;
   completed: number;
@@ -393,12 +393,9 @@ function padTaskProgressDatePart(value: number): string {
 }
 
 export function formatTaskProgressDate(value: string | Date): string {
-  if (value instanceof Date)
-    return value.toLocaleDateString(getAppLocaleCustom());
+  if (value instanceof Date) return formatAppDateCustom(value);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
-  const date = new Date(`${value}T00:00:00Z`);
-  if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleDateString(getAppLocaleCustom(), { timeZone: "UTC" });
+  return formatAppDateCustom(value);
 }
 
 export function taskProgressLocalDateToISO(value: Date): string {

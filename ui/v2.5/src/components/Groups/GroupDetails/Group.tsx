@@ -1,3 +1,4 @@
+import { useDeletionGuard } from "src/components/Shared/DeletionGuard"; // CUSTOM
 import React, { useEffect, useMemo, useState } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
 import { Helmet } from "react-helmet";
@@ -299,6 +300,13 @@ const GroupPage: React.FC<IProps> = PatchComponent(
       setBackImage(undefined);
     }
 
+    // CUSTOM: items with O's can't be deleted; warnings need confirming.
+    const deletionGuard = useDeletionGuard(
+      GQL.DeletionGuardEntity.Group,
+      [group.id],
+      isDeleteAlertOpen
+    );
+
     function renderDeleteAlert() {
       return (
         <ModalComponent
@@ -310,6 +318,7 @@ const GroupPage: React.FC<IProps> = PatchComponent(
             onClick: onDelete,
           }}
           cancel={{ onClick: () => setIsDeleteAlertOpen(false) }}
+          disabled={!deletionGuard.canDelete} // CUSTOM
         >
           <p>
             <FormattedMessage
@@ -321,6 +330,8 @@ const GroupPage: React.FC<IProps> = PatchComponent(
               }}
             />
           </p>
+          {/* CUSTOM */}
+          {deletionGuard.content}
         </ModalComponent>
       );
     }
@@ -436,6 +447,7 @@ const GroupPage: React.FC<IProps> = PatchComponent(
                   />
                 ) : (
                   <DetailsEditNavbar
+                    deletionGuard={{ entity: GQL.DeletionGuardEntity.Group, id: group.id }} // CUSTOM
                     objectName={group.name}
                     isNew={false}
                     isEditing={isEditing}

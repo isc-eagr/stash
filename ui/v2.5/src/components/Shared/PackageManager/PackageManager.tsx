@@ -1,3 +1,4 @@
+import { formatAppDateTimeCustom } from "src/utils/appLocale_custom"; // CUSTOM
 import { Button, Form, Table } from "react-bootstrap";
 import React, { useState, useMemo, useEffect } from "react";
 import { FormattedMessage, IntlShape, useIntl } from "react-intl";
@@ -32,19 +33,11 @@ function displayVersion(intl: IntlShape, version: string | undefined | null) {
   return version;
 }
 
-function displayDate(intl: IntlShape, date: string | undefined | null) {
+function displayDate(date: string | undefined | null) {
   if (!date) return;
 
-  const d = new Date(date);
-
-  return `${intl.formatDate(d, {
-    timeZone: "utc",
-  })} ${intl.formatTime(d, {
-    timeZone: "utc",
-    hour: "numeric",
-    minute: "numeric",
-    second: "numeric",
-  })}`;
+  // CUSTOM: DD-MMM-YYYY HH:mm
+  return formatAppDateTimeCustom(date, { utc: true });
 }
 
 interface IMatchedPackage<T> {
@@ -134,7 +127,7 @@ const InstalledPackageRow: React.FC<{
         <span className="package-version">
           {displayVersion(intl, pkg.version)}
         </span>
-        <span className="package-date">{displayDate(intl, pkg.date)}</span>
+        <span className="package-date">{displayDate(pkg.date)}</span>
       </td>
       {updatesLoaded && pkg.source_package && (
         <td>
@@ -143,7 +136,7 @@ const InstalledPackageRow: React.FC<{
             {updateAvailable && <Icon icon={faAnglesUp} />}
           </span>
           <span className="package-latest-date">
-            {displayDate(intl, pkg.source_package.date)}
+            {displayDate(pkg.source_package.date)}
           </span>
         </td>
       )}
@@ -701,7 +694,7 @@ const AvailablePackageRow: React.FC<{
         <span className="package-version">
           {displayVersion(intl, pkg.version)}
         </span>
-        <span className="package-date">{displayDate(intl, pkg.date)}</span>
+        <span className="package-date">{displayDate(pkg.date)}</span>
       </td>
       <td>
         {renderRequiredBy()}

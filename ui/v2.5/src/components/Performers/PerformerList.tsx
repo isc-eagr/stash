@@ -498,6 +498,7 @@ export const FilteredPerformerList = PatchComponent(
           singularEntity={intl.formatMessage({ id: "performer" })}
           pluralEntity={intl.formatMessage({ id: "performers" })}
           destroyMutation={usePerformersDestroy}
+          deletionGuardEntity={GQL.DeletionGuardEntity.Performer} // CUSTOM
         />
       );
     }

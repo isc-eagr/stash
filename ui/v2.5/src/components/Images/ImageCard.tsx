@@ -1,3 +1,4 @@
+import { formatAppDateCustom } from "src/utils/appLocale_custom"; // CUSTOM
 import React, { MouseEvent, useMemo } from "react";
 import { Button, ButtonGroup } from "react-bootstrap";
 import cx from "classnames";
@@ -209,7 +210,7 @@ const ImageCardDetails = PatchComponent(
               catalogCardSortHighlightClassCustom(props.activeSortBy, "date")
           )}
         >
-          {props.image.date}
+          {formatAppDateCustom(props.image.date) /* CUSTOM */}
         </span>
         <TruncatedText
           className="image-card__description"

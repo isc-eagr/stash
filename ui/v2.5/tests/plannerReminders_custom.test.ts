@@ -6,6 +6,9 @@ import {
   plannerBackupReminder,
   plannerDayString,
   plannerReminders,
+  plannerStudioAgeLevel,
+  plannerStudioReminder,
+  plannerStudioReminders,
   plannerSubscriptionReminder,
 } from "../src/components/Planner/plannerReminders_custom.ts";
 
@@ -151,3 +154,55 @@ assert.deepEqual(
   ["subscription:7", "backup"]
 );
 assert.equal(plannerAgeText("2023-06-01", at("2026-12-04")), "3 years");
+
+// Studio age colors: green under 4 months, yellow 4-8, orange 8-12, red 12+.
+assert.equal(plannerStudioAgeLevel("2026-08-05", at("2026-12-04")), "green");
+assert.equal(plannerStudioAgeLevel("2026-08-04", at("2026-12-04")), "yellow");
+assert.equal(plannerStudioAgeLevel("2026-04-05", at("2026-12-04")), "yellow");
+assert.equal(plannerStudioAgeLevel("2026-04-04", at("2026-12-04")), "orange");
+assert.equal(plannerStudioAgeLevel("2025-12-05", at("2026-12-04")), "orange");
+assert.equal(plannerStudioAgeLevel("2025-12-04", at("2026-12-04")), "red");
+assert.equal(plannerStudioAgeLevel("", at("2026-12-04")), undefined);
+
+// Studio toasts: resubscribe only, from 12 months, a new slot every 2 weeks.
+const studio = (last_subscribed_on: string | null, resubscribe = true) => ({
+  id: "3",
+  resubscribe,
+  last_subscribed_on,
+  studio: { name: "Studio" },
+});
+assert.equal(
+  plannerStudioReminder(studio("2025-12-05"), at("2026-12-04")),
+  undefined
+);
+assert.equal(
+  plannerStudioReminder(studio("2025-12-04", false), at("2026-12-04")),
+  undefined
+);
+assert.equal(plannerStudioReminder(studio(null), at("2026-12-04")), undefined);
+assert.deepEqual(
+  plannerStudioReminder(studio("2025-12-04"), at("2026-12-04")),
+  {
+    key: "studio:3",
+    slot: "2025-12-04:0",
+    level: "red",
+    title: "Resubscribe to Studio",
+    detail: "Last subscription was 12 months ago",
+    tab: "studios",
+  }
+);
+assert.equal(
+  plannerStudioReminder(studio("2025-12-04"), at("2026-12-17"))?.slot,
+  "2025-12-04:0"
+);
+assert.equal(
+  plannerStudioReminder(studio("2025-12-04"), at("2026-12-18"))?.slot,
+  "2025-12-04:1"
+);
+assert.deepEqual(
+  plannerStudioReminders(
+    [studio("2025-01-01"), { ...studio("2026-11-01"), id: "4" }],
+    at("2026-12-04")
+  ).map((r) => r.key),
+  ["studio:3"]
+);

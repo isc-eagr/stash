@@ -186,26 +186,67 @@ func TestPlannerSettingsAndClaimsCustom(t *testing.T) {
 	assert.Equal(t, []string{"subscription:1"}, claimed, "a slot notifies once")
 }
 
-// List tables from before item links get the column; a second start changes nothing.
-func TestPlannerListURLUpgradeCustom(t *testing.T) {
+// List tables from before item links and manual order get the columns, keeping
+// the old order; a second start changes nothing.
+func TestPlannerListColumnsUpgradeCustom(t *testing.T) {
 	db, err := sqlx.Open(sqlite3Driver, ":memory:")
 	require.NoError(t, err)
 	db.SetMaxOpenConns(1)
 	t.Cleanup(func() { require.NoError(t, db.Close()) })
 	_, err = db.Exec(`CREATE TABLE planner_list_items (id INTEGER PRIMARY KEY AUTOINCREMENT, list TEXT NOT NULL, name TEXT NOT NULL,
   checked BOOLEAN NOT NULL DEFAULT 0, checked_at DATETIME, created_at DATETIME NOT NULL);
-INSERT INTO planner_list_items (id, list, name, created_at) VALUES (4, 'WISHLIST', 'Kept', CURRENT_TIMESTAMP);`)
+INSERT INTO planner_list_items (id, list, name, created_at) VALUES (4, 'WISHLIST', 'Kept', CURRENT_TIMESTAMP),
+  (5, 'WISHLIST', 'Later', CURRENT_TIMESTAMP);`)
 	require.NoError(t, err)
 
 	ctx := context.Background()
-	_, err = ensurePlannerListURLCustom(ctx, db)
+	_, err = ensurePlannerListColumnsCustom(ctx, db)
 	require.NoError(t, err)
 	columns, err := tableColumnsCustom(ctx, db, "planner_list_items")
 	require.NoError(t, err)
 	assert.Contains(t, columns, "url")
-	var name string
-	require.NoError(t, db.Get(&name, `SELECT name FROM planner_list_items WHERE id = 4`))
-	assert.Equal(t, "Kept", name)
-	_, err = ensurePlannerListURLCustom(ctx, db)
+	assert.Contains(t, columns, "position")
+	var names []string
+	require.NoError(t, db.Select(&names, `SELECT name FROM planner_list_items ORDER BY position, id`))
+	assert.Equal(t, []string{"Kept", "Later"}, names)
+	_, err = ensurePlannerListColumnsCustom(ctx, db)
 	require.NoError(t, err)
+}
+
+func TestPlannerListItemsReorderCustom(t *testing.T) {
+	ctx, _ := newPlannerDBCustom(t)
+
+	var ids []int
+	for _, name := range []string{"A", "B", "C"} {
+		item, err := PlannerListItemCreate(ctx, models.PlannerListKindWishlist, name, nil)
+		require.NoError(t, err)
+		ids = append(ids, item.ID)
+	}
+	other, err := PlannerListItemCreate(ctx, models.PlannerListKindChecklist, "Other", nil)
+	require.NoError(t, err)
+	assert.Equal(t, 1, other.Position, "each list numbers its own items")
+
+	require.NoError(t, PlannerListItemsReorder(ctx, []int{ids[2], ids[0], ids[1]}))
+	_, err = PlannerListItemCreate(ctx, models.PlannerListKindWishlist, "D", nil)
+	require.NoError(t, err)
+
+	names := func() []string {
+		items, err := PlannerListItems(ctx, models.PlannerListKindWishlist)
+		require.NoError(t, err)
+		ret := []string{}
+		for _, i := range items {
+			ret = append(ret, i.Name)
+		}
+		return ret
+	}
+	assert.Equal(t, []string{"C", "A", "B", "D"}, names(), "new items go last")
+
+	checked := true
+	_, err = PlannerListItemUpdate(ctx, ids[2], nil, nil, &checked)
+	require.NoError(t, err)
+	assert.Equal(t, []string{"A", "B", "D", "C"}, names(), "done items follow open ones")
+	unchecked := false
+	_, err = PlannerListItemUpdate(ctx, ids[2], nil, nil, &unchecked)
+	require.NoError(t, err)
+	assert.Equal(t, []string{"C", "A", "B", "D"}, names(), "an unchecked item returns to its place")
 }

@@ -1,3 +1,4 @@
+import { formatAppDateCustom } from "src/utils/appLocale_custom"; // CUSTOM
 import React, { useState } from "react";
 import { Button, Form } from "react-bootstrap";
 import { FormattedMessage, useIntl } from "react-intl";
@@ -142,8 +143,8 @@ export const SettingsServicesPanel: React.FC = () => {
 
   function renderDeadline(until?: string | null) {
     if (until) {
-      const deadline = new Date(until);
-      return `until ${intl.formatDate(deadline)}`;
+      // CUSTOM: DD-MMM-YYYY
+      return `until ${formatAppDateCustom(until)}`;
     }
 
     return "";

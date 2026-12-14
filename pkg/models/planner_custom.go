@@ -61,6 +61,8 @@ type PlannerListItem struct {
 	Checked   bool            `json:"checked" db:"checked"`
 	CheckedAt *time.Time      `json:"checked_at" db:"checked_at"`
 	CreatedAt time.Time       `json:"created_at" db:"created_at"`
+	// Position is the manual order of open items.
+	Position int `json:"position" db:"position"`
 }
 
 // PlannerStudio tracks a studio's last subscription and resubscribe plans.

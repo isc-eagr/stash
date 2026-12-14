@@ -380,7 +380,7 @@ func applyForkSchemaCustom(ctx context.Context, tx sqlx.ExtContext) ([]string, e
 		execForkSchemaCustom(performerImagesSchemaCustom, markerPlaylistsSchemaCustom,
 			sceneMarkerPerformersSchemaCustom, sceneReleasesSchemaCustom, sceneReleaseMetadataSchemaCustom,
 			plannerSchemaCustom),
-		ensurePlannerListURLCustom,
+		ensurePlannerListColumnsCustom,
 		ensureReleaseODatesCustom,
 		dropReleaseOrganizedCustom,
 		ensureReleaseActivitySchemaCustom,

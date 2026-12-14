@@ -133,7 +133,7 @@ assert.match(
 );
 assert.equal(
   coins[0][2],
-  "Bronze · 07/09/2026",
+  "Bronze · 07-Sep-2026",
   "medals keep the first date reached"
 );
 assert.match(coins[1][1], /progress-medal-coin-next/);

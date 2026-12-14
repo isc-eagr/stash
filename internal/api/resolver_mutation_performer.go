@@ -595,6 +595,9 @@ func (r *mutationResolver) PerformerDestroy(ctx context.Context, input Performer
 	if err != nil {
 		return false, fmt.Errorf("converting id: %w", err)
 	}
+	if err := r.rejectDeletionWithOsCustom(ctx, DeletionGuardEntityPerformer, []int{id}); err != nil { // CUSTOM: items with O's can't be deleted
+		return false, err
+	}
 
 	if err := r.withTxn(ctx, func(ctx context.Context) error {
 		scenes, err := r.repository.Scene.FindByPerformerID(ctx, id)
@@ -631,6 +634,9 @@ func (r *mutationResolver) PerformersDestroy(ctx context.Context, performerIDs [
 	ids, err := stringslice.StringSliceToIntSlice(performerIDs)
 	if err != nil {
 		return false, fmt.Errorf("converting ids: %w", err)
+	}
+	if err := r.rejectDeletionWithOsCustom(ctx, DeletionGuardEntityPerformer, ids); err != nil { // CUSTOM: items with O's can't be deleted
+		return false, err
 	}
 
 	if err := r.withTxn(ctx, func(ctx context.Context) error {

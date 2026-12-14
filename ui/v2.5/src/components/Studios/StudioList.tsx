@@ -370,6 +370,7 @@ export const FilteredStudioList = PatchComponent(
           singularEntity={intl.formatMessage({ id: "studio" })}
           pluralEntity={intl.formatMessage({ id: "studios" })}
           destroyMutation={useStudiosDestroy}
+          deletionGuardEntity={GQL.DeletionGuardEntity.Studio} // CUSTOM
         />
       );
     }

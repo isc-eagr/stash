@@ -283,9 +283,24 @@ $planner-muted: var(--black-steel-text-muted, #bfccd6);
     }
 
     &:hover .planner-row-actions,
-    &:focus-within .planner-row-actions {
+    &:focus-within .planner-row-actions,
+    &:hover .planner-drag-handle,
+    &:focus-within .planner-drag-handle {
       opacity: 1;
     }
+
+    &.dragging {
+      opacity: 0.4;
+    }
+  }
+
+  .planner-drag-handle {
+    color: $planner-muted;
+    cursor: grab;
+    flex: 0 0 auto;
+    margin-right: -0.25rem;
+    opacity: 0.4;
+    padding: 0 0.15rem;
   }
 
   .planner-done-heading {
@@ -334,6 +349,22 @@ $planner-muted: var(--black-steel-text-muted, #bfccd6);
 
     small {
       color: $planner-muted;
+    }
+
+    small.planner-age-green {
+      color: $planner-green;
+    }
+
+    small.planner-age-yellow {
+      color: $planner-yellow;
+    }
+
+    small.planner-age-orange {
+      color: $planner-orange;
+    }
+
+    small.planner-age-red {
+      color: $planner-red;
     }
   }
 

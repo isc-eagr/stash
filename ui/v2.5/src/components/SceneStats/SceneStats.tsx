@@ -1,4 +1,7 @@
-import { getAppLocaleCustom } from "src/utils/appLocale_custom"; // CUSTOM
+import {
+  formatAppDateCustom,
+  getAppLocaleCustom,
+} from "src/utils/appLocale_custom"; // CUSTOM
 import { ACTIVITY_LABELS_CUSTOM } from "src/utils/activityLabels_custom";
 import { cleanStatsValueCustom as cleanValue } from "src/utils/statsValues_custom"; // CUSTOM
 import React, { useEffect, useMemo, useState } from "react";
@@ -324,7 +327,7 @@ function mostRecentOTime(scene: SceneStatsScene) {
 function mostRecentOLabel(scene: SceneStatsScene) {
   const timestamp = mostRecentOTime(scene);
   if (timestamp <= 0) return "Unknown";
-  return new Date(timestamp).toLocaleDateString(getAppLocaleCustom());
+  return formatAppDateCustom(timestamp);
 }
 
 function metricValue(

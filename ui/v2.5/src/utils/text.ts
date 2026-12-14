@@ -1,4 +1,9 @@
 import { IntlShape } from "react-intl";
+// CUSTOM: shared DD-MMM-YYYY date display.
+import {
+  formatAppDateCustom,
+  formatAppDateTimeCustom,
+} from "./appLocale_custom";
 
 // Typescript currently does not implement the intl Unit interface
 type Unit =
@@ -430,53 +435,17 @@ const domainFromURL = (urlString?: string, url?: URL) => {
   }
 };
 
-const formatDate = (intl: IntlShape, date?: string, utc = true) => {
-  if (!date) {
-    return "";
-  }
+// CUSTOM: dates read DD-MMM-YYYY (08-Dec-2026) across the app.
+const formatDate = (_intl: IntlShape, date?: string, utc = true) =>
+  formatAppDateCustom(date, { utc });
 
-  return intl.formatDate(date, {
-    format: "long",
-    timeZone: utc ? "utc" : undefined,
-  });
-};
+// CUSTOM: partial dates keep what they have (Dec-2026, 2026).
+const formatFuzzyDate = (_intl: IntlShape, date?: string, utc = true) =>
+  formatAppDateCustom(date, { utc });
 
-const formatFuzzyDate = (intl: IntlShape, date?: string, utc = true) => {
-  if (!date) {
-    return "";
-  }
-
-  // handle year or year/month dates
-  const yearMatch = date.match(/^(\d{4})$/);
-  if (yearMatch) {
-    const year = parseInt(yearMatch[1], 10);
-    return intl.formatDate(Date.UTC(year, 0), {
-      year: "numeric",
-      timeZone: utc ? "utc" : undefined,
-    });
-  }
-
-  const yearMonthMatch = date.match(/^(\d{4})-(\d{2})$/);
-  if (yearMonthMatch) {
-    const year = parseInt(yearMonthMatch[1], 10);
-    const month = parseInt(yearMonthMatch[2], 10) - 1;
-    return intl.formatDate(Date.UTC(year, month), {
-      year: "numeric",
-      month: "long",
-      timeZone: utc ? "utc" : undefined,
-    });
-  }
-
-  return intl.formatDate(date, {
-    format: "long",
-    timeZone: utc ? "utc" : undefined,
-  });
-};
-
-const formatDateTime = (intl: IntlShape, dateTime?: string, utc = false) =>
-  `${formatDate(intl, dateTime, utc)} ${intl.formatTime(dateTime, {
-    timeZone: utc ? "utc" : undefined,
-  })}`;
+// CUSTOM: DD-MMM-YYYY HH:mm.
+const formatDateTime = (_intl: IntlShape, dateTime?: string, utc = false) =>
+  formatAppDateTimeCustom(dateTime, { utc });
 
 type CountUnit = "" | "K" | "M" | "B";
 const CountUnits: CountUnit[] = ["", "K", "M", "B"];

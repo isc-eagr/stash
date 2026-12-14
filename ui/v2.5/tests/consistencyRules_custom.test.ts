@@ -51,10 +51,11 @@ for (const value of [undefined, null, NaN, -1])
 setAppLocaleCustom("es-ES");
 assert.equal(formatAppDecimalCustom(12345.5, 1), "12.345,5");
 assert.equal(statsCountryName("MX"), "México");
+// Dates read DD-MMM-YYYY whatever the locale.
 setAppLocaleCustom("en-US");
-assert.equal(formatTaskProgressDate("2026-10-21"), "10/21/2026");
+assert.equal(formatTaskProgressDate("2026-10-21"), "21-Oct-2026");
 setAppLocaleCustom("en-GB");
-assert.equal(formatTaskProgressDate("2026-10-21"), "21/10/2026");
+assert.equal(formatTaskProgressDate("2026-10-21"), "21-Oct-2026");
 assert.equal(statsCountryName("MX"), "Mexico");
 assert.equal(getAppLocaleCustom(), "en-GB");
 

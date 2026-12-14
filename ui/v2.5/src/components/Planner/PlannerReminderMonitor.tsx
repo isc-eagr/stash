@@ -7,6 +7,7 @@ import {
   IPlannerReminder,
   PlannerReminderLevel,
   plannerReminders,
+  plannerStudioReminders,
 } from "./plannerReminders_custom";
 import "./plannerToast_custom.scss";
 
@@ -31,7 +32,7 @@ const ReminderContent: React.FC<{ reminder: IPlannerReminder }> = ({
       onClick={(e) => {
         // The toast would otherwise open its error details dialog.
         e.stopPropagation();
-        history.push("/planner?tab=reminders");
+        history.push(`/planner?tab=${reminder.tab ?? "reminders"}`);
       }}
     >
       <strong>{reminder.title}</strong>
@@ -51,17 +52,24 @@ export const PlannerReminderMonitor: React.FC = () => {
     pollInterval: 15 * 60000,
   });
   const settings = GQL.usePlannerSettingsQuery({ pollInterval: 15 * 60000 });
+  const studios = GQL.usePlannerStudiosQuery({ pollInterval: 15 * 60000 });
   const subscriptionData = subscriptions.data?.plannerSubscriptions;
+  const studioData = studios.data?.plannerStudios;
   const lastBackup = settings.data?.plannerSettings.last_physical_backup;
   const loaded = !!settings.data;
 
   useEffect(() => {
-    if (!subscriptionData || !loaded) return;
+    if (!subscriptionData || !studioData || !loaded) return;
     const subscriptionList = subscriptionData;
+    const studioList = studioData;
     let claiming = false;
     async function check() {
       if (claiming || document.hidden) return;
-      const due = plannerReminders(subscriptionList, lastBackup, new Date());
+      const now = new Date();
+      const due = [
+        ...plannerReminders(subscriptionList, lastBackup, now),
+        ...plannerStudioReminders(studioList, now),
+      ];
       if (!due.length) return;
       claiming = true;
       try {
@@ -98,7 +106,7 @@ export const PlannerReminderMonitor: React.FC = () => {
       document.removeEventListener("visibilitychange", run);
       window.removeEventListener("focus", run);
     };
-  }, [client, toast, loaded, subscriptionData, lastBackup]);
+  }, [client, toast, loaded, subscriptionData, studioData, lastBackup]);
 
   return null;
 };

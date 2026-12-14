@@ -1,3 +1,4 @@
+import { useDeletionGuard } from "src/components/Shared/DeletionGuard"; // CUSTOM
 import { runDeletionCustom } from "src/components/Shared/deletion_custom"; // CUSTOM
 import React, { useState } from "react";
 import { Form } from "react-bootstrap";
@@ -50,6 +51,11 @@ export const DeleteScenesDialog: React.FC<IDeleteSceneDialogProps> = (
   );
 
   const Toast = useToast();
+  // CUSTOM: items with O's can't be deleted; warnings need confirming.
+  const deletionGuard = useDeletionGuard(
+    GQL.DeletionGuardEntity.Scene,
+    props.selected.map((scene) => scene.id)
+  );
   const [deleteScene] = useScenesDestroy(getScenesDeleteInput());
 
   // Network state
@@ -153,27 +159,35 @@ export const DeleteScenesDialog: React.FC<IDeleteSceneDialogProps> = (
         variant: "secondary",
       }}
       isRunning={isDeleting}
+      disabled={!deletionGuard.canDelete} // CUSTOM
     >
       <p>{message}</p>
-      {maybeRenderDeleteFileAlert()}
-      <Form>
-        <Form.Check
-          id="delete-file"
-          checked={deleteFile}
-          label={intl.formatMessage({
-            id: "actions.delete_file_and_funscript",
-          })}
-          onChange={() => setDeleteFile(!deleteFile)}
-        />
-        <Form.Check
-          id="delete-generated"
-          checked={deleteGenerated}
-          label={intl.formatMessage({
-            id: "actions.delete_generated_supporting_files",
-          })}
-          onChange={() => setDeleteGenerated(!deleteGenerated)}
-        />
-      </Form>
+      {/* CUSTOM */}
+      {deletionGuard.content}
+      {/* CUSTOM: blocked items keep no delete options */}
+      {!deletionGuard.blocked && (
+        <>
+          {maybeRenderDeleteFileAlert()}
+          <Form>
+            <Form.Check
+              id="delete-file"
+              checked={deleteFile}
+              label={intl.formatMessage({
+                id: "actions.delete_file_and_funscript",
+              })}
+              onChange={() => setDeleteFile(!deleteFile)}
+            />
+            <Form.Check
+              id="delete-generated"
+              checked={deleteGenerated}
+              label={intl.formatMessage({
+                id: "actions.delete_generated_supporting_files",
+              })}
+              onChange={() => setDeleteGenerated(!deleteGenerated)}
+            />
+          </Form>
+        </>
+      )}
     </ModalComponent>
   );
 };

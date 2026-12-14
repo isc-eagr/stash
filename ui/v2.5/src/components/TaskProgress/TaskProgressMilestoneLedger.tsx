@@ -1,3 +1,4 @@
+import { formatAppDayMonthCustom } from "src/utils/appLocale_custom";
 import React, { useState } from "react";
 import { Button, Card } from "react-bootstrap";
 import { FormattedNumber, useIntl } from "react-intl";
@@ -294,10 +295,9 @@ export const TaskProgressMilestoneLedger: React.FC<{
     : range === "day"
       ? formatTaskProgressDate(period.start)
       : range === "week"
-        ? `${formatTaskProgressDate(period.start).slice(
-            0,
-            5
-          )} – ${formatTaskProgressDate(period.end)}`
+        ? `${formatAppDayMonthCustom(period.start)} – ${formatTaskProgressDate(
+            period.end
+          )}`
         : range === "month"
           ? intl.formatDate(`${period.start}T12:00:00Z`, {
               month: "long",

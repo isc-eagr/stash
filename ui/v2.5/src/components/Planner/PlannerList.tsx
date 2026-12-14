@@ -3,6 +3,7 @@ import { Button, Form } from "react-bootstrap";
 import cx from "classnames";
 import {
   faArrowUpRightFromSquare,
+  faGripVertical,
   faPen,
   faPlus,
   faTrash,
@@ -14,6 +15,26 @@ import { ModalComponent } from "src/components/Shared/Modal";
 import { useToast } from "src/hooks/Toast";
 
 type Item = GQL.PlannerListItemDataFragment;
+
+/** Drag and arrow-key handlers for an open item. */
+interface IReorder {
+  dragging: boolean;
+  onDragStart: () => void;
+  onDragOver: () => void;
+  onDragEnd: () => void;
+  onMove: (step: -1 | 1) => void;
+}
+
+/** Returns ids with id moved to where target is. */
+function moveId(ids: string[], id: string, target: string) {
+  const from = ids.indexOf(id);
+  const to = ids.indexOf(target);
+  if (from < 0 || to < 0 || from === to) return ids;
+  const ret = [...ids];
+  ret.splice(from, 1);
+  ret.splice(to, 0, id);
+  return ret;
+}
 
 function linkHost(url: string) {
   try {
@@ -28,7 +49,8 @@ const ItemRow: React.FC<{
   withUrl: boolean;
   onUpdate: (input: GQL.PlannerListItemUpdateInput) => Promise<void>;
   onDelete: (ids: string[]) => Promise<void>;
-}> = ({ item, withUrl, onUpdate, onDelete }) => {
+  reorder?: IReorder;
+}> = ({ item, withUrl, onUpdate, onDelete, reorder }) => {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(item.name);
   const [url, setUrl] = useState(item.url ?? "");
@@ -57,7 +79,41 @@ const ItemRow: React.FC<{
   };
 
   return (
-    <li className={cx("planner-list-item", { checked: item.checked })}>
+    <li
+      className={cx("planner-list-item", {
+        checked: item.checked,
+        dragging: reorder?.dragging,
+      })}
+      onDragOver={(e) => {
+        if (!reorder) return;
+        e.preventDefault();
+        reorder.onDragOver();
+      }}
+    >
+      {reorder && !editing && (
+        <span
+          className="planner-drag-handle"
+          draggable
+          tabIndex={0}
+          role="button"
+          title="Drag to reorder (or use arrow keys)"
+          onDragStart={(e) => {
+            e.dataTransfer.effectAllowed = "move";
+            e.dataTransfer.setData("text/plain", item.id);
+            const row = e.currentTarget.closest("li");
+            if (row) e.dataTransfer.setDragImage(row, 16, 16);
+            reorder.onDragStart();
+          }}
+          onDragEnd={reorder.onDragEnd}
+          onKeyDown={(e) => {
+            if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+            e.preventDefault();
+            reorder.onMove(e.key === "ArrowUp" ? -1 : 1);
+          }}
+        >
+          <Icon icon={faGripVertical} />
+        </span>
+      )}
       <Form.Check
         id={`planner-item-${item.id}`}
         checked={item.checked}
@@ -152,8 +208,18 @@ export const PlannerList: React.FC<{
   });
   const [update] = GQL.usePlannerListItemUpdateMutation({ refetchQueries });
   const [destroy] = GQL.usePlannerListItemsDestroyMutation({ refetchQueries });
+  const [saveOrder] = GQL.usePlannerListItemsReorderMutation({
+    refetchQueries,
+    awaitRefetchQueries: true,
+  });
+  // Ids in their dragged order until the saved order is back.
+  const [order, setOrder] = useState<string[]>();
+  const [dragId, setDragId] = useState<string>();
   const items = data?.plannerListItems ?? [];
-  const open = items.filter((i) => !i.checked);
+  const savedOpen = items.filter((i) => !i.checked);
+  const open = order
+    ? order.flatMap((id) => savedOpen.find((i) => i.id === id) ?? [])
+    : savedOpen;
   const done = items.filter((i) => i.checked);
 
   async function run(action: () => Promise<unknown>) {
@@ -168,6 +234,38 @@ export const PlannerList: React.FC<{
     run(() => update({ variables: { input } }));
   const onDelete = (ids: string[]) =>
     run(() => destroy({ variables: { ids } }));
+
+  async function commitOrder(ids: string[]) {
+    if (ids.join() !== savedOpen.map((i) => i.id).join()) {
+      setOrder(ids);
+      await run(() => saveOrder({ variables: { ids } }));
+    }
+    setOrder(undefined);
+  }
+
+  function reorderFor(item: Item, index: number): IReorder | undefined {
+    if (open.length < 2) return undefined;
+    const ids = open.map((i) => i.id);
+    return {
+      dragging: dragId === item.id,
+      onDragStart: () => {
+        setOrder(ids);
+        setDragId(item.id);
+      },
+      onDragOver: () => {
+        if (dragId && dragId !== item.id)
+          setOrder(moveId(ids, dragId, item.id));
+      },
+      onDragEnd: () => {
+        setDragId(undefined);
+        void commitOrder(ids);
+      },
+      onMove: (step) => {
+        const target = ids[index + step];
+        if (target && !order) void commitOrder(moveId(ids, item.id, target));
+      },
+    };
+  }
 
   async function onAdd(e: React.FormEvent) {
     e.preventDefault();
@@ -215,13 +313,14 @@ export const PlannerList: React.FC<{
         <p className="planner-empty">{empty}</p>
       )}
       <ul className="planner-list-items">
-        {open.map((item) => (
+        {open.map((item, index) => (
           <ItemRow
             key={item.id}
             item={item}
             withUrl={withUrl}
             onUpdate={onUpdate}
             onDelete={onDelete}
+            reorder={reorderFor(item, index)}
           />
         ))}
       </ul>

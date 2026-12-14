@@ -1,3 +1,4 @@
+import { useDeletionGuard } from "src/components/Shared/DeletionGuard"; // CUSTOM
 import { Tabs, Tab, Form } from "react-bootstrap";
 import React, { useEffect, useMemo, useState } from "react";
 import { useHistory, Redirect, RouteComponentProps } from "react-router-dom";
@@ -477,6 +478,13 @@ const StudioPage: React.FC<IProps> = PatchComponent(
       goBackOrReplace(history, "/studios");
     }
 
+    // CUSTOM: items with O's can't be deleted; warnings need confirming.
+    const deletionGuard = useDeletionGuard(
+      GQL.DeletionGuardEntity.Studio,
+      [studio.id],
+      isDeleteAlertOpen
+    );
+
     function renderDeleteAlert() {
       return (
         <ModalComponent
@@ -488,6 +496,7 @@ const StudioPage: React.FC<IProps> = PatchComponent(
             onClick: onDelete,
           }}
           cancel={{ onClick: () => setIsDeleteAlertOpen(false) }}
+          disabled={!deletionGuard.canDelete} // CUSTOM
         >
           <p>
             <FormattedMessage
@@ -499,6 +508,8 @@ const StudioPage: React.FC<IProps> = PatchComponent(
               }}
             />
           </p>
+          {/* CUSTOM */}
+          {deletionGuard.content}
         </ModalComponent>
       );
     }
@@ -630,6 +641,7 @@ const StudioPage: React.FC<IProps> = PatchComponent(
                   />
                 ) : (
                   <DetailsEditNavbar
+                    deletionGuard={{ entity: GQL.DeletionGuardEntity.Studio, id: studio.id }} // CUSTOM
                     objectName={
                       studio.name ?? intl.formatMessage({ id: "studio" })
                     }

@@ -1,3 +1,4 @@
+import { formatAppDateCustom } from "src/utils/appLocale_custom"; // CUSTOM
 import React, { useMemo } from "react";
 import { Table } from "react-bootstrap";
 import { useIntl } from "react-intl";
@@ -69,7 +70,11 @@ const StashDBMatchesReport: React.FC = () => {
     return (
       <>
         <Link to={`/scenes/${scene.id}`}>{objectTitle(scene)}</Link>
-        {scene.date && <div className="text-muted small">{scene.date}</div>}
+        {scene.date && (
+          <div className="text-muted small">
+            {formatAppDateCustom(scene.date) /* CUSTOM */}
+          </div>
+        )}
       </>
     );
   }

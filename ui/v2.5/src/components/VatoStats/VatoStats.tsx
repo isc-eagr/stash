@@ -1,4 +1,7 @@
-import { getAppLocaleCustom } from "src/utils/appLocale_custom"; // CUSTOM
+import {
+  formatAppDateCustom,
+  getAppLocaleCustom,
+} from "src/utils/appLocale_custom"; // CUSTOM
 import {
   cleanStatsValueCustom as cleanValue,
   statsCountCustom,
@@ -794,9 +797,7 @@ function formatMetricValue(
   if (metric === "most_recent_o_date") {
     // Stored as a UTC timestamp so ties can break on time; show the local day.
     const timestamp = mostRecentOTieBreaker(performer.most_recent_o_date);
-    return timestamp > 0
-      ? new Date(timestamp).toLocaleDateString(getAppLocaleCustom())
-      : "Unknown";
+    return timestamp > 0 ? formatAppDateCustom(timestamp) : "Unknown";
   }
   if (metric === "career_span_days") {
     return formatCareerSpan(performer.career_span_days);

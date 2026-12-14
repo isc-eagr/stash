@@ -31,6 +31,10 @@ mutation PlannerListItemUpdate($input: PlannerListItemUpdateInput!) {
   }
 }
 
+mutation PlannerListItemsReorder($ids: [ID!]!) {
+  plannerListItemsReorder(ids: $ids)
+}
+
 mutation PlannerListItemsDestroy($ids: [ID!]!) {
   plannerListItemsDestroy(ids: $ids)
 }

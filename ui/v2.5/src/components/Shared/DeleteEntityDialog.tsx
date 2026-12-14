@@ -1,4 +1,6 @@
 import { runDeletionCustom } from "src/components/Shared/deletion_custom"; // CUSTOM
+import { useDeletionGuard } from "src/components/Shared/DeletionGuard"; // CUSTOM
+import * as GQL from "src/core/generated-graphql"; // CUSTOM
 import React, { useState } from "react";
 import { defineMessages, FormattedMessage, useIntl } from "react-intl";
 import { FetchResult } from "@apollo/client";
@@ -23,6 +25,7 @@ interface IDeleteEntityDialogProps {
   pluralEntity: string;
   destroyMutation: DestroyMutation;
   onDeleted?: () => void;
+  deletionGuardEntity?: GQL.DeletionGuardEntity; // CUSTOM
 }
 
 const messages = defineMessages({
@@ -47,11 +50,17 @@ export const DeleteEntityDialog: React.FC<IDeleteEntityDialogProps> = ({
   pluralEntity,
   destroyMutation,
   onDeleted,
+  deletionGuardEntity, // CUSTOM
 }) => {
   const intl = useIntl();
   const Toast = useToast();
   const [deleteEntities] = destroyMutation({ ids: selected.map((p) => p.id) });
   const count = selected.length;
+  // CUSTOM: items with O's can't be deleted; warnings need confirming.
+  const deletionGuard = useDeletionGuard(
+    deletionGuardEntity,
+    selected.map((s) => s.id)
+  );
 
   // Network state
   const [isDeleting, setIsDeleting] = useState(false);
@@ -97,6 +106,7 @@ export const DeleteEntityDialog: React.FC<IDeleteEntityDialogProps> = ({
         variant: "secondary",
       }}
       isRunning={isDeleting}
+      disabled={!deletionGuard.canDelete} // CUSTOM
     >
       <p>
         <FormattedMessage
@@ -119,6 +129,8 @@ export const DeleteEntityDialog: React.FC<IDeleteEntityDialogProps> = ({
           />
         )}
       </ul>
+      {/* CUSTOM */}
+      {deletionGuard.content}
     </ModalComponent>
   );
 };

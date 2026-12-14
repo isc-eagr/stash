@@ -9,12 +9,21 @@ export interface IPlannerReminder {
   level: PlannerReminderLevel;
   title: string;
   detail: string;
+  /** Planner tab the toast opens; defaults to reminders. */
+  tab?: "studios";
 }
 
 export interface IPlannerSubscriptionLike {
   id: string;
   name: string;
   cancel_by?: string | null;
+}
+
+export interface IPlannerStudioLike {
+  id: string;
+  resubscribe: boolean;
+  last_subscribed_on?: string | null;
+  studio: { name: string };
 }
 
 const dayMs = 86400000;
@@ -139,6 +148,50 @@ export function plannerAgeText(since: string, now: Date): string {
   if (months >= 24) return plural(Math.floor(months / 12), "year");
   if (months >= 1) return plural(months, "month");
   return plural(Math.max(0, plannerDaysBetween(day, now)), "day");
+}
+
+export type PlannerStudioAgeLevel = "green" | PlannerReminderLevel;
+
+/** Studio subscription age: green under 4 months, then yellow, orange, red at 4, 8, 12. */
+export function plannerStudioAgeLevel(
+  since: string,
+  now: Date
+): PlannerStudioAgeLevel | undefined {
+  const day = parsePlannerDay(since);
+  if (!day) return undefined;
+  if (plannerAddMonths(day, 12) <= now) return "red";
+  if (plannerAddMonths(day, 8) <= now) return "orange";
+  if (plannerAddMonths(day, 4) <= now) return "yellow";
+  return "green";
+}
+
+/** Red every 2 weeks once a resubscribe studio's last subscription is 12+ months old. */
+export function plannerStudioReminder(
+  record: IPlannerStudioLike,
+  now: Date
+): IPlannerReminder | undefined {
+  const since = record.last_subscribed_on;
+  const day = parsePlannerDay(since);
+  if (!record.resubscribe || !day) return undefined;
+  const days = plannerDaysBetween(plannerAddMonths(day, 12), now);
+  if (days < 0) return undefined;
+  return {
+    key: `studio:${record.id}`,
+    slot: `${since}:${Math.floor(days / 14)}`,
+    level: "red",
+    title: `Resubscribe to ${record.studio.name}`,
+    detail: `Last subscription was ${plannerAgeText(since!, now)} ago`,
+    tab: "studios",
+  };
+}
+
+export function plannerStudioReminders(
+  records: readonly IPlannerStudioLike[],
+  now: Date
+): IPlannerReminder[] {
+  return records
+    .map((r) => plannerStudioReminder(r, now))
+    .filter((r): r is IPlannerReminder => !!r);
 }
 
 /**

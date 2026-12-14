@@ -167,14 +167,14 @@ assert.equal(
 
 assert.equal(
   formatTaskProgressDate("2026-07-09"),
-  "09/07/2026",
-  "stored task dates display in DD/MM/YYYY format"
+  "09-Jul-2026",
+  "stored task dates display in DD-MMM-YYYY format"
 );
 
 assert.equal(
   formatTaskProgressDate(new Date(2026, 0, 2)),
-  "02/01/2026",
-  "completion estimates display in DD/MM/YYYY format"
+  "02-Jan-2026",
+  "completion estimates display in DD-MMM-YYYY format"
 );
 assert.equal(
   taskProgressLocalDateToISO(taskProgressISOToLocalDate("2026-09-12")),

@@ -4,7 +4,7 @@ import * as GQL from "src/core/generated-graphql";
 import NavUtils from "src/utils/navigation";
 import { GridCard } from "src/components/Shared/GridCard/GridCard";
 import { PatchComponent } from "src/patch";
-import { HoverPopover, PopoverCard } from "../Shared/HoverPopover";
+import { HoverPopover } from "../Shared/HoverPopover";
 import { Icon } from "../Shared/Icon";
 import { TagLink } from "../Shared/TagLink";
 import { Button, ButtonGroup, OverlayTrigger, Tooltip } from "react-bootstrap";
@@ -25,7 +25,7 @@ import {
 // CUSTOM: begin
 import { StudioSceneTypeTiles } from "./StudioSceneTypeTiles_custom";
 import facialPng from "src/assets/facial.png"; // CUSTOM
-import { ActivityStatsCharts } from "../Shared/ActivityStatsCharts_custom"; // CUSTOM
+import { StudioCardActivityBars } from "./StudioCardActivityBars_custom"; // CUSTOM
 import { StudioRatingAdvisorPopover } from "./StudioRatingAdvisorPopover_custom"; // CUSTOM
 import { StudioSortMetricStrip } from "./StudioSortMetricStrip_custom"; // CUSTOM
 import {
@@ -596,7 +596,7 @@ export const StudioCard: React.FC<IProps> = PatchComponent(
       }
     }
 
-    // CUSTOM: begin - Scene Types tiles; duration quality remains on logo hover.
+    // CUSTOM: begin - Scene Types tiles
     function maybeRenderSceneTypeTiles() {
       return (
         <StudioSceneTypeTiles
@@ -618,32 +618,6 @@ export const StudioCard: React.FC<IProps> = PatchComponent(
       );
     }
 
-    function renderStudioImage() {
-      const image = (
-        <img
-          loading="lazy"
-          className="studio-card-image"
-          alt={studio.name}
-          src={studio.image_path ?? ""}
-        />
-      );
-      if (!activityStats || activityStats.total_seconds <= 0) return image;
-
-      return (
-        <HoverPopover
-          className="studio-card-image-activity-hover"
-          content={
-            <PopoverCard className="studio-activity-popover-card">
-              <ActivityStatsCharts compact stats={activityStats} />
-            </PopoverCard>
-          }
-          placement="bottom"
-          popoverClassName="studio-activity-popover"
-        >
-          {image}
-        </HoverPopover>
-      );
-    }
     // CUSTOM: end
 
     function maybeRenderPopoverButtonGroup() {
@@ -719,7 +693,14 @@ export const StudioCard: React.FC<IProps> = PatchComponent(
         width={cardWidth}
         title={studio.name}
         linkClassName="studio-card-header"
-        image={renderStudioImage()}
+        image={
+          <img
+            loading="lazy"
+            className="studio-card-image"
+            alt={studio.name}
+            src={studio.image_path ?? ""}
+          />
+        }
         details={
           <div className="studio-card__details">
             {/* CUSTOM: current Studio-list sort metric */}
@@ -732,6 +713,8 @@ export const StudioCard: React.FC<IProps> = PatchComponent(
             />
             {maybeRenderParent(studio, hideParent)}
             {maybeRenderChildren(studio, activeSortBy)}
+            {/* CUSTOM: Activity Type and Quality bars, above the tiles like vato cards */}
+            <StudioCardActivityBars stats={activityStats} />
             {maybeRenderSceneTypeTiles()}
           </div>
         }

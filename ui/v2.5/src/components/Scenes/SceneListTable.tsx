@@ -1,3 +1,4 @@
+import { formatAppDateCustom } from "src/utils/appLocale_custom"; // CUSTOM
 import React from "react";
 import { Link } from "react-router-dom";
 import * as GQL from "src/core/generated-graphql";
@@ -68,7 +69,7 @@ export const SceneListTable: React.FC<ISceneListTableProps> = (
   };
 
   const DateCell = (scene: GQL.SlimSceneDataFragment) => (
-    <>{scene.effective_date ?? scene.date}</>
+    <>{formatAppDateCustom(scene.effective_date ?? scene.date) /* CUSTOM */}</>
   );
   {
     /* CUSTOM */

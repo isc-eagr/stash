@@ -9,6 +9,7 @@ import {
   getRatingAdvisorCriterionSummariesCustom,
   getRatingAdvisorAdjustmentSummariesCustom,
   getRatingAdvisorOEventsCustom,
+  getRatingAdvisorOBonusCustom,
   getRatingAdvisorOTrackCustom,
   formatRatingAdvisorContributionCustom,
   getRatingAdvisorChoiceHeatLevelCustom,
@@ -490,4 +491,17 @@ assert.deepEqual(
   }).at(-1),
   { tier: "royal-sapphire", start: 100, width: 0 },
   "thresholds above 100 stay on the ladder"
+);
+
+// O Stats cards score a scene O by its number, matching the scene O track.
+assert.deepEqual(
+  [1, 2, 3, 5, 6, 12].map((o) => getRatingAdvisorOBonusCustom("scene", o)),
+  getRatingAdvisorOTrackCustom("scene", 12)
+    .flatMap((tier) => tier.dots)
+    .filter((dot) => [1, 2, 3, 5, 6, 12].includes(dot.number))
+    .map((dot) => dot.earns)
+);
+assert.deepEqual(
+  [1, 2, 3, 5, 6, 12].map((o) => getRatingAdvisorOBonusCustom("scene", o)),
+  [0, 0, 1, 1, 2, 3]
 );
