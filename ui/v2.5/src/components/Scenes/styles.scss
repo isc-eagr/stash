@@ -2200,14 +2200,23 @@ input[type="range"].blue-slider {
     padding: 0.28rem 0.34rem;
   }
 
-  /* CUSTOM: GOAT pills keep their tag tint, with a sapphire rim and glow. */
+  /* CUSTOM: GOAT and Really Hot pills keep their tag tint, with a sapphire or
+     gold rim and glow (same in Premium and Classic, like the scrubber tags). */
   .scene-marker-activity-marker-box:where(
       .rating-card-theme-premium,
       .rating-card-theme-classic
-    ).rating-royal-sapphire {
-    border-color: rgba(56, 189, 248, 0.82);
-    box-shadow: 0 0 0.55rem rgba(56, 189, 248, 0.24),
-      inset 0 0 0.85rem rgba(56, 189, 248, 0.1);
+    ):is(.rating-5-stars, .rating-royal-sapphire) {
+    border-color: rgba(var(--marker-pill-tier-rgb), 0.82);
+    box-shadow: 0 0 0.55rem rgba(var(--marker-pill-tier-rgb), 0.24),
+      inset 0 0 0.85rem rgba(var(--marker-pill-tier-rgb), 0.1);
+
+    &.rating-5-stars {
+      --marker-pill-tier-rgb: 255, 216, 112;
+    }
+
+    &.rating-royal-sapphire {
+      --marker-pill-tier-rgb: 56, 189, 248;
+    }
 
     &.scene-marker-highlight-segment-pill {
       border-left-color: var(--scene-marker-tag-color, #f0bd58);
@@ -2489,28 +2498,6 @@ input[type="range"].blue-slider {
 
     .scene-marker-activity-config-performers {
       justify-content: center;
-    }
-  }
-
-  .scene-marker-highlight-popover-card:is(
-      .rating-card-theme-premium,
-      .rating-card-theme-classic
-    ).rating-royal-sapphire {
-    background: radial-gradient(
-        circle at 50% 0%,
-        rgba(56, 189, 248, 0.16),
-        rgba(0, 0, 0, 0) 42%
-      ),
-      rgba(6, 15, 30, 0.98);
-    border: 1px solid rgba(56, 189, 248, 0.55);
-    box-shadow: 0 0 1rem rgba(56, 189, 248, 0.24);
-
-    .scene-marker-activity-performer-image {
-      border-color: rgba(56, 189, 248, 0.78);
-    }
-
-    .scene-marker-activity-performer-name {
-      color: #9bdcff;
     }
   }
 
@@ -3187,30 +3174,6 @@ input[type="range"].blue-slider {
 
 .scene-card-insight-event-popover-double {
   width: min(32rem, calc(100vw - 1rem));
-}
-
-/* CUSTOM: end */
-
-.scene-marker-highlight-popover-card:is(
-    .rating-card-theme-premium,
-    .rating-card-theme-classic
-  ).rating-royal-sapphire {
-  background: radial-gradient(
-      circle at 50% 0%,
-      rgba(56, 189, 248, 0.16),
-      rgba(0, 0, 0, 0) 42%
-    ),
-    rgba(6, 15, 30, 0.98);
-  border: 1px solid rgba(56, 189, 248, 0.55);
-  box-shadow: 0 0 1rem rgba(56, 189, 248, 0.24);
-
-  .scene-marker-activity-performer-image {
-    border-color: rgba(56, 189, 248, 0.78);
-  }
-
-  .scene-marker-activity-performer-name {
-    color: #9bdcff;
-  }
 }
 
 /* CUSTOM: end */

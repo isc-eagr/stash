@@ -274,6 +274,45 @@ test("separate orgasm markers at the same moment count as simultaneous", () => {
   );
 });
 
+test("close or touching orgasm markers are not simultaneous", () => {
+  const orgasm = tag("orgasm", "Orgasm");
+  const { all } = getSceneCardChipInsightSets(
+    makeScene(
+      [
+        // Scene 11752: a cut falls in the 5s gap between the two nuts.
+        marker("first", orgasm, 1300.9, 1315.4, [], [performer("a", "A")]),
+        marker("second", orgasm, 1320.4, 1335.7, [], [performer("b", "B")]),
+        marker("touching", orgasm, 1335.7, 1340, [], [performer("c", "C")]),
+      ],
+      1400
+    ),
+    roleTagIds
+  );
+
+  assert.ok(all.every(({ key }) => key !== "orgasm-simultaneous"));
+});
+
+test("only vatos nutting at one shared moment count as simultaneous", () => {
+  const orgasm = tag("orgasm", "Orgasm");
+  const { all } = getSceneCardChipInsightSets(
+    makeScene(
+      [
+        marker("a", orgasm, 100, 110, [], [performer("a", "A")]),
+        marker("b", orgasm, 108, 118, [], [performer("b", "B")]),
+        marker("c", orgasm, 115, 125, [], [performer("c", "C")]),
+      ],
+      200
+    ),
+    roleTagIds
+  );
+
+  assert.equal(all[0].key, "orgasm-simultaneous");
+  assert.deepEqual(
+    all[0].performerPreviews.map(({ id }) => id),
+    ["a", "b"]
+  );
+});
+
 test("flattened ancestor IDs classify deep orgasm descendants", () => {
   const first = performer("first", "First Vato");
   const deep = tag("deep-orgasm", "Deep Orgasm");

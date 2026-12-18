@@ -46,10 +46,85 @@ assert.match(
   "timeline hover cards receive the marker's shared Royal Sapphire rating class"
 );
 
+const ratingCardStyles = readFileSync(
+  new URL(
+    "../src/components/Shared/ratingCardStyles_custom.scss",
+    import.meta.url
+  ),
+  "utf8"
+);
+for (const theme of ["premium", "classic"]) {
+  for (const tier of ["rating-5-stars", "rating-royal-sapphire"]) {
+    assert.match(
+      ratingCardStyles,
+      new RegExp(
+        `\\.scene-marker-highlight-popover-card[^{}]*\\)\\.rating-card-theme-${theme}\\.${tier}\\s*\\{\\s*--rating-card-accent-rgb`
+      ),
+      `marker hover cards use the ${theme} ${tier} card palette`
+    );
+  }
+}
+assert.match(
+  ratingCardStyles,
+  /html\.application-theme-masculine-black\s*:is\(\s*\.scene-marker-highlight-popover-card,\s*\.scene-marker-timeline-seek-picker\s*\)\.rating-card-theme-premium:is\(\.rating-5-stars,\s*\.rating-royal-sapphire\)/,
+  "Black Steel marker hover cards and seek boxes follow the Black Steel tier card skin"
+);
+assert.match(
+  timelineMarkerSource,
+  /timestampPicker\.className =\s*`scene-marker-timestamp-picker scene-marker-timeline-seek-picker \$\{[\s\S]*?ratingCardClass/,
+  "the seek box under a timeline hover card shares the card's tier class"
+);
+for (const theme of ["premium", "classic"]) {
+  for (const tier of ["rating-5-stars", "rating-royal-sapphire"]) {
+    assert.match(
+      ratingCardStyles,
+      new RegExp(
+        `\\.scene-marker-timeline-seek-picker[^{}]*\\)\\.rating-card-theme-${theme}\\.${tier}\\s*\\{\\s*--rating-card-accent-rgb`
+      ),
+      `seek boxes use the ${theme} ${tier} card palette`
+    );
+  }
+}
+for (const styles of [scrubberStyles, markerPanelStyles]) {
+  assert.doesNotMatch(
+    styles,
+    /\.scene-marker-highlight-popover-card:is\([\s\S]*?\)\.rating-royal-sapphire/,
+    "marker hover card tiers are not redefined per surface"
+  );
+}
+assert.match(
+  readFileSync(
+    new URL("../src/components/ScenePlayer/ScenePlayer.tsx", import.meta.url),
+    "utf8"
+  ),
+  /const ratingCardClass = getMarkerRatingCardClass\(marker\);[\s\S]*?ratingCardClass: ratingCardClass \|\| undefined/,
+  "timeline hover cards use the same Gold/Royal Sapphire lookup as the scrubber"
+);
+
+// Really Hot markers get gold everywhere GOAT markers get sapphire.
+assert.equal(
+  timelineMarkerSource.match(/classList\.add\("vjs-marker-gold"\)/g)?.length,
+  2,
+  "both timeline dots and timeline ranges receive the gold class"
+);
 assert.match(
   scrubberStyles,
-  /\.vjs-marker-tooltip-with-performer-card[\s\S]*?\.scene-marker-highlight-popover-card:is\([\s\S]*?\)\.rating-royal-sapphire/,
-  "GOAT timeline hover cards define the Royal Sapphire card treatment"
+  /\.scrubber-tag-popover-trigger[\s\S]*?\)\.rating-5-stars\s*\{\s*\.scrubber-tag\s*\{\s*background:\s*linear-gradient/,
+  "Really Hot scrubber tags have a persistent gold treatment"
+);
+for (const selector of ["\\.vjs-marker", "\\.vjs-marker-range"]) {
+  assert.match(
+    scrubberStyles,
+    new RegExp(
+      `${selector}\\s*\\{[\\s\\S]*?&\\.vjs-marker-gold\\s*\\{\\s*border:\\s*1px solid rgb\\(var\\(--semantic-really-hot-rgb\\)\\)`
+    ),
+    `${selector} Really Hot markers get a gold rim`
+  );
+}
+assert.match(
+  markerPanelStyles,
+  /\.scene-marker-activity-marker-box:where\([\s\S]*?\):is\(\.rating-5-stars,\s*\.rating-royal-sapphire\)/,
+  "Really Hot pills get the gold rim beside GOAT sapphire"
 );
 
 const sapphireRim =

@@ -403,6 +403,14 @@ $font-family-monospace: sfmono-regular, menlo, monaco, consolas,
       box-sizing: border-box;
     }
 
+    /* CUSTOM: Really Hot ticks get the same rim and glow in gold */
+    &.vjs-marker-gold {
+      border: 1px solid rgb(var(--semantic-really-hot-rgb));
+      box-shadow: 0 0 0 1px rgba(var(--semantic-really-hot-rgb), 0.55),
+        0 0 6px rgba(var(--semantic-really-hot-rgb), 0.75);
+      box-sizing: border-box;
+    }
+
     /* CUSTOM: begin - stable timeline marker aura without moving the hit target */
     &:hover {
       box-shadow: 0 0 0 2px rgba(126, 205, 255, 0.22),
@@ -430,6 +438,14 @@ $font-family-monospace: sfmono-regular, menlo, monaco, consolas,
       border: 1px solid rgb(var(--semantic-goat-rgb));
       box-shadow: 0 0 0 1px rgba(var(--semantic-goat-rgb), 0.55),
         0 0 6px rgba(var(--semantic-goat-rgb), 0.75);
+      box-sizing: border-box;
+    }
+
+    /* CUSTOM: Really Hot ranges get the same rim and glow in gold */
+    &.vjs-marker-gold {
+      border: 1px solid rgb(var(--semantic-really-hot-rgb));
+      box-shadow: 0 0 0 1px rgba(var(--semantic-really-hot-rgb), 0.55),
+        0 0 6px rgba(var(--semantic-really-hot-rgb), 0.75);
       box-sizing: border-box;
     }
 
@@ -523,33 +539,6 @@ $font-family-monospace: sfmono-regular, menlo, monaco, consolas,
         max-width: min(32rem, calc(100vw - 2rem));
         padding: 0.65rem;
       }
-
-      /* CUSTOM: begin - Royal Sapphire timeline marker hover card */
-      .scene-marker-highlight-popover-card:is(
-          .rating-card-theme-premium,
-          .rating-card-theme-classic
-        ).rating-royal-sapphire {
-        background: radial-gradient(
-            circle at 50% 0%,
-            rgba(56, 189, 248, 0.18),
-            rgba(0, 0, 0, 0) 44%
-          ),
-          rgba(6, 15, 30, 0.98);
-        border: 1px solid rgba(56, 189, 248, 0.62);
-        box-shadow: 0 0 1rem rgba(56, 189, 248, 0.28);
-      }
-
-      .scene-marker-highlight-popover-card.rating-royal-sapphire
-        .scene-marker-activity-performer-image {
-        border-color: rgba(56, 189, 248, 0.82);
-      }
-
-      .scene-marker-highlight-popover-card.rating-royal-sapphire
-        .scene-marker-activity-performer-name {
-        color: #9bdcff;
-      }
-
-      /* CUSTOM: end */
 
       .scene-marker-activity-config-performers {
         display: flex;
@@ -1131,6 +1120,40 @@ $font-family-monospace: sfmono-regular, menlo, monaco, consolas,
 
       .scrubber-tag::after {
         border-top-color: #175ab6;
+      }
+    }
+  }
+
+  /* CUSTOM: end */
+
+  /* CUSTOM: begin - Really Hot marker tags in gold, matching the sapphire ones */
+  &:where(
+      .rating-card-theme-premium,
+      .rating-card-theme-classic
+    ).rating-5-stars {
+    .scrubber-tag {
+      background: linear-gradient(135deg, #6b4705, #b8860b 58%, #8a5d07);
+      border: 1px solid rgba(255, 227, 92, 0.9);
+      box-shadow: 0 0 0.55rem rgba(var(--semantic-really-hot-rgb), 0.38),
+        inset 0 0 0.7rem rgba(255, 240, 177, 0.16);
+      box-sizing: border-box;
+      color: #fff;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6);
+    }
+
+    .scrubber-tag::after {
+      border-top-color: #9a6a09;
+    }
+
+    &:hover {
+      .scrubber-tag {
+        background: linear-gradient(135deg, #7d540a, #d29b12 58%, #a06c0a);
+        box-shadow: 0 0 0 1px rgba(255, 240, 177, 0.44),
+          0 0 0.85rem rgba(255, 216, 112, 0.66);
+      }
+
+      .scrubber-tag::after {
+        border-top-color: #b07a0c;
       }
     }
   }

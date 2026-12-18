@@ -22,6 +22,7 @@ export interface IMarker {
   primaryTag: { id?: string; name: string; color?: string | null }; // CUSTOM: color
   tags?: Array<{ id?: string; name: string }>; // CUSTOM
   isRoyalSapphire?: boolean; // CUSTOM
+  isGold?: boolean; // CUSTOM: Really Hot (or Gold override) marker
   ratingCardClass?: string; // CUSTOM
   // CUSTOM: begin - performer roles on markers
   top_performers?: Array<{
@@ -674,7 +675,9 @@ class MarkersPlugin extends videojs.getPlugin("plugin") {
 
       const timestampPicker = document.createElement("div");
       timestampPicker.className =
-        "scene-marker-timestamp-picker scene-marker-timeline-seek-picker";
+        `scene-marker-timestamp-picker scene-marker-timeline-seek-picker ${
+          isNegativeMarker ? "" : (ratingCardClass ?? "")
+        }`.trim(); // CUSTOM: Gold/Royal Sapphire seek box under the hover card
 
       const timestampTitle = document.createElement("div");
       timestampTitle.className = "scene-marker-timestamp-picker-title";
@@ -837,6 +840,8 @@ class MarkersPlugin extends videojs.getPlugin("plugin") {
     }
     if (marker.isRoyalSapphire) {
       markerSet.dot.classList.add("vjs-marker-royal-sapphire"); // CUSTOM
+    } else if (marker.isGold) {
+      markerSet.dot.classList.add("vjs-marker-gold"); // CUSTOM
     }
     if (duration) {
       // marker is 6px wide - adjust by 3px to align to center not left side
@@ -935,6 +940,8 @@ class MarkersPlugin extends videojs.getPlugin("plugin") {
     rangeDiv.className = "vjs-marker-range";
     if (marker.isRoyalSapphire) {
       rangeDiv.classList.add("vjs-marker-royal-sapphire"); // CUSTOM
+    } else if (marker.isGold) {
+      rangeDiv.classList.add("vjs-marker-gold"); // CUSTOM
     }
 
     // Use percentage-based positioning for proper scaling in fullscreen mode

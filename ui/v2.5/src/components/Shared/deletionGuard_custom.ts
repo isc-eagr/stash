@@ -18,12 +18,22 @@ export interface IDeletionGuardItemCustom {
   facial_count: number;
 }
 
+// `tone` picks the chip color: "o", "facial", or the metallic tier key.
+export interface IDeletionGuardReasonCustom {
+  label: string;
+  tone: string;
+}
+
 export interface IDeletionGuardRowCustom {
   id: string;
   name: string;
-  reasons: string[];
+  reasons: IDeletionGuardReasonCustom[];
   // Vato reasons, shown with each vato's portrait.
-  vatoReasons: { label: string; vatos: IDeletionGuardVatoCustom[] }[];
+  vatoReasons: {
+    kind: "gold" | "last";
+    label: string;
+    vatos: IDeletionGuardVatoCustom[];
+  }[];
 }
 
 const TIER_LABELS_CUSTOM: Record<string, string> = {
@@ -44,23 +54,29 @@ export function deletionGuardRowsCustom(items: IDeletionGuardItemCustom[]) {
       blocked.push({
         id: item.id,
         name: item.name,
-        reasons: [plural(item.o_count, "O", "O's")],
+        reasons: [{ label: plural(item.o_count, "O", "O's"), tone: "o" }],
         vatoReasons: [],
       });
       continue;
     }
-    const reasons: string[] = [];
+    const reasons: IDeletionGuardReasonCustom[] = [];
     // A lost facial leads: it's the reason most worth stopping for.
     if (item.facial_count > 0)
-      reasons.push(
-        item.facial_count === 1
-          ? "1 facial will be lost"
-          : `${item.facial_count} facials will be lost`
-      );
-    if (item.tier) reasons.push(TIER_LABELS_CUSTOM[item.tier] ?? item.tier);
-    const vatoReasons = [
-      { label: "Gold+ vatos", vatos: item.gold_vatos },
-      { label: "Last item for", vatos: item.last_vatos },
+      reasons.push({
+        label:
+          item.facial_count === 1
+            ? "1 facial will be lost"
+            : `${item.facial_count} facials will be lost`,
+        tone: "facial",
+      });
+    if (item.tier)
+      reasons.push({
+        label: TIER_LABELS_CUSTOM[item.tier] ?? item.tier,
+        tone: item.tier,
+      });
+    const vatoReasons: IDeletionGuardRowCustom["vatoReasons"] = [
+      { kind: "gold" as const, label: "Gold+ vatos", vatos: item.gold_vatos },
+      { kind: "last" as const, label: "Last item for", vatos: item.last_vatos },
     ].filter((reason) => reason.vatos.length > 0);
     if (reasons.length || vatoReasons.length)
       warnings.push({ id: item.id, name: item.name, reasons, vatoReasons });

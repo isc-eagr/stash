@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 
 import {
   buildChronologicalSceneMarkerLayout,
+  getSceneMarkerRatingCardClassCustom,
   isChronologicalSceneMarkerGoatTagged,
 } from "../src/components/Scenes/SceneDetails/sceneMarkerChronologyLayout_custom.ts";
 import { groupChronologicalSceneMarkerHighlights } from "../src/components/Scenes/SceneDetails/sceneMarkerChronologySearch_custom.ts";
@@ -207,4 +208,45 @@ assert.deepEqual(
   ),
   ["direct-feet-highlight", "overlap-only-highlight"],
   "Feet and other non-matching highlights remain editable in Other Highlights"
+);
+
+// Marker hover cards: Really Hot is Gold, GOAT is Royal Sapphire.
+const reallyHot = tag("really-hot", "Really Hot");
+const rhNut = tag("rh-nut", "RHNut", [reallyHot]);
+const markerTierUI = {
+  ratingCardTheme: "classic" as const,
+  roleTagIds: { goatTagId: "goat", reallyHotTagId: "really-hot" },
+  ratingCardOverrideTagIds: { goldTagId: "gold-override" },
+};
+assert.equal(
+  getSceneMarkerRatingCardClassCustom(
+    marker("rh", 0, 10, orgasm, [reallyHot, facial]),
+    markerTierUI
+  ),
+  "rating-card-theme-classic rating-5-stars",
+  "Really Hot markers are Gold"
+);
+assert.equal(
+  getSceneMarkerRatingCardClassCustom(
+    marker("rh-sub", 0, 10, orgasm, [rhNut]),
+    markerTierUI
+  ),
+  "rating-card-theme-classic rating-5-stars",
+  "Really Hot subtags are Gold"
+);
+assert.equal(
+  getSceneMarkerRatingCardClassCustom(
+    marker("rh-goat", 0, 10, orgasm, [reallyHot, goat]),
+    markerTierUI
+  ),
+  "rating-card-theme-classic rating-royal-sapphire",
+  "GOAT outranks Really Hot"
+);
+assert.equal(
+  getSceneMarkerRatingCardClassCustom(
+    marker("plain-tier", 0, 10, orgasm, [facial]),
+    markerTierUI
+  ),
+  "",
+  "plain markers get no tier"
 );

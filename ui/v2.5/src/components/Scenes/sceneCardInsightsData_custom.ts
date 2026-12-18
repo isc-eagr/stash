@@ -431,35 +431,31 @@ function orgasmRepeatPhrase(count: number) {
   return count === 2 ? "nuts twice" : `nuts ${count} times`;
 }
 
-// CUSTOM: Separate markers for the same moment still count as simultaneous.
-const simultaneousOrgasmWindowSeconds = 5;
+// CUSTOM: Tops nut together only when they share one moment: one Nut marker,
+// or Nut markers that overlap. Markers that merely touch or sit close don't
+// count, since a cut can fall between them.
+function orgasmMarkerActiveAt(marker: SceneCardInsightMarker, time: number) {
+  const end = marker.end_seconds ?? marker.seconds;
+  return marker.seconds === time || (marker.seconds < time && time < end);
+}
 
 function largestSimultaneousOrgasmGroup(markers: SceneCardInsightMarker[]) {
   let largest: SceneCardInsightPerformer[] = [];
-  let cluster = new Map<string, SceneCardInsightPerformer>();
-  let clusterEnd = Number.NEGATIVE_INFINITY;
-  const closeCluster = () => {
-    if (cluster.size > largest.length) largest = Array.from(cluster.values());
-  };
-
-  [...markers]
-    .sort((a, b) => a.seconds - b.seconds || a.id.localeCompare(b.id))
-    .forEach((marker) => {
-      if (marker.seconds > clusterEnd + simultaneousOrgasmWindowSeconds) {
-        closeCluster();
-        cluster = new Map();
-        clusterEnd = Number.NEGATIVE_INFINITY;
-      }
-      (marker.top_performers ?? []).forEach((performer) => {
-        cluster.set(performer.id, performer);
+  const sorted = [...markers].sort(
+    (a, b) => a.seconds - b.seconds || a.id.localeCompare(b.id)
+  );
+  sorted.forEach(({ seconds }) => {
+    const performers = new Map<string, SceneCardInsightPerformer>();
+    sorted
+      .filter((marker) => orgasmMarkerActiveAt(marker, seconds))
+      .forEach((marker) => {
+        (marker.top_performers ?? []).forEach((performer) => {
+          performers.set(performer.id, performer);
+        });
       });
-      clusterEnd = Math.max(
-        clusterEnd,
-        marker.seconds,
-        marker.end_seconds ?? marker.seconds
-      );
-    });
-  closeCluster();
+    if (performers.size > largest.length)
+      largest = Array.from(performers.values());
+  });
   return largest;
 }
 
@@ -482,7 +478,7 @@ function getOrgasmCandidates(
       label: `${joinInsightNames(
         simultaneousPerformers.map(({ name }) => name)
       )} nut at the same time`,
-      detail: `Top vatos on one Nut marker, or on Nut markers that overlap or start within ${simultaneousOrgasmWindowSeconds}s`,
+      detail: "Top vatos on one Nut marker, or on Nut markers that overlap",
       kind: "orgasm-event",
       score: 2_000_000 + simultaneousCount,
       performerPreviews: simultaneousPerformers,

@@ -2,6 +2,10 @@
 
 import type { IUIConfig } from "src/core/config";
 import {
+  getRatingCardClass,
+  normalizeRatingCardTheme,
+} from "src/utils/ratingCardStyles_custom";
+import {
   compareActivityTypeSceneMarkers,
   getActivityTypeSceneMarkerGroupKey,
   getActivityTypeSectionMarkerTagId,
@@ -126,6 +130,46 @@ export function isChronologicalSceneMarkerGoatTagged(
   return [marker.primary_tag, ...marker.tags].some((tag) =>
     tagMatchesConfiguredTag(tag, goatTagId)
   );
+}
+
+// Marker cards and hover cards: GOAT (or a subtag) is Royal Sapphire and Really
+// Hot (or a subtag) is Gold, as in the Nut pips and Stats. Tier override tags
+// still apply; GOAT/Royal Sapphire wins over Really Hot.
+export function getSceneMarkerRatingCardClassCustom(
+  marker: Pick<ISceneMarkerChronologySearchMarker, "primary_tag" | "tags">,
+  ui?: Pick<
+    IUIConfig,
+    | "roleTagIds"
+    | "ratingCardTheme"
+    | "ratingCardThresholds"
+    | "ratingCardOverrideTagIds"
+  >
+): string {
+  const goatTagId = ui?.roleTagIds?.goatTagId;
+  const directMarkerTags = [marker.primary_tag, ...marker.tags];
+  const markerTags =
+    goatTagId && isChronologicalSceneMarkerGoatTagged(marker, goatTagId)
+      ? [...directMarkerTags, { id: goatTagId }]
+      : directMarkerTags;
+  const cardClass = getRatingCardClass({
+    tags: markerTags,
+    goatTagId,
+    theme: ui?.ratingCardTheme,
+    thresholds: ui?.ratingCardThresholds,
+    overrideTagIds: ui?.ratingCardOverrideTagIds,
+  });
+  const reallyHotTagId = ui?.roleTagIds?.reallyHotTagId;
+
+  if (
+    cardClass.includes("rating-royal-sapphire") ||
+    !directMarkerTags.some((tag) =>
+      tagMatchesConfiguredTag(tag, reallyHotTagId)
+    )
+  ) {
+    return cardClass;
+  }
+
+  return `rating-card-theme-${normalizeRatingCardTheme(ui?.ratingCardTheme)} rating-5-stars`;
 }
 
 export function buildChronologicalSceneMarkerLayout<

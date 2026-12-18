@@ -26,6 +26,7 @@ The developer always handles git commits manually. Never commit, push, or create
 - Database schema changes follow "Database schema changes" below.
 - Keep UI copy short. Add explanatory text only when it prevents a likely mistake.
 - Write UI copy (labels, buttons, hints, empty states, toasts, errors, tooltips) in plain English. Add Spanish phrases or slang only when the developer asks for them for that text. These stay as the app's chosen vocabulary, so keep using them where they fit and don't translate them: "vato"/"vatos" for performers, the body words (pito, mecos, verga) in labels, and the Rating Advisor's rubric and scale text (`RatingAdvisor_custom.tsx`, `ratingAdvisorScales_custom.ts`, `groupSceneRating_custom.ts`), which the developer picked line by line.
+- Metallic tiers (Bronze, Silver, Gold, Royal Sapphire): style every combination of rating card theme (Premium, Classic) and application theme (Default, Black Steel), and reuse the card palettes in `ratingCardStyles_custom.scss` so a new surface matches the tier cards.
 - Document independently user-visible custom features in [CUSTOM_FEATURES.md](CUSTOM_FEATURES.md): overview, changed files, tests, schema changes, and config dependencies. Fold styling, copy, performance, refactors, and tests for existing features into their parent entry. Remove an entry when upstream replaces the feature.
 
 ## Database schema changes

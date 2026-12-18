@@ -43,7 +43,10 @@
     .image-card,
     .gallery-card,
     .group-card,
-    .studio-card
+    .studio-card,
+    .scene-marker-highlight-popover-card,
+    .scene-marker-activity-config-card,
+    .scene-marker-timeline-seek-picker
   ).rating-card-theme-premium.rating-5-stars {
   --rating-card-accent-rgb: 255, 216, 112;
   --rating-card-accent-soft-rgb: 180, 125, 22;
@@ -125,7 +128,10 @@
     .gallery-card,
     .group-card,
     .studio-card,
-    .scene-marker-card
+    .scene-marker-card,
+    .scene-marker-highlight-popover-card,
+    .scene-marker-activity-config-card,
+    .scene-marker-timeline-seek-picker
   ).rating-card-theme-premium.rating-royal-sapphire {
   --rating-card-accent-rgb: 56, 189, 248;
   --rating-card-accent-soft-rgb: 18, 63, 159;
@@ -534,7 +540,10 @@
     .image-card,
     .gallery-card,
     .group-card,
-    .studio-card
+    .studio-card,
+    .scene-marker-highlight-popover-card,
+    .scene-marker-activity-config-card,
+    .scene-marker-timeline-seek-picker
   ).rating-card-theme-classic.rating-5-stars {
   --rating-card-accent-rgb: 238, 190, 61;
   --rating-card-accent-soft-rgb: 178, 124, 24;
@@ -877,7 +886,9 @@
     .gallery-card,
     .group-card,
     .studio-card,
-    .scene-marker-card
+    .scene-marker-card,
+    .scene-marker-highlight-popover-card,
+    .scene-marker-timeline-seek-picker
   ).rating-card-theme-classic.rating-royal-sapphire {
   --rating-card-accent-rgb: 56, 189, 248;
   --rating-card-accent-soft-rgb: 37, 99, 235;
@@ -1233,26 +1244,31 @@
     drop-shadow(0 2px 4px rgba(0, 0, 0, 0.64)) !important;
 }
 
-/* CUSTOM: GOAT marker pills keep their tag tint (Scenes/styles.scss). */
+/* CUSTOM: GOAT (sapphire) and Really Hot (gold) vato config cards; palettes
+   from the card tier rules. Marker pills keep their tag tint (Scenes/styles.scss). */
 .scene-markers-panel
-  .scene-marker-activity-config-card.rating-card-theme-premium.rating-royal-sapphire {
+  .scene-marker-activity-config-card.rating-card-theme-premium:is(
+    .rating-5-stars,
+    .rating-royal-sapphire
+  ) {
   background: radial-gradient(
         ellipse 82% 50% at 50% 58%,
-        rgba(56, 189, 248, 0.27),
-        rgba(56, 189, 248, 0) 76%
+        rgba(var(--rating-card-accent-rgb), 0.27),
+        rgba(var(--rating-card-accent-rgb), 0) 76%
       )
       padding-box,
     radial-gradient(
         circle at 50% -18%,
-        rgba(56, 189, 248, 0.28),
+        rgba(var(--rating-card-accent-rgb), 0.28),
         rgba(0, 0, 0, 0) 48%
       )
       padding-box,
     linear-gradient(180deg, #070a0c 0%, #030405 100%) padding-box;
-  border: 2px solid rgba(18, 63, 159, 0.96);
-  box-shadow: 0 0 18px rgba(56, 189, 248, 0.27),
-    0 0 34px rgba(18, 63, 159, 0.22), inset 0 0 26px rgba(56, 189, 248, 0.13);
-  color: rgb(96, 165, 250);
+  border: 2px solid var(--rating-card-border-color);
+  box-shadow: 0 0 18px rgba(var(--rating-card-accent-rgb), 0.27),
+    0 0 34px rgba(var(--rating-card-accent-soft-rgb), 0.22),
+    inset 0 0 26px rgba(var(--rating-card-accent-rgb), 0.13);
+  color: rgb(var(--rating-card-text-rgb));
   isolation: isolate;
   overflow: hidden;
   position: relative;
@@ -1263,7 +1279,17 @@
   }
 }
 
-/* CUSTOM: GOAT marker pills keep their tag tint (Scenes/styles.scss). */
+.scene-markers-panel
+  .scene-marker-activity-config-card.rating-card-theme-classic.rating-5-stars {
+  animation: rating-card-classic-metallic-shimmer 4s linear infinite alternate;
+  background: var(--rating-card-classic-bg);
+  background-size: 200% 200%;
+  border: 1px solid var(--rating-card-classic-border);
+  box-shadow: 0 0 10px rgba(var(--rating-card-classic-glow-rgb), 0.28),
+    inset 0 0 8px rgba(var(--rating-card-classic-glow-rgb), 0.1);
+  color: rgb(var(--rating-card-text-rgb));
+}
+
 .scene-markers-panel
   .scene-marker-activity-config-card.rating-card-theme-classic.rating-royal-sapphire {
   animation: rating-card-classic-royal-sapphire-shimmer 10s ease-in-out infinite;
@@ -1332,6 +1358,183 @@
     z-index: 2;
   }
 }
+
+/* CUSTOM: begin - Gold and Royal Sapphire marker hover cards (player timeline,
+   scrubber, Markers panel) and the seek box under the player timeline card.
+   Palettes come from the card tier rules above (Classic Royal Sapphire also
+   takes its full card skin there); this sizes each skin for a popover: no hover
+   lift, popover padding, content above the sheen. */
+:is(.scene-marker-highlight-popover-card, .scene-marker-timeline-seek-picker):is(
+    .rating-card-theme-premium,
+    .rating-card-theme-classic
+  ):is(.rating-5-stars, .rating-royal-sapphire) {
+  isolation: isolate;
+  overflow: hidden;
+  position: relative;
+
+  > * {
+    position: relative;
+    z-index: 2;
+  }
+}
+
+.scene-marker-highlight-popover-card:is(
+    .rating-card-theme-premium,
+    .rating-card-theme-classic
+  ):is(.rating-5-stars, .rating-royal-sapphire) {
+  padding-top: 0.65rem;
+
+  .scene-marker-activity-performer-image {
+    border-color: rgba(var(--rating-card-accent-rgb), 0.82);
+    box-shadow: 0 0 8px rgba(var(--rating-card-accent-rgb), 0.3);
+  }
+}
+
+.scene-marker-timeline-seek-picker:is(
+    .rating-card-theme-premium,
+    .rating-card-theme-classic
+  ):is(.rating-5-stars, .rating-royal-sapphire) {
+  padding-top: 0.6rem;
+}
+
+:is(
+    .scene-marker-highlight-popover-card,
+    .scene-marker-timeline-seek-picker
+  ).rating-card-theme-premium:is(.rating-5-stars, .rating-royal-sapphire) {
+  background: radial-gradient(
+        circle at 50% -8%,
+        rgba(var(--rating-card-accent-rgb), 0.24),
+        rgba(0, 0, 0, 0) 46%
+      )
+      padding-box,
+    linear-gradient(180deg, #070a0c 0%, #030405 100%) padding-box;
+  border: 2px solid var(--rating-card-border-color);
+  border-radius: 8px;
+  box-shadow: 0 0 18px rgba(var(--rating-card-accent-rgb), 0.27),
+    0 0 34px rgba(var(--rating-card-accent-soft-rgb), 0.22),
+    0 14px 30px rgba(0, 0, 0, 0.46),
+    inset 0 0 32px rgba(var(--rating-card-accent-rgb), 0.13);
+
+  &::before {
+    animation: rating-card-premium-breathe 4.8s ease-in-out infinite;
+    background: radial-gradient(
+      ellipse 82% 44% at 50% 64%,
+      rgba(var(--rating-card-accent-rgb), 0.33),
+      rgba(var(--rating-card-accent-rgb), 0.13) 46%,
+      rgba(0, 0, 0, 0) 76%
+    );
+    content: "";
+    inset: 0;
+    opacity: 0.82;
+    pointer-events: none;
+    position: absolute;
+    transform-origin: 50% 64%;
+    z-index: 0;
+  }
+
+  .scene-marker-activity-performer-name {
+    background: var(--rating-card-text-gradient);
+    background-clip: text;
+    background-position: 50% 50%;
+    background-size: 240% auto;
+    color: rgb(var(--rating-card-name-rgb));
+    text-shadow: 0 0 7px rgba(var(--rating-card-accent-rgb), 0.22);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+:is(
+    .scene-marker-highlight-popover-card,
+    .scene-marker-timeline-seek-picker
+  ).rating-card-theme-classic.rating-5-stars {
+  animation: rating-card-classic-metallic-shimmer 4s linear infinite alternate;
+  background: var(--rating-card-classic-bg);
+  background-size: 200% 200%;
+  border: 1px solid var(--rating-card-classic-border);
+  box-shadow: 0 0 10px rgba(var(--rating-card-classic-glow-rgb), 0.28),
+    inset 0 0 8px rgba(var(--rating-card-classic-glow-rgb), 0.1);
+}
+
+:is(
+    .scene-marker-highlight-popover-card,
+    .scene-marker-timeline-seek-picker
+  ).rating-card-theme-classic:is(.rating-5-stars, .rating-royal-sapphire)
+  .scene-marker-activity-performer-name {
+  color: rgb(var(--rating-card-name-rgb));
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.68),
+    0 0 4px rgba(var(--rating-card-accent-rgb), 0.22);
+}
+
+html.application-theme-masculine-black
+  :is(
+    .scene-marker-highlight-popover-card,
+    .scene-marker-timeline-seek-picker
+  ).rating-card-theme-premium:is(.rating-5-stars, .rating-royal-sapphire) {
+  background: radial-gradient(
+        circle at 42% -12%,
+        rgba(var(--rating-card-accent-rgb), 0.13),
+        rgba(var(--rating-card-accent-rgb), 0) 46%
+      )
+      padding-box,
+    linear-gradient(145deg, #15191c 0%, #0d1012 52%, #07090a 100%) padding-box;
+  border: 1px solid rgba(var(--rating-card-highlight-rgb), 0.56);
+  box-shadow: 0 0 0 1px rgba(1, 2, 3, 0.96),
+    0 0 0 3px rgba(var(--rating-card-accent-soft-rgb), 0.96),
+    0 0 8px rgba(var(--rating-card-accent-rgb), 0.2),
+    0 10px 16px rgba(0, 0, 0, 0.72),
+    inset 1px 1px 0 rgba(var(--rating-card-highlight-rgb), 0.2),
+    inset -1px -1px 0 rgba(var(--rating-card-accent-soft-rgb), 0.46),
+    inset 0 0 24px rgba(var(--rating-card-accent-rgb), 0.06);
+}
+
+/* Player timeline: card and seek box read as one tiered piece. */
+.video-js .vjs-marker-tooltip-interactive {
+  > .scene-marker-highlight-popover-card:is(
+      .rating-card-theme-premium,
+      .rating-card-theme-classic
+    ):is(.rating-5-stars, .rating-royal-sapphire) {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  > .scene-marker-timeline-seek-picker:is(
+      .rating-card-theme-premium,
+      .rating-card-theme-classic
+    ):is(.rating-5-stars, .rating-royal-sapphire) {
+    border-top: 1px solid rgba(var(--rating-card-accent-rgb), 0.3);
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(
+      .scene-marker-highlight-popover-card,
+      .scene-marker-timeline-seek-picker
+    ):is(.rating-card-theme-premium, .rating-card-theme-classic):is(
+      .rating-5-stars,
+      .rating-royal-sapphire
+    ),
+  :is(
+      .scene-marker-highlight-popover-card,
+      .scene-marker-timeline-seek-picker
+    ):is(.rating-card-theme-premium, .rating-card-theme-classic):is(
+      .rating-5-stars,
+      .rating-royal-sapphire
+    )::before,
+  :is(
+      .scene-marker-highlight-popover-card,
+      .scene-marker-timeline-seek-picker
+    ):is(.rating-card-theme-premium, .rating-card-theme-classic):is(
+      .rating-5-stars,
+      .rating-royal-sapphire
+    )::after {
+    animation: none !important;
+  }
+}
+
+/* CUSTOM: end */
 
 html.application-theme-masculine-black
   :is(

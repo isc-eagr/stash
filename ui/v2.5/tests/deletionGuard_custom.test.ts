@@ -36,29 +36,37 @@ test("items with O's block; the rest warn with every reason", () => {
     item("5", { last_vatos: [beto] }),
   ]);
   assert.deepEqual(blocked, [
-    { id: "1", name: "Item 1", reasons: ["2 O's"], vatoReasons: [] },
+    {
+      id: "1",
+      name: "Item 1",
+      reasons: [{ label: "2 O's", tone: "o" }],
+      vatoReasons: [],
+    },
   ]);
   assert.deepEqual(warnings, [
     {
       id: "2",
       name: "Item 2",
-      reasons: ["1 facial will be lost", "Royal Sapphire"],
+      reasons: [
+        { label: "1 facial will be lost", tone: "facial" },
+        { label: "Royal Sapphire", tone: "royal_sapphire" },
+      ],
       vatoReasons: [
-        { label: "Gold+ vatos", vatos: [ana, beto] },
-        { label: "Last item for", vatos: [cruz] },
+        { kind: "gold", label: "Gold+ vatos", vatos: [ana, beto] },
+        { kind: "last", label: "Last item for", vatos: [cruz] },
       ],
     },
     {
       id: "3",
       name: "Item 3",
-      reasons: ["3 facials will be lost"],
+      reasons: [{ label: "3 facials will be lost", tone: "facial" }],
       vatoReasons: [],
     },
     {
       id: "5",
       name: "Item 5",
       reasons: [],
-      vatoReasons: [{ label: "Last item for", vatos: [beto] }],
+      vatoReasons: [{ kind: "last", label: "Last item for", vatos: [beto] }],
     },
   ]);
 });
@@ -66,6 +74,6 @@ test("items with O's block; the rest warn with every reason", () => {
 test("a single O reads singular", () => {
   assert.deepEqual(
     deletionGuardRowsCustom([item("1", { o_count: 1 })]).blocked[0].reasons,
-    ["1 O"]
+    [{ label: "1 O", tone: "o" }]
   );
 });

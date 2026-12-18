@@ -105,6 +105,7 @@ import { PerformerImageSelectModal } from "./PerformerImageSelectModal";
 import { PerformerImageOverlay } from "./PerformerImageOverlay";
 import { getSceneMarkerTimelineHoverPerformers } from "./sceneMarkerTimelineHover_custom";
 import { isSceneMarkerTimelineRoyalSapphire } from "./sceneMarkerTimelineStyle_custom";
+import { useSceneMarkerRatingCardClassGetter } from "src/components/Scenes/SceneDetails/sceneMarkerHoverPopover_custom";
 // CUSTOM: end
 
 // register videojs plugins
@@ -338,6 +339,7 @@ export const ScenePlayer: React.FC<IScenePlayerProps> = PatchComponent(
     const { configuration } = useConfigurationContext();
     const interfaceConfig = configuration?.interface;
     const uiConfig = configuration?.ui;
+    const getMarkerRatingCardClass = useSceneMarkerRatingCardClassGetter(); // CUSTOM
     const videoRef = useRef<HTMLDivElement>(null);
     const addMarkerSegmentsRef = useRef(addMultiSegmentLoopSegments); // CUSTOM
     addMarkerSegmentsRef.current = addMultiSegmentLoopSegments; // CUSTOM
@@ -1365,8 +1367,7 @@ export const ScenePlayer: React.FC<IScenePlayerProps> = PatchComponent(
           royalSapphireTagId:
             uiConfig?.ratingCardOverrideTagIds?.royalSapphireTagId,
         });
-        const ratingCardTheme =
-          uiConfig?.ratingCardTheme === "classic" ? "classic" : "premium";
+        const ratingCardClass = getMarkerRatingCardClass(marker);
 
         return {
           id: marker.id,
@@ -1376,9 +1377,9 @@ export const ScenePlayer: React.FC<IScenePlayerProps> = PatchComponent(
           primaryTag: marker.primary_tag,
           tags: marker.tags?.map((tag) => ({ id: tag.id, name: tag.name })),
           isRoyalSapphire,
-          ratingCardClass: isRoyalSapphire
-            ? `rating-card-theme-${ratingCardTheme} rating-royal-sapphire`
-            : undefined,
+          isGold: ratingCardClass.includes("rating-5-stars"),
+          // Gold or Royal Sapphire hover card, same tiers as the Markers panel.
+          ratingCardClass: ratingCardClass || undefined,
           top_performers: marker.top_performers?.map((performer) => ({
             id: performer.id,
             name: performer.name,
@@ -1521,6 +1522,7 @@ export const ScenePlayer: React.FC<IScenePlayerProps> = PatchComponent(
       getPlayer,
       scene,
       uiConfig,
+      getMarkerRatingCardClass,
       file,
       onMarkerClick,
       markerTimestampCopyActive,

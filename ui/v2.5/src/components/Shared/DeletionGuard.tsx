@@ -2,7 +2,14 @@
 // delete; warnings need "Delete anyway" ticked first.
 import React, { useMemo, useState } from "react";
 import { Form } from "react-bootstrap";
+import {
+  faBan,
+  faStar,
+  faTriangleExclamation,
+  faUserMinus,
+} from "@fortawesome/free-solid-svg-icons";
 import * as GQL from "src/core/generated-graphql";
+import { Icon } from "./Icon";
 import { LoadingIndicator } from "./LoadingIndicator";
 import { VatoPortraitHover } from "./VatoPortraitHover_custom";
 import {
@@ -15,14 +22,29 @@ import "./deletionGuard_custom.scss";
 const MAX_ROWS = 10;
 
 const GuardList: React.FC<{ rows: IDeletionGuardRowCustom[] }> = ({ rows }) => (
-  <ul className="mb-0">
+  <ul className="deletion-guard-items">
     {rows.slice(0, MAX_ROWS).map((row) => (
-      <li key={row.id}>
-        {row.name}
-        {row.reasons.length > 0 && ` (${row.reasons.join(" · ")})`}
+      <li className="deletion-guard-item" key={row.id}>
+        <div className="deletion-guard-item-head">
+          <span className="deletion-guard-item-name">{row.name}</span>
+          {row.reasons.map((reason) => (
+            <span
+              className={`deletion-guard-chip deletion-guard-chip--${reason.tone.replace("_", "-")}`}
+              key={reason.label}
+            >
+              {reason.label}
+            </span>
+          ))}
+        </div>
         {row.vatoReasons.map((reason) => (
-          <div className="deletion-guard-vatos" key={reason.label}>
-            <span>{reason.label}:</span>
+          <div
+            className={`deletion-guard-vatos deletion-guard-vatos--${reason.kind}`}
+            key={reason.kind}
+          >
+            <span className="deletion-guard-vatos-label">
+              <Icon icon={reason.kind === "gold" ? faStar : faUserMinus} />
+              {reason.label}
+            </span>
             {reason.vatos.map((vato) => (
               <VatoPortraitHover
                 imagePath={vato.image_path}
@@ -35,7 +57,13 @@ const GuardList: React.FC<{ rows: IDeletionGuardRowCustom[] }> = ({ rows }) => (
                     className="deletion-guard-vato-image"
                     src={vato.image_path ?? ""}
                   />
-                  {vato.name}
+                  <a
+                    href={`/performers/${vato.id}`}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    {vato.name}
+                  </a>
                 </span>
               </VatoPortraitHover>
             ))}
@@ -43,8 +71,29 @@ const GuardList: React.FC<{ rows: IDeletionGuardRowCustom[] }> = ({ rows }) => (
         ))}
       </li>
     ))}
-    {rows.length > MAX_ROWS && <li>…and {rows.length - MAX_ROWS} more</li>}
+    {rows.length > MAX_ROWS && (
+      <li className="deletion-guard-more">
+        …and {rows.length - MAX_ROWS} more
+      </li>
+    )}
   </ul>
+);
+
+const GuardPanel: React.FC<{
+  tone: "blocked" | "warning";
+  title: string;
+  rows: IDeletionGuardRowCustom[];
+  children?: React.ReactNode;
+}> = ({ tone, title, rows, children }) => (
+  <div className={`deletion-guard deletion-guard--${tone} text-break`}>
+    <div className="deletion-guard-title">
+      <Icon icon={tone === "blocked" ? faBan : faTriangleExclamation} />
+      <span>{title}</span>
+      <span className="deletion-guard-count">{rows.length}</span>
+    </div>
+    <GuardList rows={rows} />
+    {children}
+  </div>
 );
 
 /**
@@ -84,8 +133,12 @@ export function useDeletionGuard(
   if (error || !data) {
     return {
       content: (
-        <div className="alert alert-danger">
-          Couldn't check these before deleting: {error?.message}
+        <div className="deletion-guard deletion-guard--blocked">
+          <div className="deletion-guard-title">
+            <Icon icon={faBan} />
+            <span>Couldn't check these before deleting</span>
+          </div>
+          <div className="deletion-guard-error">{error?.message}</div>
         </div>
       ),
       canDelete: false,
@@ -96,23 +149,26 @@ export function useDeletionGuard(
   const content = (
     <>
       {blocked.length > 0 && (
-        <div className="alert alert-danger text-break">
-          <p className="font-weight-bold">Can't delete items with O's:</p>
-          <GuardList rows={blocked} />
-        </div>
+        <GuardPanel
+          rows={blocked}
+          title="Can't delete items with O's"
+          tone="blocked"
+        />
       )}
       {blocked.length === 0 && warnings.length > 0 && (
-        <div className="alert alert-warning text-break">
-          <p className="font-weight-bold">Check before deleting:</p>
-          <GuardList rows={warnings} />
+        <GuardPanel
+          rows={warnings}
+          title="Check before deleting"
+          tone="warning"
+        >
           <Form.Check
-            className="mt-2"
+            className="deletion-guard-confirm"
             id="deletion-guard-confirm"
             checked={confirmed}
             label="Delete anyway"
             onChange={() => setConfirmedKey(confirmed ? undefined : confirmKey)}
           />
-        </div>
+        </GuardPanel>
       )}
     </>
   );

@@ -5,7 +5,6 @@ import { Link } from "react-router-dom";
 import { faUser } from "@fortawesome/free-solid-svg-icons";
 import * as GQL from "src/core/generated-graphql";
 import { Icon } from "src/components/Shared/Icon";
-import { getRatingCardClass } from "src/utils/ratingCardStyles_custom";
 import { useConfigurationContext } from "src/hooks/Config";
 import {
   getChronologicalSceneMarkerHighlightPerformerOrgasmRank,
@@ -14,7 +13,7 @@ import {
   type ISceneMarkerChronologyHighlightPerformer,
   type ISceneMarkerChronologySearchMarker,
 } from "./sceneMarkerChronologySearch_custom";
-import { isChronologicalSceneMarkerGoatTagged } from "./sceneMarkerChronologyLayout_custom";
+import { getSceneMarkerRatingCardClassCustom } from "./sceneMarkerChronologyLayout_custom";
 import { useScenePerformerOverview } from "./ScenePerformerOverviewPanel_custom";
 import { VatoPortraitHover } from "src/components/Shared/VatoPortraitHover_custom";
 
@@ -37,28 +36,9 @@ export function useSceneMarkerRatingCardClassGetter() {
   const { configuration } = useConfigurationContext();
 
   return useMemo<MarkerRatingCardClassGetter>(
-    () => (marker) => {
-      const goatTagId = configuration?.ui.roleTagIds?.goatTagId;
-      const directMarkerTags = [marker.primary_tag, ...marker.tags];
-      const markerTags =
-        goatTagId && isChronologicalSceneMarkerGoatTagged(marker, goatTagId)
-          ? [...directMarkerTags, { id: goatTagId }]
-          : directMarkerTags;
-
-      return getRatingCardClass({
-        tags: markerTags,
-        goatTagId,
-        theme: configuration?.ui.ratingCardTheme,
-        thresholds: configuration?.ui.ratingCardThresholds,
-        overrideTagIds: configuration?.ui.ratingCardOverrideTagIds,
-      });
-    },
-    [
-      configuration?.ui.ratingCardOverrideTagIds,
-      configuration?.ui.ratingCardTheme,
-      configuration?.ui.ratingCardThresholds,
-      configuration?.ui.roleTagIds?.goatTagId,
-    ]
+    () => (marker) =>
+      getSceneMarkerRatingCardClassCustom(marker, configuration?.ui),
+    [configuration?.ui]
   );
 }
 
